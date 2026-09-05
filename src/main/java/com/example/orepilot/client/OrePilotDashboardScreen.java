@@ -23,7 +23,7 @@ public final class OrePilotDashboardScreen extends Screen {
     @Override
     protected void init() {
         int left = width / 2 - 160;
-        int top = Math.max(28, height / 2 - 118);
+        int top = Math.max(20, height / 2 - 140);
         addRenderableWidget(Button.builder(Component.translatable("screen.orepilot.dashboard.start"),
                         button -> AutomationController.INSTANCE.start())
                 .bounds(left, top + 146, 100, 20).build());
@@ -39,8 +39,6 @@ public final class OrePilotDashboardScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable("screen.orepilot.dashboard.config"),
                         button -> minecraft.setScreen(new OrePilotConfigScreen(this)))
                 .bounds(left + 105, top + 172, 100, 20).build());
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
-                .bounds(left + 210, top + 172, 100, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("screen.orepilot.dashboard.set_home"),
                         button -> AutomationController.INSTANCE.setHome())
                 .bounds(left, top + 198, 100, 20).build());
@@ -50,6 +48,11 @@ public final class OrePilotDashboardScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable("screen.orepilot.dashboard.set_crafting"),
                         button -> AutomationController.INSTANCE.setCrafting())
                 .bounds(left + 210, top + 198, 100, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("screen.orepilot.dashboard.profile"),
+                        button -> minecraft.setScreen(new OrePilotMiningProfileScreen(this)))
+                .bounds(left, top + 224, 205, 20).build());
+        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
+                .bounds(left + 210, top + 224, 100, 20).build());
     }
 
     @Override
@@ -58,8 +61,8 @@ public final class OrePilotDashboardScreen extends Screen {
 
         int center = width / 2;
         int left = center - 160;
-        int top = Math.max(28, height / 2 - 118);
-        graphics.fill(left - 8, top - 8, left + 318, top + 228, 0xB0101010);
+        int top = Math.max(20, height / 2 - 140);
+        graphics.fill(left - 8, top - 8, left + 318, top + 254, 0xB0101010);
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(font, title, center, top - 24, 0xFFFFFF);
 

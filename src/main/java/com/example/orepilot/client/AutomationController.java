@@ -4,6 +4,8 @@ import com.example.orepilot.OrePilot;
 import com.example.orepilot.client.BaritoneBridge.BaritoneException;
 import com.example.orepilot.config.CombatStrategy;
 import com.example.orepilot.config.ExecutionPolicy;
+import com.example.orepilot.config.MiningProfile;
+import com.example.orepilot.config.MiningProfileStore;
 import com.example.orepilot.config.OrePilotConfig;
 import com.example.orepilot.config.OrePilotConfig.ConfigReloadException;
 import net.minecraft.ResourceLocationException;
@@ -11,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -24,10 +27,12 @@ import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -154,8 +159,9 @@ public final class AutomationController {
             enterError("policy: " + policyFailure.get());
             return;
         }
-        Optional<WorldPosition> home = PositionCodec.decode(OrePilotConfig.HOME_POSITION.get());
-        Optional<WorldPosition> chest = PositionCodec.decode(OrePilotConfig.CHEST_POSITION.get());
+        MiningProfile profile = profileFor(level);
+        Optional<WorldPosition> home = PositionCodec.decode(profile.homePosition);
+        Optional<WorldPosition> chest = PositionCodec.decode(profile.chestPosition);
         if (home.isEmpty()) {
             enterError("home is not set; run /orepilot sethome");
             return;
@@ -260,9 +266,14 @@ public final class AutomationController {
             return;
         }
         BlockPos home = minecraft.player.blockPosition();
-        setPosition(OrePilotConfig.HOME_POSITION, minecraft.level, home,
-                Component.translatable("position.orepilot.home"));
-        autoDetectNearbyStations(minecraft.level, home);
+        MiningProfile profile = profileFor(minecraft.level);
+        profile.homePosition = PositionCodec.encode(minecraft.level, home);
+        MiningProfileStore.save();
+        notifyPlayer(Component.translatable(
+                "message.orepilot.position_saved", Component.translatable("position.orepilot.home"),
+                home.getX(), home.getY(), home.getZ()
+        ));
+        autoDetectNearbyStations(minecraft.level, home, profile);
     }
 
     public void setChest() {
@@ -271,11 +282,20 @@ public final class AutomationController {
             notifyPlayer(Component.translatable("message.orepilot.no_world"));
             return;
         }
-        BlockPos position = targetedBlock(minecraft, 8.0D)
-                .filter(pos -> minecraft.level.getBlockState(pos).getBlock() instanceof ChestBlock)
-                .orElse(minecraft.player.blockPosition());
-        setPosition(OrePilotConfig.CHEST_POSITION, minecraft.level, position,
-                Component.translatable("position.orepilot.chest"));
+        Optional<BlockPos> targeted = targetedBlock(minecraft, 8.0D)
+                .filter(pos -> StorageManager.isStorageBlock(minecraft.level, pos));
+        if (targeted.isEmpty()) {
+            notifyPlayer(Component.translatable("message.orepilot.target_storage"));
+            return;
+        }
+        BlockPos position = targeted.get();
+        MiningProfile profile = profileFor(minecraft.level);
+        profile.chestPosition = PositionCodec.encode(minecraft.level, position);
+        MiningProfileStore.save();
+        notifyPlayer(Component.translatable(
+                "message.orepilot.position_saved", Component.translatable("position.orepilot.chest"),
+                position.getX(), position.getY(), position.getZ()
+        ));
     }
 
     public void setCrafting() {
@@ -284,11 +304,20 @@ public final class AutomationController {
             notifyPlayer(Component.translatable("message.orepilot.no_world"));
             return;
         }
-        BlockPos position = targetedBlock(minecraft, 8.0D)
-                .filter(pos -> minecraft.level.getBlockState(pos).is(Blocks.CRAFTING_TABLE))
-                .orElse(minecraft.player.blockPosition());
-        setPosition(OrePilotConfig.CRAFTING_POSITION, minecraft.level, position,
-                Component.translatable("position.orepilot.crafting"));
+        Optional<BlockPos> targeted = targetedBlock(minecraft, 8.0D)
+                .filter(pos -> minecraft.level.getBlockState(pos).is(Blocks.CRAFTING_TABLE));
+        if (targeted.isEmpty()) {
+            notifyPlayer(Component.translatable("message.orepilot.target_crafting"));
+            return;
+        }
+        BlockPos position = targeted.get();
+        MiningProfile profile = profileFor(minecraft.level);
+        profile.craftingPosition = PositionCodec.encode(minecraft.level, position);
+        MiningProfileStore.save();
+        notifyPlayer(Component.translatable(
+                "message.orepilot.position_saved", Component.translatable("position.orepilot.crafting"),
+                position.getX(), position.getY(), position.getZ()
+        ));
     }
 
     public void setInventoryThreshold(double value) {
@@ -335,30 +364,73 @@ public final class AutomationController {
     }
 
     public void listOres() {
+        MiningProfile profile = currentProfile();
         notifyPlayer(Component.translatable(
-                "message.orepilot.ore_list", String.join(", ", OrePilotConfig.ORE_BLOCKS.get())
+                "message.orepilot.ore_list", String.join(", ", profile.oreTargets)
         ));
     }
 
     public void addOre(String value) {
-        Optional<ResourceLocation> id = parseResourceLocation(value);
-        if (id.isEmpty() || FORBIDDEN_ORES.contains(id.get().toString())
-                || !ForgeRegistries.BLOCKS.containsKey(id.get())) {
+        Optional<String> target = normalizeTarget(value, true);
+        if (target.isEmpty()) {
             notifyPlayer(Component.translatable("message.orepilot.invalid_ore", value));
             return;
         }
-        List<String> ores = new ArrayList<>(OrePilotConfig.ORE_BLOCKS.get());
-        if (!ores.contains(id.get().toString())) {
-            ores.add(id.get().toString());
-            OrePilotConfig.setOreBlocks(ores);
+        MiningProfile profile = currentProfile();
+        if (!profile.oreTargets.contains(target.get())) {
+            profile.oreTargets.add(target.get());
+            MiningProfileStore.save();
         }
         notifyPlayer(Component.translatable("message.orepilot.config_saved"));
     }
 
+    public void addOreFromCrosshair() {
+        targetedBlockId(Minecraft.getInstance()).ifPresentOrElse(
+                id -> addOre(id.toString()),
+                () -> notifyPlayer(Component.translatable("message.orepilot.no_block_targeted"))
+        );
+    }
+
+    public void addBlacklist(String value) {
+        Optional<String> target = normalizeTarget(value, false);
+        if (target.isEmpty()) {
+            notifyPlayer(Component.translatable("message.orepilot.invalid_target", value));
+            return;
+        }
+        MiningProfile profile = currentProfile();
+        if (!profile.oreBlacklist.contains(target.get())) {
+            profile.oreBlacklist.add(target.get());
+            MiningProfileStore.save();
+        }
+        notifyPlayer(Component.translatable("message.orepilot.config_saved"));
+    }
+
+    public void addBlacklistFromCrosshair() {
+        targetedBlockId(Minecraft.getInstance()).ifPresentOrElse(
+                id -> addBlacklist(id.toString()),
+                () -> notifyPlayer(Component.translatable("message.orepilot.no_block_targeted"))
+        );
+    }
+
     public void removeOre(String value) {
-        List<String> ores = new ArrayList<>(OrePilotConfig.ORE_BLOCKS.get());
-        ores.remove(value.toLowerCase(Locale.ROOT));
-        OrePilotConfig.setOreBlocks(ores);
+        MiningProfile profile = currentProfile();
+        profile.oreTargets.remove(value.toLowerCase(Locale.ROOT));
+        MiningProfileStore.save();
+        notifyPlayer(Component.translatable("message.orepilot.config_saved"));
+    }
+
+    public void removeBlacklist(String value) {
+        MiningProfile profile = currentProfile();
+        profile.oreBlacklist.remove(value.toLowerCase(Locale.ROOT));
+        MiningProfileStore.save();
+        notifyPlayer(Component.translatable("message.orepilot.config_saved"));
+    }
+
+    public void setMiningHeight(int minY, int maxY) {
+        MiningProfile profile = currentProfile();
+        profile.minY = Math.min(minY, maxY);
+        profile.maxY = Math.max(minY, maxY);
+        MiningProfileStore.save();
         notifyPlayer(Component.translatable("message.orepilot.config_saved"));
     }
 
@@ -386,15 +458,33 @@ public final class AutomationController {
     }
 
     public Optional<WorldPosition> getConfiguredStorageAnchor() {
-        return PositionCodec.decode(OrePilotConfig.CHEST_POSITION.get());
+        return currentProfile().chestPosition.isBlank()
+                ? Optional.empty()
+                : PositionCodec.decode(currentProfile().chestPosition);
     }
 
     public Optional<WorldPosition> getConfiguredHome() {
-        return PositionCodec.decode(OrePilotConfig.HOME_POSITION.get());
+        return currentProfile().homePosition.isBlank()
+                ? Optional.empty()
+                : PositionCodec.decode(currentProfile().homePosition);
     }
 
     public Optional<WorldPosition> getConfiguredCraftingTable() {
-        return PositionCodec.decode(OrePilotConfig.CRAFTING_POSITION.get());
+        return currentProfile().craftingPosition.isBlank()
+                ? Optional.empty()
+                : PositionCodec.decode(currentProfile().craftingPosition);
+    }
+
+    public MiningProfile currentProfile() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null) {
+            return new MiningProfile("minecraft:overworld");
+        }
+        return profileFor(minecraft.level);
+    }
+
+    private static MiningProfile profileFor(ClientLevel level) {
+        return MiningProfileStore.get(level.dimension().location().toString());
     }
 
     private void tickMining(Minecraft minecraft, LocalPlayer player) {
@@ -442,8 +532,7 @@ public final class AutomationController {
                     prepareNextStorageDestination(minecraft, player, level);
                     return;
                 }
-                if (activeChestPosition != null
-                        && !(level.getBlockState(activeChestPosition).getBlock() instanceof ChestBlock)) {
+                if (activeChestPosition != null && !StorageManager.isStorageBlock(level, activeChestPosition)) {
                     StorageManager.findNearestChest(level, activeChestPosition, 3)
                             .filter(candidate -> !rejectedChests.contains(candidate))
                             .ifPresentOrElse(candidate -> activeChestPosition = candidate,
@@ -460,10 +549,10 @@ public final class AutomationController {
                     prepareNextStorageDestination(minecraft, player, level);
                     return;
                 }
-                if (isNear(player, destination, 3)) {
+                if (isNear(player, destination, 2)) {
                     cancelBaritoneForStop();
                     if (activeChestPosition != null
-                            && level.getBlockState(activeChestPosition).getBlock() instanceof ChestBlock) {
+                            && StorageManager.isStorageBlock(level, activeChestPosition)) {
                         setDepositPhase(DepositPhase.OPENING);
                     } else if (placementTarget != null) {
                         setDepositPhase(DepositPhase.PLACING);
@@ -486,7 +575,7 @@ public final class AutomationController {
             lastDepositableItems = InventoryManager.countDepositableItems(player);
             return;
         }
-        if (chestPosition == null || !(level.getBlockState(chestPosition).getBlock() instanceof ChestBlock)) {
+        if (chestPosition == null || !StorageManager.isStorageBlock(level, chestPosition)) {
             Optional<BlockPos> nearby = chestPosition == null
                     ? Optional.empty()
                     : StorageManager.findNearestChest(level, chestPosition, 3)
@@ -504,10 +593,8 @@ public final class AutomationController {
             return;
         }
         if (phaseTicks % 20 == 1 && minecraft.gameMode != null) {
-            BlockHitResult hit = new BlockHitResult(
-                    Vec3.atCenterOf(chestPosition), Direction.UP, chestPosition, false
-            );
-            minecraft.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit);
+            storageInteractionHit(player, chestPosition)
+                    .ifPresent(hit -> minecraft.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit));
         }
     }
 
@@ -546,7 +633,7 @@ public final class AutomationController {
             prepareNextStorageDestination(minecraft, player, level);
             return;
         }
-        if (level.getBlockState(target).getBlock() instanceof ChestBlock) {
+        if (StorageManager.isStorageBlock(level, target)) {
             activeChestPosition = target;
             placementTarget = null;
             setDepositPhase(DepositPhase.OPENING);
@@ -578,7 +665,7 @@ public final class AutomationController {
     }
 
     private void tickCrafting(Minecraft minecraft, LocalPlayer player, ClientLevel level) {
-        Optional<WorldPosition> configuredTable = PositionCodec.decode(OrePilotConfig.CRAFTING_POSITION.get());
+        Optional<WorldPosition> configuredTable = PositionCodec.decode(profileFor(level).craftingPosition);
         if (configuredTable.isEmpty() || !configuredTable.get().isIn(level)) {
             enterError("crafting table is not configured in this dimension");
             return;
@@ -687,7 +774,7 @@ public final class AutomationController {
             }
             return;
         }
-        Optional<WorldPosition> home = PositionCodec.decode(OrePilotConfig.HOME_POSITION.get());
+        Optional<WorldPosition> home = PositionCodec.decode(profileFor(level).homePosition);
         if (home.isEmpty() || !home.get().isIn(level)) {
             enterError("respawned, but home is missing or in another dimension");
             return;
@@ -746,7 +833,7 @@ public final class AutomationController {
     }
 
     private void tickRetreating(Minecraft minecraft, LocalPlayer player, ClientLevel level) {
-        Optional<WorldPosition> configuredHome = PositionCodec.decode(OrePilotConfig.HOME_POSITION.get());
+        Optional<WorldPosition> configuredHome = PositionCodec.decode(profileFor(level).homePosition);
         if (configuredHome.isEmpty() || !configuredHome.get().isIn(level)) {
             enterError("home is missing or in another dimension; OrePilot stopped for safety");
             return;
@@ -867,7 +954,10 @@ public final class AutomationController {
         }
         try {
             baritone.cancel();
-            baritone.mine(ores);
+            MiningProfile profile = currentProfile();
+            int minY = Math.min(profile.minY, profile.maxY);
+            int maxY = Math.max(profile.minY, profile.maxY);
+            baritone.mine(ores, minY, maxY);
         } catch (BaritoneException failure) {
             enterError(failure.getMessage());
         }
@@ -881,7 +971,7 @@ public final class AutomationController {
         if (state == AutomationState.MINING) {
             lastMiningPosition = player.blockPosition();
         }
-        Optional<WorldPosition> chest = PositionCodec.decode(OrePilotConfig.CHEST_POSITION.get());
+        Optional<WorldPosition> chest = PositionCodec.decode(profileFor(minecraft.level).chestPosition);
         if (chest.isEmpty() || minecraft.level == null || !chest.get().isIn(minecraft.level)) {
             enterError("chest is not configured in the current dimension");
             return;
@@ -914,7 +1004,7 @@ public final class AutomationController {
             enterError("no chest exists and fewer than eight planks are available");
             return;
         }
-        Optional<WorldPosition> table = PositionCodec.decode(OrePilotConfig.CRAFTING_POSITION.get());
+        Optional<WorldPosition> table = PositionCodec.decode(profileFor(level).craftingPosition);
         if (table.isEmpty() || !table.get().isIn(level)) {
             enterError("automatic chest crafting needs /orepilot setcrafting in this dimension");
             return;
@@ -928,7 +1018,7 @@ public final class AutomationController {
         if (minecraft.player != null && state == AutomationState.MINING) {
             lastMiningPosition = minecraft.player.blockPosition();
         }
-        Optional<WorldPosition> home = PositionCodec.decode(OrePilotConfig.HOME_POSITION.get());
+        Optional<WorldPosition> home = PositionCodec.decode(profileFor(minecraft.level).homePosition);
         if (home.isEmpty() || minecraft.level == null || !home.get().isIn(minecraft.level)) {
             enterError("cannot retreat safely because home is not configured in this dimension");
             return;
@@ -988,7 +1078,7 @@ public final class AutomationController {
         rejectedChests.add(chestPosition);
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos adjacent = chestPosition.relative(direction);
-            if (level.getBlockState(adjacent).getBlock() instanceof ChestBlock) {
+            if (StorageManager.isStorageBlock(level, adjacent)) {
                 rejectedChests.add(adjacent);
             }
         }
@@ -1029,11 +1119,35 @@ public final class AutomationController {
     }
 
     private List<ResourceLocation> configuredOres() {
+        MiningProfile profile = currentProfile();
         List<ResourceLocation> result = new ArrayList<>();
         Set<String> seen = new HashSet<>();
-        for (String configured : OrePilotConfig.ORE_BLOCKS.get()) {
+        for (String configured : profile.oreTargets) {
+            if (configured == null || configured.isBlank()) {
+                continue;
+            }
+            if (configured.startsWith("#")) {
+                Optional<ResourceLocation> tagId = parseResourceLocation(configured.substring(1));
+                if (tagId.isEmpty()) {
+                    OrePilot.LOGGER.error("Ignoring invalid block tag target: {}", configured);
+                    continue;
+                }
+                TagKey<Block> tag = TagKey.create(Registries.BLOCK, tagId.get());
+                ForgeRegistries.BLOCKS.tags().getTag(tag).stream()
+                        .map(ForgeRegistries.BLOCKS::getKey)
+                        .filter(java.util.Objects::nonNull)
+                        .filter(id -> !isBlacklisted(profile, id))
+                        .filter(id -> !FORBIDDEN_ORES.contains(id.toString()))
+                        .map(ResourceLocation::toString)
+                        .filter(seen::add)
+                        .map(id -> parseResourceLocation(id).orElseThrow())
+                        .forEach(result::add);
+                continue;
+            }
             Optional<ResourceLocation> parsed = parseResourceLocation(configured);
-            if (parsed.isEmpty() || FORBIDDEN_ORES.contains(configured) || !ForgeRegistries.BLOCKS.containsKey(parsed.get())) {
+            if (parsed.isEmpty() || FORBIDDEN_ORES.contains(parsed.get().toString())
+                    || !ForgeRegistries.BLOCKS.containsKey(parsed.get())
+                    || isBlacklisted(profile, parsed.get())) {
                 OrePilot.LOGGER.error("Ignoring invalid or forbidden ore target: {}", configured);
                 continue;
             }
@@ -1042,6 +1156,26 @@ public final class AutomationController {
             }
         }
         return result;
+    }
+
+    private boolean isBlacklisted(MiningProfile profile, ResourceLocation id) {
+        Block block = ForgeRegistries.BLOCKS.getValue(id);
+        if (block == null) {
+            return true;
+        }
+        for (String configured : profile.oreBlacklist) {
+            if (configured.equals(id.toString())) {
+                return true;
+            }
+            if (configured.startsWith("#")) {
+                Optional<ResourceLocation> tagId = parseResourceLocation(configured.substring(1));
+                if (tagId.isPresent() && ForgeRegistries.BLOCKS.tags()
+                        .getTag(TagKey.create(Registries.BLOCK, tagId.get())).contains(block)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private Optional<String> validateExecutionPolicy(Minecraft minecraft) {
@@ -1066,16 +1200,7 @@ public final class AutomationController {
         return allowed ? Optional.empty() : Optional.of("server " + current + " is not in allowedServers");
     }
 
-    private void setPosition(net.minecraftforge.common.ForgeConfigSpec.ConfigValue<String> configValue,
-                             ClientLevel level, BlockPos position, Component label) {
-        configValue.set(PositionCodec.encode(level, position));
-        OrePilotConfig.save();
-        notifyPlayer(Component.translatable(
-                "message.orepilot.position_saved", label, position.getX(), position.getY(), position.getZ()
-        ));
-    }
-
-    private void autoDetectNearbyStations(ClientLevel level, BlockPos home) {
+    private void autoDetectNearbyStations(ClientLevel level, BlockPos home, MiningProfile profile) {
         int radius = OrePilotConfig.STORAGE_SCAN_RADIUS.get();
         Optional<BlockPos> chest = StorageManager.findNearestChest(level, home, radius);
         Optional<BlockPos> craftingTable = StorageManager.findNearestCraftingTable(level, home, radius);
@@ -1083,13 +1208,11 @@ public final class AutomationController {
             notifyPlayer(Component.translatable("message.orepilot.auto_detect_none", radius));
             return;
         }
-        OrePilotConfig.CHEST_POSITION.set(chest
-                .map(position -> PositionCodec.encode(level, position))
-                .orElse(""));
-        OrePilotConfig.CRAFTING_POSITION.set(craftingTable
-                .map(position -> PositionCodec.encode(level, position))
-                .orElse(""));
-        OrePilotConfig.save();
+        chest.map(position -> PositionCodec.encode(level, position))
+                .ifPresent(position -> profile.chestPosition = position);
+        craftingTable.map(position -> PositionCodec.encode(level, position))
+                .ifPresent(position -> profile.craftingPosition = position);
+        MiningProfileStore.save();
         notifyPlayer(Component.translatable(
                 "message.orepilot.auto_detected_stations",
                 chest.map(BlockPos::toShortString).orElse("-"),
@@ -1120,6 +1243,25 @@ public final class AutomationController {
         return Optional.empty();
     }
 
+    private static Optional<BlockHitResult> storageInteractionHit(LocalPlayer player, BlockPos position) {
+        Vec3 center = Vec3.atCenterOf(position);
+        Vec3 delta = player.getEyePosition().subtract(center);
+        Direction face;
+        if (Math.abs(delta.x) >= Math.abs(delta.z) && Math.abs(delta.x) >= Math.abs(delta.y)) {
+            face = delta.x >= 0.0D ? Direction.EAST : Direction.WEST;
+        } else if (Math.abs(delta.z) >= Math.abs(delta.y)) {
+            face = delta.z >= 0.0D ? Direction.SOUTH : Direction.NORTH;
+        } else {
+            face = delta.y >= 0.0D ? Direction.UP : Direction.DOWN;
+        }
+        Vec3 hitPosition = center.add(
+                face.getStepX() * 0.49D,
+                face.getStepY() * 0.49D,
+                face.getStepZ() * 0.49D
+        );
+        return Optional.of(new BlockHitResult(hitPosition, face, position, false));
+    }
+
     private static Optional<ResourceLocation> parseResourceLocation(String value) {
         if (value == null) {
             return Optional.empty();
@@ -1133,6 +1275,30 @@ public final class AutomationController {
         } catch (ResourceLocationException invalid) {
             return Optional.empty();
         }
+    }
+
+    private static Optional<String> normalizeTarget(String value, boolean requireExistingBlock) {
+        if (value == null) {
+            return Optional.empty();
+        }
+        String normalized = value.trim().toLowerCase(Locale.ROOT);
+        boolean tag = normalized.startsWith("#");
+        String idText = tag ? normalized.substring(1) : normalized;
+        Optional<ResourceLocation> id = parseResourceLocation(idText);
+        if (id.isEmpty()) {
+            return Optional.empty();
+        }
+        if (!tag && (FORBIDDEN_ORES.contains(id.get().toString())
+                || (requireExistingBlock && !ForgeRegistries.BLOCKS.containsKey(id.get())))) {
+            return Optional.empty();
+        }
+        return Optional.of(tag ? "#" + id.get() : id.get().toString());
+    }
+
+    private static Optional<ResourceLocation> targetedBlockId(Minecraft minecraft) {
+        return targetedBlock(minecraft, 8.0D)
+                .map(position -> ForgeRegistries.BLOCKS.getKey(minecraft.level.getBlockState(position).getBlock()))
+                .filter(java.util.Objects::nonNull);
     }
 
     private static boolean isNear(LocalPlayer player, BlockPos position, int radius) {

@@ -52,9 +52,23 @@ public final class BaritoneBridge {
     }
 
     public void mine(List<ResourceLocation> blocks) throws BaritoneException {
+        mine(blocks, -64, 320);
+    }
+
+    public void mine(List<ResourceLocation> blocks, int minY, int maxY) throws BaritoneException {
         ensureConnected();
         if (blocks.isEmpty()) {
             throw new BaritoneException("No valid mining blocks are configured");
+        }
+        try {
+            executeCommand("set minYLevelWhileMining " + minY);
+        } catch (BaritoneException ignored) {
+            // Older standalone builds may not expose this setting.
+        }
+        try {
+            executeCommand("set maxYLevelWhileMining " + maxY);
+        } catch (BaritoneException ignored) {
+            // Older standalone builds may not expose this setting.
         }
         String command = "mine " + blocks.stream().map(ResourceLocation::toString)
                 .reduce((left, right) -> left + " " + right).orElseThrow();
