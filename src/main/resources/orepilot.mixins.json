@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8.5",
+  "package": "com.example.orepilot.compat.mixin",
+  "plugin": "com.example.orepilot.compat.OrePilotMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "ZetaModuleInitializationMixin",
+    "ZetaInitializationMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

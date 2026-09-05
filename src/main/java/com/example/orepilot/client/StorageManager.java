@@ -1,0 +1,179 @@
+package com.example.orepilot.client;
+
+import com.example.orepilot.config.OrePilotConfig;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * Client-side view of the configured warehouse area.
+ *
+ * The server remains authoritative: this class only selects a likely target.
+ * The normal chest menu interaction still confirms the actual transfer.
+ */
+public final class StorageManager {
+    public static List<BlockPos> findChests(ClientLevel level, BlockPos center) {
+        int radius = OrePilotConfig.STORAGE_SCAN_RADIUS.get();
+        List<BlockPos> result = new ArrayList<>();
+        Set<Long> seen = new HashSet<>();
+        for (BlockPos position : BlockPos.betweenClosed(
+                center.offset(-radius, -2, -radius),
+                center.offset(radius, 2, radius)
+        )) {
+            BlockPos candidate = position.immutable();
+            if (!level.hasChunkAt(candidate)
+                    || !(level.getBlockState(candidate).getBlock() instanceof ChestBlock)
+                    || !isPrimaryChest(level, candidate)
+                    || !seen.add(candidate.asLong())) {
+                continue;
+            }
+            result.add(candidate);
+        }
+        result.sort(Comparator.comparingDouble(position -> position.distSqr(center)));
+        return result;
+    }
+
+    public static Optional<BlockPos> findChestWithRoom(ClientLevel level, LocalPlayer player, BlockPos center,
+                                                        Set<BlockPos> excluded) {
+        return findChests(level, center).stream()
+                .filter(position -> !excluded.contains(position))
+                .filter(position -> hasRoomForAnyDeposit(level, player, position))
+                .findFirst();
+    }
+
+    public static Optional<BlockPos> findNearestChest(ClientLevel level, BlockPos center, int radius) {
+        return findChests(level, center).stream()
+                .filter(position -> position.distSqr(center) <= radius * radius)
+                .findFirst();
+    }
+
+    public static Optional<BlockPos> findNearestCraftingTable(ClientLevel level, BlockPos center, int radius) {
+        List<BlockPos> candidates = new ArrayList<>();
+        for (BlockPos position : BlockPos.betweenClosed(
+                center.offset(-radius, -2, -radius),
+                center.offset(radius, 2, radius)
+        )) {
+            BlockPos candidate = position.immutable();
+            if (level.hasChunkAt(candidate) && level.getBlockState(candidate).is(Blocks.CRAFTING_TABLE)) {
+                candidates.add(candidate);
+            }
+        }
+        candidates.sort(Comparator.comparingDouble(position -> position.distSqr(center)));
+        return candidates.stream().findFirst();
+    }
+
+    public static boolean hasRoomForAnyDeposit(ClientLevel level, LocalPlayer player, BlockPos chestPosition) {
+        for (BlockPos part : chestParts(level, chestPosition)) {
+            if (!(level.getBlockEntity(part) instanceof Container container)) {
+                continue;
+            }
+            for (ItemStack stack : player.getInventory().items) {
+                if (stack.isEmpty() || InventoryManager.isProtected(stack)) {
+                    continue;
+                }
+                if (canAccept(container, stack)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public static Optional<BlockPos> findPlacementTarget(ClientLevel level, BlockPos center) {
+        int radius = OrePilotConfig.STORAGE_SCAN_RADIUS.get();
+        List<BlockPos> candidates = new ArrayList<>();
+        for (BlockPos position : BlockPos.betweenClosed(
+                center.offset(-radius, -2, -radius),
+                center.offset(radius, 2, radius)
+        )) {
+            BlockPos candidate = position.immutable();
+            if (level.getBlockState(candidate).canBeReplaced()
+                    && hasSturdySupport(level, candidate)) {
+                candidates.add(candidate);
+            }
+        }
+        candidates.sort(Comparator
+                .comparingInt((BlockPos position) -> position.equals(center) ? 0 : 1)
+                .thenComparingDouble(position -> position.distSqr(center)));
+        return candidates.stream().findFirst();
+    }
+
+    public static StorageSummary summarize(ClientLevel level, LocalPlayer player, BlockPos center) {
+        List<BlockPos> chests = findChests(level, center);
+        int usable = 0;
+        for (BlockPos chest : chests) {
+            if (hasRoomForAnyDeposit(level, player, chest)) {
+                usable++;
+            }
+        }
+        return new StorageSummary(chests.size(), usable);
+    }
+
+    private static boolean canAccept(Container container, ItemStack incoming) {
+        for (int slot = 0; slot < container.getContainerSize(); slot++) {
+            if (!container.canPlaceItem(slot, incoming)) {
+                continue;
+            }
+            ItemStack existing = container.getItem(slot);
+            if (existing.isEmpty()) {
+                return true;
+            }
+            if (ItemStack.isSameItemSameTags(existing, incoming)
+                    && existing.getCount() < Math.min(existing.getMaxStackSize(), container.getMaxStackSize())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static List<BlockPos> chestParts(ClientLevel level, BlockPos chestPosition) {
+        List<BlockPos> parts = new ArrayList<>();
+        parts.add(chestPosition);
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos adjacent = chestPosition.relative(direction);
+            if (level.getBlockState(adjacent).getBlock() instanceof ChestBlock) {
+                parts.add(adjacent);
+            }
+        }
+        return parts;
+    }
+
+    private static boolean isPrimaryChest(ClientLevel level, BlockPos position) {
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos adjacent = position.relative(direction);
+            if (level.getBlockState(adjacent).getBlock() instanceof ChestBlock
+                    && adjacent.asLong() < position.asLong()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean hasSturdySupport(ClientLevel level, BlockPos position) {
+        for (Direction face : Direction.values()) {
+            BlockPos support = position.relative(face.getOpposite());
+            if (level.getBlockState(support).isFaceSturdy(level, support, face)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private StorageManager() {
+    }
+
+    public record StorageSummary(int chestCount, int usableChestCount) {
+    }
+}

@@ -1,0 +1,1238 @@
+package com.example.orepilot.client;
+
+import com.example.orepilot.OrePilot;
+import com.example.orepilot.client.BaritoneBridge.BaritoneException;
+import com.example.orepilot.config.CombatStrategy;
+import com.example.orepilot.config.ExecutionPolicy;
+import com.example.orepilot.config.OrePilotConfig;
+import com.example.orepilot.config.OrePilotConfig.ConfigReloadException;
+import net.minecraft.ResourceLocationException;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.Set;
+
+public final class AutomationController {
+    public static final AutomationController INSTANCE = new AutomationController();
+
+    private static final Set<String> FORBIDDEN_ORES = Set.of(
+            "minecraft:deepslate_copper_ore",
+            "minecraft:deepslate_iron_ore",
+            "minecraft:deepslate_gold_ore"
+    );
+
+    private final BaritoneBridge baritone = new BaritoneBridge();
+    private AutomationState state = AutomationState.IDLE;
+    private DepositPhase depositPhase = DepositPhase.TRAVELING;
+    private CraftPhase craftPhase = CraftPhase.TRAVELING;
+    private BlockPos lastMiningPosition;
+    private BlockPos lastProgressPosition;
+    private Mob combatTarget;
+    private String lastError = "";
+    private int stateTicks;
+    private int phaseTicks;
+    private int safeTicks;
+    private int noProgressTicks;
+    private int retries;
+    private int lastInventoryItems;
+    private int lastDepositableItems = -1;
+    private boolean autoEating;
+    private BlockPos storageAnchor;
+    private BlockPos activeChestPosition;
+    private BlockPos placementTarget;
+    private final Set<BlockPos> rejectedChests = new HashSet<>();
+
+    @SubscribeEvent
+    public void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        ClientLevel level = minecraft.level;
+        if (player == null || level == null) {
+            if (isRunning()) {
+                resetForDisconnectedWorld();
+            }
+            return;
+        }
+        if (!isRunning()) {
+            return;
+        }
+
+        stateTicks++;
+        phaseTicks++;
+
+        if (player.isDeadOrDying() || minecraft.screen instanceof DeathScreen) {
+            if (state != AutomationState.RESPAWNING) {
+                beginRespawn(minecraft, player);
+            } else {
+                tickRespawning(minecraft, player, level);
+            }
+            return;
+        }
+        if (state == AutomationState.RESPAWNING) {
+            tickRespawning(minecraft, player, level);
+            return;
+        }
+        if (player.getHealth() <= OrePilotConfig.MINIMUM_HEALTH.get() && state != AutomationState.RETREATING) {
+            enterRetreat(minecraft, "low_health");
+            return;
+        }
+        if (tickAutoEat(minecraft, player)) {
+            return;
+        }
+        if (state != AutomationState.RETREATING && state != AutomationState.COMBAT
+                && stateTicks % 10 == 0 && reactToHostiles(minecraft, player, level)) {
+            return;
+        }
+
+        switch (state) {
+            case MINING -> tickMining(minecraft, player);
+            case COMBAT -> tickCombat(minecraft, player, level);
+            case RETREATING -> tickRetreating(minecraft, player, level);
+            case DEPOSITING -> tickDepositing(minecraft, player, level);
+            case CRAFTING -> tickCrafting(minecraft, player, level);
+            case RESUMING -> tickResuming(minecraft, player);
+            default -> {
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        resetForDisconnectedWorld();
+    }
+
+    public void start() {
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        ClientLevel level = minecraft.level;
+        if (player == null || level == null) {
+            notifyPlayer(Component.translatable("message.orepilot.no_world"));
+            return;
+        }
+        if (isRunning()) {
+            notifyPlayer(Component.translatable("message.orepilot.already_running"));
+            return;
+        }
+        Optional<String> policyFailure = validateExecutionPolicy(minecraft);
+        if (policyFailure.isPresent()) {
+            enterError("policy: " + policyFailure.get());
+            return;
+        }
+        Optional<WorldPosition> home = PositionCodec.decode(OrePilotConfig.HOME_POSITION.get());
+        Optional<WorldPosition> chest = PositionCodec.decode(OrePilotConfig.CHEST_POSITION.get());
+        if (home.isEmpty()) {
+            enterError("home is not set; run /orepilot sethome");
+            return;
+        }
+        if (chest.isEmpty()) {
+            enterError("chest is not set; run /orepilot setchest");
+            return;
+        }
+        if (!home.get().isIn(level) || !chest.get().isIn(level)) {
+            enterError("home and chest must be in the current dimension");
+            return;
+        }
+        try {
+            baritone.connect();
+        } catch (BaritoneException failure) {
+            enterError(failure.getMessage());
+            return;
+        }
+        lastMiningPosition = player.blockPosition();
+        lastError = "";
+        beginMining();
+    }
+
+    public void stop() {
+        boolean wasRunning = isRunning();
+        cancelBaritoneForStop();
+        Minecraft minecraft = Minecraft.getInstance();
+        releaseAutoEat(minecraft);
+        if (minecraft.player != null && minecraft.player.isUsingItem()) {
+            minecraft.player.stopUsingItem();
+        }
+        if (wasRunning) {
+            closeOpenContainer(minecraft.player);
+        }
+        state = AutomationState.IDLE;
+        combatTarget = null;
+        stateTicks = 0;
+        notifyPlayer(Component.translatable("message.orepilot.stopped"));
+        OrePilot.LOGGER.info("OrePilot stopped");
+    }
+
+    public void pause() {
+        if (!isRunning()) {
+            notifyPlayer(Component.translatable("message.orepilot.not_running"));
+            return;
+        }
+        cancelBaritoneForStop();
+        Minecraft minecraft = Minecraft.getInstance();
+        releaseAutoEat(minecraft);
+        closeOpenContainer(minecraft.player);
+        setState(AutomationState.PAUSED);
+    }
+
+    public void resume() {
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        if (player == null || minecraft.level == null) {
+            notifyPlayer(Component.translatable("message.orepilot.no_world"));
+            return;
+        }
+        if (state != AutomationState.PAUSED && state != AutomationState.ERROR) {
+            notifyPlayer(Component.translatable("message.orepilot.not_paused"));
+            return;
+        }
+        Optional<String> policyFailure = validateExecutionPolicy(minecraft);
+        if (policyFailure.isPresent()) {
+            enterError("policy: " + policyFailure.get());
+            return;
+        }
+        try {
+            baritone.connect();
+        } catch (BaritoneException failure) {
+            enterError(failure.getMessage());
+            return;
+        }
+        lastError = "";
+        if (inventoryNeedsDeposit(player)) {
+            beginDeposit(minecraft, player);
+        } else if (lastMiningPosition != null && !isWithinResumeRange(player, lastMiningPosition, 2)) {
+            beginResume(minecraft);
+        } else {
+            beginMining();
+        }
+    }
+
+    public void showStatus() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        String occupancy = player == null ? "-" : String.format(
+                Locale.ROOT, "%.0f%%", InventoryManager.occupiedRatio(player) * 100.0D
+        );
+        String health = player == null ? "-" : String.format(Locale.ROOT, "%.1f", player.getHealth());
+        String error = lastError.isBlank() ? "-" : lastError;
+        notifyPlayer(Component.translatable(
+                "message.orepilot.status", stateComponent(state), occupancy, health, error
+        ));
+    }
+
+    public void setHome() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.level == null) {
+            notifyPlayer(Component.translatable("message.orepilot.no_world"));
+            return;
+        }
+        BlockPos home = minecraft.player.blockPosition();
+        setPosition(OrePilotConfig.HOME_POSITION, minecraft.level, home,
+                Component.translatable("position.orepilot.home"));
+        autoDetectNearbyStations(minecraft.level, home);
+    }
+
+    public void setChest() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.level == null) {
+            notifyPlayer(Component.translatable("message.orepilot.no_world"));
+            return;
+        }
+        BlockPos position = targetedBlock(minecraft, 8.0D)
+                .filter(pos -> minecraft.level.getBlockState(pos).getBlock() instanceof ChestBlock)
+                .orElse(minecraft.player.blockPosition());
+        setPosition(OrePilotConfig.CHEST_POSITION, minecraft.level, position,
+                Component.translatable("position.orepilot.chest"));
+    }
+
+    public void setCrafting() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.level == null) {
+            notifyPlayer(Component.translatable("message.orepilot.no_world"));
+            return;
+        }
+        BlockPos position = targetedBlock(minecraft, 8.0D)
+                .filter(pos -> minecraft.level.getBlockState(pos).is(Blocks.CRAFTING_TABLE))
+                .orElse(minecraft.player.blockPosition());
+        setPosition(OrePilotConfig.CRAFTING_POSITION, minecraft.level, position,
+                Component.translatable("position.orepilot.crafting"));
+    }
+
+    public void setInventoryThreshold(double value) {
+        OrePilotConfig.INVENTORY_FULL_THRESHOLD.set(value);
+        OrePilotConfig.save();
+        notifyPlayer(Component.translatable("message.orepilot.config_saved"));
+    }
+
+    public void setMinimumHealth(double value) {
+        OrePilotConfig.MINIMUM_HEALTH.set(value);
+        OrePilotConfig.save();
+        notifyPlayer(Component.translatable("message.orepilot.config_saved"));
+    }
+
+    public void setCombatStrategy(CombatStrategy strategy) {
+        OrePilotConfig.COMBAT_STRATEGY.set(strategy);
+        OrePilotConfig.save();
+        notifyPlayer(Component.translatable("message.orepilot.config_saved"));
+    }
+
+    public void setExecutionPolicy(ExecutionPolicy policy) {
+        OrePilotConfig.EXECUTION_POLICY.set(policy);
+        OrePilotConfig.save();
+        notifyPlayer(Component.translatable("message.orepilot.config_saved"));
+    }
+
+    public void reloadConfig() {
+        boolean wasRunning = isRunning();
+        if (wasRunning) {
+            cancelBaritoneForStop();
+            releaseAutoEat(Minecraft.getInstance());
+            state = AutomationState.PAUSED;
+        }
+        try {
+            OrePilotConfig.reloadFromDisk();
+            notifyPlayer(Component.translatable("message.orepilot.config_reloaded"));
+            if (wasRunning) {
+                notifyPlayer(Component.translatable("message.orepilot.reload_paused"));
+            }
+        } catch (ConfigReloadException failure) {
+            OrePilot.LOGGER.error("OrePilot config reload failed", failure);
+            enterError(failure.getMessage());
+        }
+    }
+
+    public void listOres() {
+        notifyPlayer(Component.translatable(
+                "message.orepilot.ore_list", String.join(", ", OrePilotConfig.ORE_BLOCKS.get())
+        ));
+    }
+
+    public void addOre(String value) {
+        Optional<ResourceLocation> id = parseResourceLocation(value);
+        if (id.isEmpty() || FORBIDDEN_ORES.contains(id.get().toString())
+                || !ForgeRegistries.BLOCKS.containsKey(id.get())) {
+            notifyPlayer(Component.translatable("message.orepilot.invalid_ore", value));
+            return;
+        }
+        List<String> ores = new ArrayList<>(OrePilotConfig.ORE_BLOCKS.get());
+        if (!ores.contains(id.get().toString())) {
+            ores.add(id.get().toString());
+            OrePilotConfig.setOreBlocks(ores);
+        }
+        notifyPlayer(Component.translatable("message.orepilot.config_saved"));
+    }
+
+    public void removeOre(String value) {
+        List<String> ores = new ArrayList<>(OrePilotConfig.ORE_BLOCKS.get());
+        ores.remove(value.toLowerCase(Locale.ROOT));
+        OrePilotConfig.setOreBlocks(ores);
+        notifyPlayer(Component.translatable("message.orepilot.config_saved"));
+    }
+
+    public AutomationState getState() {
+        return state;
+    }
+
+    public String getLastError() {
+        return lastError;
+    }
+
+    public StorageManager.StorageSummary getStorageSummary(Minecraft minecraft) {
+        if (minecraft.level == null || minecraft.player == null) {
+            return new StorageManager.StorageSummary(0, 0);
+        }
+        BlockPos center = storageAnchor;
+        if (center == null) {
+            center = getConfiguredStorageAnchor().filter(position -> position.isIn(minecraft.level))
+                    .map(WorldPosition::blockPos)
+                    .orElse(null);
+        }
+        return center == null
+                ? new StorageManager.StorageSummary(0, 0)
+                : StorageManager.summarize(minecraft.level, minecraft.player, center);
+    }
+
+    public Optional<WorldPosition> getConfiguredStorageAnchor() {
+        return PositionCodec.decode(OrePilotConfig.CHEST_POSITION.get());
+    }
+
+    public Optional<WorldPosition> getConfiguredHome() {
+        return PositionCodec.decode(OrePilotConfig.HOME_POSITION.get());
+    }
+
+    public Optional<WorldPosition> getConfiguredCraftingTable() {
+        return PositionCodec.decode(OrePilotConfig.CRAFTING_POSITION.get());
+    }
+
+    private void tickMining(Minecraft minecraft, LocalPlayer player) {
+        if (inventoryNeedsDeposit(player)) {
+            beginDeposit(minecraft, player);
+            return;
+        }
+        if (stateTicks % 20 != 0) {
+            return;
+        }
+
+        int inventoryItems = player.getInventory().items.stream().mapToInt(ItemStack::getCount).sum();
+        BlockPos position = player.blockPosition();
+        if (!position.equals(lastProgressPosition) || inventoryItems != lastInventoryItems) {
+            lastProgressPosition = position;
+            lastInventoryItems = inventoryItems;
+            noProgressTicks = 0;
+            retries = 0;
+            return;
+        }
+        noProgressTicks += 20;
+        if (noProgressTicks < 600) {
+            return;
+        }
+        noProgressTicks = 0;
+        retries++;
+        if (retries > OrePilotConfig.MAX_RETRIES.get()) {
+            enterError("Baritone made no mining progress after " + retries + " attempts");
+            return;
+        }
+        OrePilot.LOGGER.warn("Mining made no progress; retry {}/{}", retries, OrePilotConfig.MAX_RETRIES.get());
+        startMiningCommand();
+    }
+
+    private void tickDepositing(Minecraft minecraft, LocalPlayer player, ClientLevel level) {
+        if (storageAnchor == null) {
+            enterError("storage anchor is not configured");
+            return;
+        }
+
+        switch (depositPhase) {
+            case TRAVELING -> {
+                BlockPos destination = activeChestPosition != null ? activeChestPosition : placementTarget;
+                if (destination == null) {
+                    prepareNextStorageDestination(minecraft, player, level);
+                    return;
+                }
+                if (activeChestPosition != null
+                        && !(level.getBlockState(activeChestPosition).getBlock() instanceof ChestBlock)) {
+                    StorageManager.findNearestChest(level, activeChestPosition, 3)
+                            .filter(candidate -> !rejectedChests.contains(candidate))
+                            .ifPresentOrElse(candidate -> activeChestPosition = candidate,
+                                    () -> activeChestPosition = null);
+                    if (activeChestPosition == null) {
+                        prepareNextStorageDestination(minecraft, player, level);
+                        return;
+                    }
+                    destination = activeChestPosition;
+                }
+                if (placementTarget != null && !level.getBlockState(placementTarget).canBeReplaced()
+                        && !(level.getBlockState(placementTarget).getBlock() instanceof ChestBlock)) {
+                    placementTarget = null;
+                    prepareNextStorageDestination(minecraft, player, level);
+                    return;
+                }
+                if (isNear(player, destination, 3)) {
+                    cancelBaritoneForStop();
+                    if (activeChestPosition != null
+                            && level.getBlockState(activeChestPosition).getBlock() instanceof ChestBlock) {
+                        setDepositPhase(DepositPhase.OPENING);
+                    } else if (placementTarget != null) {
+                        setDepositPhase(DepositPhase.PLACING);
+                    } else {
+                        prepareNextStorageDestination(minecraft, player, level);
+                    }
+                } else {
+                    tickNavigation(destination, 3);
+                }
+            }
+            case OPENING -> tickOpenChest(minecraft, player, level, activeChestPosition);
+            case TRANSFERRING -> tickTransfer(minecraft, player, level);
+            case PLACING -> tickPlaceChest(minecraft, player, level, placementTarget);
+        }
+    }
+
+    private void tickOpenChest(Minecraft minecraft, LocalPlayer player, ClientLevel level, BlockPos chestPosition) {
+        if (player.containerMenu instanceof ChestMenu) {
+            setDepositPhase(DepositPhase.TRANSFERRING);
+            lastDepositableItems = InventoryManager.countDepositableItems(player);
+            return;
+        }
+        if (chestPosition == null || !(level.getBlockState(chestPosition).getBlock() instanceof ChestBlock)) {
+            Optional<BlockPos> nearby = chestPosition == null
+                    ? Optional.empty()
+                    : StorageManager.findNearestChest(level, chestPosition, 3)
+                    .filter(candidate -> !rejectedChests.contains(candidate));
+            if (nearby.isPresent()) {
+                activeChestPosition = nearby.get();
+                phaseTicks = 0;
+                return;
+            }
+            enterError("no chest was found near the selected storage position");
+            return;
+        }
+        if (phaseTicks > 100) {
+            enterError("chest did not open; the server may have rejected the interaction");
+            return;
+        }
+        if (phaseTicks % 20 == 1 && minecraft.gameMode != null) {
+            BlockHitResult hit = new BlockHitResult(
+                    Vec3.atCenterOf(chestPosition), Direction.UP, chestPosition, false
+            );
+            minecraft.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit);
+        }
+    }
+
+    private void tickTransfer(Minecraft minecraft, LocalPlayer player, ClientLevel level) {
+        if (!(player.containerMenu instanceof ChestMenu chestMenu)) {
+            if (phaseTicks > 20) {
+                enterError("chest menu closed while depositing");
+            }
+            return;
+        }
+        int depositableItems = InventoryManager.countDepositableItems(player);
+        if (depositableItems == 0) {
+            player.closeContainer();
+            beginResume(minecraft);
+            return;
+        }
+        if (depositableItems < lastDepositableItems) {
+            lastDepositableItems = depositableItems;
+            phaseTicks = 0;
+        } else if (phaseTicks > 80) {
+            player.closeContainer();
+            if (activeChestPosition != null) {
+                rejectChestAndAdjacent(level, activeChestPosition);
+            }
+            prepareNextStorageDestination(minecraft, player, level);
+            return;
+        }
+        if (phaseTicks % 3 == 0) {
+            OptionalInt menuSlot = InventoryManager.nextDepositableMenuSlot(chestMenu, player);
+            menuSlot.ifPresent(slot -> InventoryManager.quickMove(minecraft, player, chestMenu, slot));
+        }
+    }
+
+    private void tickPlaceChest(Minecraft minecraft, LocalPlayer player, ClientLevel level, BlockPos target) {
+        if (target == null) {
+            prepareNextStorageDestination(minecraft, player, level);
+            return;
+        }
+        if (level.getBlockState(target).getBlock() instanceof ChestBlock) {
+            activeChestPosition = target;
+            placementTarget = null;
+            setDepositPhase(DepositPhase.OPENING);
+            return;
+        }
+        if (phaseTicks > 100) {
+            enterError("chest placement was rejected; place one manually and run /orepilot resume");
+            return;
+        }
+        OptionalInt hotbarChest = InventoryManager.findHotbarChest(player);
+        if (hotbarChest.isEmpty()) {
+            if (InventoryManager.countItem(player, Items.CHEST) == 0) {
+                beginCraftChest(minecraft, player, level);
+                return;
+            }
+            InventoryManager.moveChestToHotbar(minecraft, player);
+            return;
+        }
+        player.getInventory().selected = hotbarChest.getAsInt();
+        if (phaseTicks % 10 != 1 || minecraft.gameMode == null) {
+            return;
+        }
+        Optional<BlockHitResult> placement = placementHit(level, target);
+        if (placement.isEmpty()) {
+            enterError("no sturdy adjacent block exists for placing the configured chest");
+            return;
+        }
+        minecraft.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, placement.get());
+    }
+
+    private void tickCrafting(Minecraft minecraft, LocalPlayer player, ClientLevel level) {
+        Optional<WorldPosition> configuredTable = PositionCodec.decode(OrePilotConfig.CRAFTING_POSITION.get());
+        if (configuredTable.isEmpty() || !configuredTable.get().isIn(level)) {
+            enterError("crafting table is not configured in this dimension");
+            return;
+        }
+        BlockPos tablePosition = configuredTable.get().blockPos();
+        switch (craftPhase) {
+            case TRAVELING -> {
+                if (isNear(player, tablePosition, 3)) {
+                    cancelBaritoneForStop();
+                    if (!level.getBlockState(tablePosition).is(Blocks.CRAFTING_TABLE)) {
+                        enterError("configured crafting table is missing; place it or run /orepilot setcrafting");
+                    } else {
+                        setCraftPhase(CraftPhase.OPENING);
+                    }
+                } else {
+                    tickNavigation(tablePosition, 3);
+                }
+            }
+            case OPENING -> tickOpenCrafting(minecraft, player, tablePosition);
+            case REQUESTING_RECIPE -> requestChestRecipe(minecraft, player);
+            case TAKING_RESULT -> takeCraftedChest(minecraft, player);
+        }
+    }
+
+    private void tickOpenCrafting(Minecraft minecraft, LocalPlayer player, BlockPos tablePosition) {
+        if (player.containerMenu instanceof CraftingMenu) {
+            setCraftPhase(CraftPhase.REQUESTING_RECIPE);
+            return;
+        }
+        if (phaseTicks > 100) {
+            enterError("crafting table did not open; open it manually, then run /orepilot resume");
+            return;
+        }
+        if (phaseTicks % 20 == 1 && minecraft.gameMode != null) {
+            minecraft.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, new BlockHitResult(
+                    Vec3.atCenterOf(tablePosition), Direction.UP, tablePosition, false
+            ));
+        }
+    }
+
+    private void requestChestRecipe(Minecraft minecraft, LocalPlayer player) {
+        if (!(player.containerMenu instanceof CraftingMenu craftingMenu) || minecraft.level == null
+                || minecraft.gameMode == null) {
+            enterError("crafting menu closed before the chest recipe was requested");
+            return;
+        }
+        Optional<? extends Recipe<?>> chestRecipe = minecraft.level.getRecipeManager()
+                .byKey(new ResourceLocation("minecraft", "chest"));
+        if (chestRecipe.isEmpty()) {
+            enterError("minecraft:chest recipe is unavailable on this server");
+            return;
+        }
+        minecraft.gameMode.handlePlaceRecipe(craftingMenu.containerId, chestRecipe.get(), false);
+        setCraftPhase(CraftPhase.TAKING_RESULT);
+    }
+
+    private void takeCraftedChest(Minecraft minecraft, LocalPlayer player) {
+        if (InventoryManager.countItem(player, Items.CHEST) > 0) {
+            player.closeContainer();
+            setState(AutomationState.DEPOSITING);
+            setDepositPhase(DepositPhase.TRAVELING);
+            prepareNextStorageDestination(minecraft, player, minecraft.level);
+            return;
+        }
+        if (!(player.containerMenu instanceof CraftingMenu craftingMenu)) {
+            enterError("crafting menu closed before the chest was collected");
+            return;
+        }
+        if (phaseTicks > 120) {
+            enterError("automatic chest crafting was rejected; craft/place a chest manually and run /orepilot resume");
+            return;
+        }
+        if (phaseTicks >= 5 && phaseTicks % 10 == 5 && craftingMenu.getSlot(0).hasItem()) {
+            InventoryManager.quickMove(minecraft, player, craftingMenu, 0);
+        }
+    }
+
+    private void tickResuming(Minecraft minecraft, LocalPlayer player) {
+        if (lastMiningPosition == null || isWithinResumeRange(player, lastMiningPosition, 2)) {
+            cancelBaritoneForStop();
+            beginMining();
+            return;
+        }
+        tickNavigation(lastMiningPosition, 2);
+    }
+
+    private void beginRespawn(Minecraft minecraft, LocalPlayer player) {
+        if (!OrePilotConfig.AUTO_REVIVE.get()) {
+            enterError("player died and automatic respawn is disabled");
+            return;
+        }
+        if (state == AutomationState.MINING || state == AutomationState.COMBAT
+                || state == AutomationState.DEPOSITING || state == AutomationState.CRAFTING) {
+            lastMiningPosition = player.blockPosition();
+        }
+        cancelBaritoneForStop();
+        closeOpenContainer(player);
+        setState(AutomationState.RESPAWNING);
+    }
+
+    private void tickRespawning(Minecraft minecraft, LocalPlayer player, ClientLevel level) {
+        if (player.isDeadOrDying() || minecraft.screen instanceof DeathScreen) {
+            if (phaseTicks % 20 == 1 && minecraft.screen instanceof DeathScreen) {
+                player.respawn();
+                minecraft.setScreen(null);
+            }
+            return;
+        }
+        Optional<WorldPosition> home = PositionCodec.decode(OrePilotConfig.HOME_POSITION.get());
+        if (home.isEmpty() || !home.get().isIn(level)) {
+            enterError("respawned, but home is missing or in another dimension");
+            return;
+        }
+        BlockPos homePosition = home.get().blockPos();
+        if (!isNear(player, homePosition, 3)) {
+            tickNavigation(homePosition, 3);
+            return;
+        }
+        cancelBaritoneForStop();
+        continueAfterSafety(minecraft, player);
+    }
+
+    private void tickCombat(Minecraft minecraft, LocalPlayer player, ClientLevel level) {
+        if (stateTicks > OrePilotConfig.COMBAT_TIMEOUT_SECONDS.get() * 20) {
+            enterRetreat(minecraft, "combat_timeout");
+            return;
+        }
+        double radius = OrePilotConfig.HOSTILE_RADIUS.get();
+        if (combatTarget != null && (!combatTarget.isAlive()
+                || combatTarget.distanceToSqr(player) > radius * radius * 4.0D
+                || (stateTicks % 10 == 0 && !canReachPlayer(combatTarget, player)))) {
+            combatTarget = null;
+        }
+        if (combatTarget == null && (safeTicks == 0 || stateTicks % 10 == 0)) {
+            combatTarget = nearestHostile(player, level).orElse(null);
+        }
+        if (combatTarget == null) {
+            safeTicks++;
+            if (safeTicks >= 40) {
+                continueAfterSafety(minecraft, player);
+            }
+            return;
+        }
+        safeTicks = 0;
+        if (InventoryManager.selectWeapon(player).isEmpty()
+                && InventoryManager.moveWeaponToHotbar(minecraft, player)) {
+            return;
+        }
+        double distanceSquared = combatTarget.distanceToSqr(player);
+        if (distanceSquared > 12.25D) {
+            if (stateTicks % 20 == 1) {
+                try {
+                    baritone.navigateNear(combatTarget.blockPosition(), 2);
+                } catch (BaritoneException failure) {
+                    enterError(failure.getMessage());
+                }
+            }
+            return;
+        }
+        if (player.getAttackStrengthScale(0.0F) >= 0.9F && player.hasLineOfSight(combatTarget)
+                && minecraft.gameMode != null) {
+            minecraft.gameMode.attack(player, combatTarget);
+            player.swing(InteractionHand.MAIN_HAND);
+        }
+    }
+
+    private void tickRetreating(Minecraft minecraft, LocalPlayer player, ClientLevel level) {
+        Optional<WorldPosition> configuredHome = PositionCodec.decode(OrePilotConfig.HOME_POSITION.get());
+        if (configuredHome.isEmpty() || !configuredHome.get().isIn(level)) {
+            enterError("home is missing or in another dimension; OrePilot stopped for safety");
+            return;
+        }
+        BlockPos home = configuredHome.get().blockPos();
+        if (!isNear(player, home, 3)) {
+            tickNavigation(home, 3);
+            return;
+        }
+        cancelBaritoneForStop();
+        if (nearestHostile(player, level).isPresent()) {
+            safeTicks = 0;
+        } else {
+            safeTicks++;
+        }
+        float recoveryHealth = (float) Math.min(player.getMaxHealth(), OrePilotConfig.MINIMUM_HEALTH.get() + 2.0D);
+        if (safeTicks >= 40 && player.getHealth() >= recoveryHealth) {
+            continueAfterSafety(minecraft, player);
+            return;
+        }
+        if (stateTicks > OrePilotConfig.PATH_TIMEOUT_SECONDS.get() * 20) {
+            enterError("retreat reached home but safety/health did not recover before timeout");
+        }
+    }
+
+    private boolean reactToHostiles(Minecraft minecraft, LocalPlayer player, ClientLevel level) {
+        Optional<Mob> hostile = nearestHostile(player, level);
+        if (hostile.isEmpty()) {
+            return false;
+        }
+        CombatStrategy strategy = OrePilotConfig.COMBAT_STRATEGY.get();
+        if (strategy == CombatStrategy.IGNORE) {
+            return false;
+        }
+        if (strategy == CombatStrategy.RETREAT) {
+            enterRetreat(minecraft, "hostile_detected");
+        } else {
+            if (state == AutomationState.MINING) {
+                lastMiningPosition = player.blockPosition();
+            }
+            cancelBaritoneForStop();
+            closeOpenContainer(player);
+            combatTarget = hostile.get();
+            safeTicks = 0;
+            setState(AutomationState.COMBAT);
+        }
+        return true;
+    }
+
+    private Optional<Mob> nearestHostile(LocalPlayer player, ClientLevel level) {
+        double radius = OrePilotConfig.HOSTILE_RADIUS.get();
+        List<Mob> candidates = level.getEntitiesOfClass(
+                        Mob.class,
+                        player.getBoundingBox().inflate(radius),
+                        mob -> mob instanceof Enemy && mob.isAlive() && !mob.isAlliedTo(player)
+                );
+        candidates.sort(Comparator.comparingDouble(player::distanceToSqr));
+        return candidates.stream().filter(mob -> canReachPlayer(mob, player)).findFirst();
+    }
+
+    private static boolean canReachPlayer(Mob mob, LocalPlayer player) {
+        Path path = mob.getNavigation().createPath(player, 1);
+        return path != null && path.canReach();
+    }
+
+    private boolean tickAutoEat(Minecraft minecraft, LocalPlayer player) {
+        if (!OrePilotConfig.AUTO_EAT.get()
+                || player.getFoodData().getFoodLevel() > OrePilotConfig.EAT_AT_HUNGER.get()) {
+            releaseAutoEat(minecraft);
+            return false;
+        }
+        if (player.isUsingItem()) {
+            autoEating = true;
+            minecraft.options.keyUse.setDown(true);
+            return true;
+        }
+        if (player.containerMenu != player.inventoryMenu || minecraft.gameMode == null) {
+            releaseAutoEat(minecraft);
+            return false;
+        }
+        OptionalInt food = InventoryManager.findHotbarFood(player);
+        if (food.isEmpty()) {
+            return InventoryManager.moveFoodToHotbar(minecraft, player);
+        }
+        player.getInventory().selected = food.getAsInt();
+        if (stateTicks % 10 == 1) {
+            autoEating = true;
+            minecraft.options.keyUse.setDown(true);
+            minecraft.gameMode.useItem(player, InteractionHand.MAIN_HAND);
+        }
+        return true;
+    }
+
+    private void releaseAutoEat(Minecraft minecraft) {
+        if (autoEating) {
+            minecraft.options.keyUse.setDown(false);
+            autoEating = false;
+        }
+    }
+
+    private void beginMining() {
+        setState(AutomationState.MINING);
+        retries = 0;
+        noProgressTicks = 0;
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null) {
+            lastProgressPosition = player.blockPosition();
+            lastInventoryItems = player.getInventory().items.stream().mapToInt(ItemStack::getCount).sum();
+        }
+        startMiningCommand();
+    }
+
+    private void startMiningCommand() {
+        List<ResourceLocation> ores = configuredOres();
+        if (ores.isEmpty()) {
+            enterError("no valid ore blocks are configured");
+            return;
+        }
+        try {
+            baritone.cancel();
+            baritone.mine(ores);
+        } catch (BaritoneException failure) {
+            enterError(failure.getMessage());
+        }
+    }
+
+    private void beginDeposit(Minecraft minecraft, LocalPlayer player) {
+        if (InventoryManager.countDepositableStacks(player) == 0) {
+            enterError("inventory threshold was reached using only protected supplies");
+            return;
+        }
+        if (state == AutomationState.MINING) {
+            lastMiningPosition = player.blockPosition();
+        }
+        Optional<WorldPosition> chest = PositionCodec.decode(OrePilotConfig.CHEST_POSITION.get());
+        if (chest.isEmpty() || minecraft.level == null || !chest.get().isIn(minecraft.level)) {
+            enterError("chest is not configured in the current dimension");
+            return;
+        }
+        cancelBaritoneForStop();
+        storageAnchor = chest.get().blockPos();
+        activeChestPosition = null;
+        placementTarget = null;
+        rejectedChests.clear();
+        setState(AutomationState.DEPOSITING);
+        setDepositPhase(DepositPhase.TRAVELING);
+        prepareNextStorageDestination(minecraft, player, minecraft.level);
+    }
+
+    private void beginResume(Minecraft minecraft) {
+        if (lastMiningPosition == null) {
+            beginMining();
+            return;
+        }
+        setState(AutomationState.RESUMING);
+        navigate(lastMiningPosition, 2);
+    }
+
+    private void beginCraftChest(Minecraft minecraft, LocalPlayer player, ClientLevel level) {
+        if (!OrePilotConfig.AUTO_CRAFT_CHEST.get()) {
+            enterError("no chest exists and automatic chest crafting is disabled");
+            return;
+        }
+        if (InventoryManager.countPlanks(player) < 8) {
+            enterError("no chest exists and fewer than eight planks are available");
+            return;
+        }
+        Optional<WorldPosition> table = PositionCodec.decode(OrePilotConfig.CRAFTING_POSITION.get());
+        if (table.isEmpty() || !table.get().isIn(level)) {
+            enterError("automatic chest crafting needs /orepilot setcrafting in this dimension");
+            return;
+        }
+        setState(AutomationState.CRAFTING);
+        setCraftPhase(CraftPhase.TRAVELING);
+        navigate(table.get().blockPos(), 3);
+    }
+
+    private void enterRetreat(Minecraft minecraft, String reason) {
+        if (minecraft.player != null && state == AutomationState.MINING) {
+            lastMiningPosition = minecraft.player.blockPosition();
+        }
+        Optional<WorldPosition> home = PositionCodec.decode(OrePilotConfig.HOME_POSITION.get());
+        if (home.isEmpty() || minecraft.level == null || !home.get().isIn(minecraft.level)) {
+            enterError("cannot retreat safely because home is not configured in this dimension");
+            return;
+        }
+        cancelBaritoneForStop();
+        closeOpenContainer(minecraft.player);
+        OrePilot.LOGGER.warn("OrePilot retreat triggered: {}", reason);
+        combatTarget = null;
+        safeTicks = 0;
+        setState(AutomationState.RETREATING);
+        navigate(home.get().blockPos(), 3);
+    }
+
+    private void continueAfterSafety(Minecraft minecraft, LocalPlayer player) {
+        combatTarget = null;
+        safeTicks = 0;
+        if (inventoryNeedsDeposit(player)) {
+            beginDeposit(minecraft, player);
+        } else {
+            beginResume(minecraft);
+        }
+    }
+
+    private void prepareNextStorageDestination(Minecraft minecraft, LocalPlayer player, ClientLevel level) {
+        if (storageAnchor == null) {
+            enterError("storage anchor is not configured");
+            return;
+        }
+        Optional<BlockPos> availableChest = StorageManager.findChestWithRoom(
+                level, player, storageAnchor, rejectedChests
+        );
+        if (availableChest.isPresent()) {
+            activeChestPosition = availableChest.get();
+            placementTarget = null;
+            setDepositPhase(DepositPhase.TRAVELING);
+            navigate(activeChestPosition, 1);
+            return;
+        }
+
+        activeChestPosition = null;
+        placementTarget = OrePilotConfig.AUTO_PLACE_CHEST.get()
+                ? StorageManager.findPlacementTarget(level, storageAnchor).orElse(null)
+                : null;
+        if (placementTarget != null && InventoryManager.countItem(player, Items.CHEST) > 0) {
+            setDepositPhase(DepositPhase.TRAVELING);
+            navigate(placementTarget, 1);
+            return;
+        }
+        if (placementTarget == null && !OrePilotConfig.AUTO_PLACE_CHEST.get()) {
+            enterError("all nearby chests are full and automatic chest placement is disabled");
+            return;
+        }
+        beginCraftChest(minecraft, player, level);
+    }
+
+    private void rejectChestAndAdjacent(ClientLevel level, BlockPos chestPosition) {
+        rejectedChests.add(chestPosition);
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos adjacent = chestPosition.relative(direction);
+            if (level.getBlockState(adjacent).getBlock() instanceof ChestBlock) {
+                rejectedChests.add(adjacent);
+            }
+        }
+    }
+
+    private void navigate(BlockPos destination, int radius) {
+        try {
+            baritone.navigateNear(destination, radius);
+        } catch (BaritoneException failure) {
+            enterError(failure.getMessage());
+        }
+    }
+
+    private void tickNavigation(BlockPos destination, int radius) {
+        if (stateTicks > OrePilotConfig.PATH_TIMEOUT_SECONDS.get() * 20) {
+            enterError("navigation timed out while in state " + state);
+            return;
+        }
+        if (stateTicks % 100 != 0) {
+            return;
+        }
+        try {
+            if (!baritone.isPathing()) {
+                retries++;
+                if (retries > OrePilotConfig.MAX_RETRIES.get()) {
+                    enterError("Baritone stopped before reaching the destination");
+                } else {
+                    baritone.navigateNear(destination, radius);
+                }
+            }
+        } catch (BaritoneException failure) {
+            enterError(failure.getMessage());
+        }
+    }
+
+    private boolean inventoryNeedsDeposit(LocalPlayer player) {
+        return InventoryManager.occupiedRatio(player) >= OrePilotConfig.INVENTORY_FULL_THRESHOLD.get();
+    }
+
+    private List<ResourceLocation> configuredOres() {
+        List<ResourceLocation> result = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (String configured : OrePilotConfig.ORE_BLOCKS.get()) {
+            Optional<ResourceLocation> parsed = parseResourceLocation(configured);
+            if (parsed.isEmpty() || FORBIDDEN_ORES.contains(configured) || !ForgeRegistries.BLOCKS.containsKey(parsed.get())) {
+                OrePilot.LOGGER.error("Ignoring invalid or forbidden ore target: {}", configured);
+                continue;
+            }
+            if (seen.add(parsed.get().toString())) {
+                result.add(parsed.get());
+            }
+        }
+        return result;
+    }
+
+    private Optional<String> validateExecutionPolicy(Minecraft minecraft) {
+        if (minecraft.hasSingleplayerServer()) {
+            return Optional.empty();
+        }
+        ExecutionPolicy policy = OrePilotConfig.EXECUTION_POLICY.get();
+        if (policy == ExecutionPolicy.SINGLEPLAYER_ONLY) {
+            return Optional.of("executionPolicy is SINGLEPLAYER_ONLY");
+        }
+        if (minecraft.getCurrentServer() == null) {
+            return Optional.of("current server address is unavailable");
+        }
+        if (policy == ExecutionPolicy.ANY_SERVER) {
+            return Optional.empty();
+        }
+        String current = minecraft.getCurrentServer().ip.toLowerCase(Locale.ROOT);
+        String hostWithoutPort = current.replaceFirst(":\\d+$", "");
+        boolean allowed = OrePilotConfig.ALLOWED_SERVERS.get().stream()
+                .map(value -> value.toLowerCase(Locale.ROOT))
+                .anyMatch(value -> value.equals(current) || value.equals(hostWithoutPort));
+        return allowed ? Optional.empty() : Optional.of("server " + current + " is not in allowedServers");
+    }
+
+    private void setPosition(net.minecraftforge.common.ForgeConfigSpec.ConfigValue<String> configValue,
+                             ClientLevel level, BlockPos position, Component label) {
+        configValue.set(PositionCodec.encode(level, position));
+        OrePilotConfig.save();
+        notifyPlayer(Component.translatable(
+                "message.orepilot.position_saved", label, position.getX(), position.getY(), position.getZ()
+        ));
+    }
+
+    private void autoDetectNearbyStations(ClientLevel level, BlockPos home) {
+        int radius = OrePilotConfig.STORAGE_SCAN_RADIUS.get();
+        Optional<BlockPos> chest = StorageManager.findNearestChest(level, home, radius);
+        Optional<BlockPos> craftingTable = StorageManager.findNearestCraftingTable(level, home, radius);
+        if (chest.isEmpty() && craftingTable.isEmpty()) {
+            notifyPlayer(Component.translatable("message.orepilot.auto_detect_none", radius));
+            return;
+        }
+        OrePilotConfig.CHEST_POSITION.set(chest
+                .map(position -> PositionCodec.encode(level, position))
+                .orElse(""));
+        OrePilotConfig.CRAFTING_POSITION.set(craftingTable
+                .map(position -> PositionCodec.encode(level, position))
+                .orElse(""));
+        OrePilotConfig.save();
+        notifyPlayer(Component.translatable(
+                "message.orepilot.auto_detected_stations",
+                chest.map(BlockPos::toShortString).orElse("-"),
+                craftingTable.map(BlockPos::toShortString).orElse("-")
+        ));
+    }
+
+    private static Optional<BlockPos> targetedBlock(Minecraft minecraft, double maximumDistance) {
+        if (minecraft.player == null || minecraft.hitResult == null
+                || minecraft.hitResult.getType() != HitResult.Type.BLOCK) {
+            return Optional.empty();
+        }
+        BlockPos position = ((BlockHitResult) minecraft.hitResult).getBlockPos();
+        return minecraft.player.distanceToSqr(Vec3.atCenterOf(position)) <= maximumDistance * maximumDistance
+                ? Optional.of(position) : Optional.empty();
+    }
+
+    private static Optional<BlockHitResult> placementHit(ClientLevel level, BlockPos target) {
+        if (!level.getBlockState(target).canBeReplaced()) {
+            return Optional.empty();
+        }
+        for (Direction face : Direction.values()) {
+            BlockPos support = target.relative(face.getOpposite());
+            if (level.getBlockState(support).isFaceSturdy(level, support, face)) {
+                return Optional.of(new BlockHitResult(Vec3.atCenterOf(support), face, support, false));
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static Optional<ResourceLocation> parseResourceLocation(String value) {
+        if (value == null) {
+            return Optional.empty();
+        }
+        String[] parts = value.toLowerCase(Locale.ROOT).split(":", -1);
+        if (parts.length != 2) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(new ResourceLocation(parts[0], parts[1]));
+        } catch (ResourceLocationException invalid) {
+            return Optional.empty();
+        }
+    }
+
+    private static boolean isNear(LocalPlayer player, BlockPos position, int radius) {
+        return player.distanceToSqr(Vec3.atCenterOf(position)) <= radius * radius;
+    }
+
+    private static boolean isWithinResumeRange(LocalPlayer player, BlockPos position, int horizontalRadius) {
+        BlockPos current = player.blockPosition();
+        return Math.abs(current.getX() - position.getX()) <= horizontalRadius
+                && Math.abs(current.getZ() - position.getZ()) <= horizontalRadius
+                && Math.abs(current.getY() - position.getY()) <= 1;
+    }
+
+    private void setState(AutomationState newState) {
+        AutomationState previous = state;
+        state = newState;
+        stateTicks = 0;
+        phaseTicks = 0;
+        retries = 0;
+        OrePilot.LOGGER.info("OrePilot state: {} -> {}", previous, newState);
+        notifyPlayer(Component.translatable("message.orepilot.state_changed", stateComponent(newState)));
+    }
+
+    private void setDepositPhase(DepositPhase phase) {
+        depositPhase = phase;
+        phaseTicks = 0;
+    }
+
+    private void setCraftPhase(CraftPhase phase) {
+        craftPhase = phase;
+        phaseTicks = 0;
+    }
+
+    private void enterError(String message) {
+        cancelBaritoneForStop();
+        Minecraft minecraft = Minecraft.getInstance();
+        releaseAutoEat(minecraft);
+        closeOpenContainer(minecraft.player);
+        lastError = message == null ? "unknown error" : message;
+        state = AutomationState.ERROR;
+        stateTicks = 0;
+        OrePilot.LOGGER.error("OrePilot entered ERROR: {}", lastError);
+        notifyPlayer(Component.translatable("message.orepilot.error", lastError));
+    }
+
+    private void cancelBaritoneForStop() {
+        try {
+            baritone.cancel();
+        } catch (BaritoneException cancellationFailure) {
+            OrePilot.LOGGER.error("Baritone cancellation failed during a safe stop", cancellationFailure);
+        }
+    }
+
+    private void resetForDisconnectedWorld() {
+        cancelBaritoneForStop();
+        releaseAutoEat(Minecraft.getInstance());
+        state = AutomationState.IDLE;
+        combatTarget = null;
+        storageAnchor = null;
+        activeChestPosition = null;
+        placementTarget = null;
+        rejectedChests.clear();
+        stateTicks = 0;
+    }
+
+    private static void closeOpenContainer(LocalPlayer player) {
+        if (player != null && player.containerMenu != player.inventoryMenu) {
+            player.closeContainer();
+        }
+    }
+
+    private boolean isRunning() {
+        return state != AutomationState.IDLE && state != AutomationState.PAUSED && state != AutomationState.ERROR;
+    }
+
+    private static Component stateComponent(AutomationState state) {
+        return Component.translatable("state.orepilot." + state.name().toLowerCase(Locale.ROOT));
+    }
+
+    private static void notifyPlayer(Component component) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null) {
+            player.sendSystemMessage(Component.translatable("message.orepilot.prefix").append(component));
+        }
+    }
+
+    private AutomationController() {
+    }
+
+    private enum DepositPhase {
+        TRAVELING,
+        OPENING,
+        TRANSFERRING,
+        PLACING
+    }
+
+    private enum CraftPhase {
+        TRAVELING,
+        OPENING,
+        REQUESTING_RECIPE,
+        TAKING_RESULT
+    }
+}
