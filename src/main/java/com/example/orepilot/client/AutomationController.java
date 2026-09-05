@@ -733,6 +733,11 @@ public final class AutomationController {
             enterError("no chest was found near the selected storage position");
             return;
         }
+        if (!isNear(player, chestPosition, 2)) {
+            setDepositPhase(DepositPhase.TRAVELING);
+            navigate(chestPosition, 1);
+            return;
+        }
         if (phaseTicks > 100) {
             enterError("chest did not open; the server may have rejected the interaction");
             return;
@@ -1209,17 +1214,7 @@ public final class AutomationController {
     }
 
     private static boolean hasRecipeMaterials(LocalPlayer player, Recipe<?> recipe) {
-        for (Ingredient ingredient : recipe.getIngredients()) {
-            if (ingredient.isEmpty()) {
-                continue;
-            }
-            boolean present = player.getInventory().items.stream()
-                    .anyMatch(stack -> !stack.isEmpty() && ingredient.test(stack));
-            if (!present) {
-                return false;
-            }
-        }
-        return true;
+        return InventoryManager.hasRecipeMaterials(player, recipe.getIngredients());
     }
 
     private static int supplyRecipeScore(ItemStack result, SupplyKind kind) {
@@ -1340,6 +1335,10 @@ public final class AutomationController {
         }
         if (placementTarget == null && !OrePilotConfig.AUTO_PLACE_CHEST.get()) {
             enterError("all nearby chests are full and automatic chest placement is disabled");
+            return;
+        }
+        if (placementTarget == null) {
+            enterError("all nearby storage is full and no safe chest placement position was found");
             return;
         }
         beginCraftChest(minecraft, player, level);

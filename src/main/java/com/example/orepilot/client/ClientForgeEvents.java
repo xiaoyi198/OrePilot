@@ -60,17 +60,21 @@ public final class ClientForgeEvents {
         String line3 = Component.translatable("hud.orepilot.storage",
                 hudStorageSummary.chestCount(), hudStorageSummary.usableChestCount(), tool,
                 InventoryManager.countTorches(minecraft.player), profile.minimumTorchCount).getString();
+        String detail = controller.getLastError().isBlank()
+                ? Component.translatable("hud.orepilot.ready").getString()
+                : Component.translatable("hud.orepilot.detail", controller.getLastError()).getString();
         GuiGraphics graphics = event.getGuiGraphics();
         int width = minecraft.getWindow().getGuiScaledWidth();
         int height = minecraft.getWindow().getGuiScaledHeight();
-        int textWidth = Math.max(minecraft.font.width(line1),
-                Math.max(minecraft.font.width(line2), minecraft.font.width(line3)));
+        int textWidth = Math.max(Math.max(minecraft.font.width(line1), minecraft.font.width(line2)),
+                Math.max(minecraft.font.width(line3), minecraft.font.width(detail)));
         int left = width - textWidth - 8;
-        int top = height - 58;
-        graphics.fill(left - 4, top - 3, width - 4, top + 40, 0x90000000);
+        int top = height - 70;
+        graphics.fill(left - 4, top - 3, width - 4, top + 52, 0x90000000);
         graphics.drawString(minecraft.font, line1, left, top, 0xFFFFFF);
         graphics.drawString(minecraft.font, line2, left, top + 12, 0xD0D0D0);
         graphics.drawString(minecraft.font, line3, left, top + 24, 0xD0D0D0);
+        graphics.drawString(minecraft.font, detail, left, top + 36, 0xD0D0D0);
     }
 
     @SubscribeEvent

@@ -134,7 +134,8 @@ public final class StorageManager implements StorageProvider {
         }
         String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
         return path.contains("chest") || path.contains("barrel") || path.contains("shulker")
-                || path.contains("crate") || path.contains("drawer") || path.contains("storage");
+                || path.contains("crate") || path.contains("drawer") || path.contains("storage")
+                || path.contains("vault");
     }
 
     public static Optional<BlockPos> findPlacementTarget(ClientLevel level, BlockPos center) {
@@ -147,6 +148,7 @@ public final class StorageManager implements StorageProvider {
         )) {
             BlockPos candidate = position.immutable();
             if (level.getBlockState(candidate).canBeReplaced()
+                    && level.getBlockState(candidate).getFluidState().isEmpty()
                     && hasSturdySupport(level, candidate)) {
                 candidates.add(candidate);
             }

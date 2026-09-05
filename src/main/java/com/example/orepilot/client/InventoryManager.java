@@ -12,6 +12,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -22,6 +23,8 @@ import net.minecraft.world.item.TridentItem;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -125,6 +128,42 @@ public final class InventoryManager {
         return Math.max(0, (stack.getMaxDamage() - stack.getDamageValue()) * 100 / stack.getMaxDamage());
     }
 
+    public static int lowestPickaxeDurabilityPercent(LocalPlayer player) {
+        return player.getInventory().items.stream()
+                .filter(stack -> !stack.isEmpty() && stack.getItem() instanceof PickaxeItem)
+                .mapToInt(InventoryManager::remainingDurabilityPercent)
+                .min()
+                .orElse(0);
+    }
+
+    public static boolean hasRecipeMaterials(LocalPlayer player,
+                                              java.util.List<net.minecraft.world.item.crafting.Ingredient> ingredients) {
+        Map<Item, Integer> available = new HashMap<>();
+        for (ItemStack stack : player.getInventory().items) {
+            if (!stack.isEmpty()) {
+                available.merge(stack.getItem(), stack.getCount(), Integer::sum);
+            }
+        }
+        return ingredients.stream()
+                .filter(ingredient -> !ingredient.isEmpty())
+                .sorted(java.util.Comparator.comparingInt(
+                        ingredient -> ingredient.getItems().length
+                ))
+                .allMatch(ingredient -> consumeIngredient(available, ingredient));
+    }
+
+    private static boolean consumeIngredient(Map<Item, Integer> available,
+                                             net.minecraft.world.item.crafting.Ingredient ingredient) {
+        for (ItemStack option : ingredient.getItems()) {
+            int count = available.getOrDefault(option.getItem(), 0);
+            if (count > 0) {
+                available.put(option.getItem(), count - 1);
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static boolean isUsablePickaxe(ItemStack stack, int minimumRemainingPercent) {
         return !stack.isEmpty() && stack.getItem() instanceof PickaxeItem
                 && remainingDurabilityPercent(stack) >= minimumRemainingPercent;
@@ -141,7 +180,7 @@ public final class InventoryManager {
             return false;
         }
         Item item = stack.getItem();
-        if (item instanceof PickaxeItem || isWeapon(stack) || item instanceof ShieldItem || stack.isEdible()) {
+        if (item instanceof DiggerItem || isWeapon(stack) || item instanceof ShieldItem || stack.isEdible()) {
             return true;
         }
         if (stack.is(Items.TORCH) || stack.is(Items.SOUL_TORCH)

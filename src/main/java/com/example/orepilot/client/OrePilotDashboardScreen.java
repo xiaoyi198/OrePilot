@@ -1,6 +1,7 @@
 package com.example.orepilot.client;
 
 import com.example.orepilot.config.OrePilotConfig;
+import com.example.orepilot.config.MiningProfile;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -76,8 +77,9 @@ public final class OrePilotDashboardScreen extends Screen {
                 left, top + 18, 0xD0D0D0);
         graphics.drawString(font, Component.translatable("screen.orepilot.dashboard.storage",
                 storageSummary.chestCount(), storageSummary.usableChestCount()), left, top + 36, 0xD0D0D0);
-        graphics.drawString(font, Component.translatable("screen.orepilot.dashboard.scan_radius",
-                OrePilotConfig.STORAGE_SCAN_RADIUS.get()), left, top + 54, 0xD0D0D0);
+        MiningProfile profile = controller.currentProfile();
+        graphics.drawString(font, Component.translatable("screen.orepilot.dashboard.profile",
+                profile.name, profile.minY, profile.maxY), left, top + 54, 0xD0D0D0);
         String error = controller.getLastError().isBlank() ? "-"
                 : controller.getLastError();
         error = font.plainSubstrByWidth(error, 300);

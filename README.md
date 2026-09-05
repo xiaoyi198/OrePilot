@@ -2,7 +2,7 @@
 
 OrePilot 是一个面向 Minecraft 1.20.1、MinecraftForge 47.x 和 Java 17 的客户端自动采矿控制器。它通过 Baritone 的公开 API 驱动寻路与 `mine` 进程，并用普通客户端交互完成开箱、转移、进食、攻击、合成与放置；不会生成物品，也不修改 Baritone 本体。
 
-当前版本：`0.2.0`（多维度档案、仓储抽象、自动补给与 GUI）。
+当前版本：`0.3.0`（多维度档案、仓储抽象、自动补给与 GUI）。
 
 ## 运行依赖
 
@@ -44,6 +44,11 @@ OrePilot 会先尝试完整的 Baritone 公共 API。官方 standalone 1.10.1 �
 | `/orepilot resume` | 从暂停或可恢复错误继续；背包已满时优先存箱 |
 | `/orepilot status` | 显示状态、背包占用、生命和最近错误 |
 | `/orepilot gui` | 打开托管控制面板，查看仓库状态并开始/暂停/继续/停止 |
+| `/orepilot profile list` | 列出当前维度的任务档案 |
+| `/orepilot profile create <name>` | 复制当前档案并激活新档案 |
+| `/orepilot profile select <name>` | 激活当前维度的指定档案 |
+| `/orepilot profile delete <name>` | 删除当前维度的档案（至少保留一个） |
+| `/orepilot height <min> <max>` | 设置当前档案的 Y 高度范围 |
 | `/orepilot sethome` | 将脚下位置保存为撤退点 |
 | `/orepilot setchest` | 保存视线内箱子、木桶或支持的模组存储方块 |
 | `/orepilot setcrafting` | 保存视线内工作台 |
@@ -86,6 +91,7 @@ Forge 在 `config/orepilot-client.toml` 生成带注释配置。也可以在“�
 - 如果目标坐标与实际箱子相差几格，抵达后会重新扫描并选择最近的真实箱子；当前箱子满后会切换到下一个箱子。扫描区内都没有可用容量时，才会合成并在安全可替换位置放置新箱子。
 - 镐、剑/斧/弓/弩/三叉戟、盾、食物、火把、原木、木板、箱子、工作台和水桶默认不会存入箱子。`storage.protectedItems` 可增加保留物品。
 - 采矿档案可设置完成目标后停止、低耐久镐自动回家补充、火把最低库存。补给通过当前游戏配方管理器选择可制作的镐或火把；材料不足时进入 `PAUSED` 并显示原因。
+- 默认快捷键 `O` 打开控制面板，也可以在 Minecraft 控制设置中修改；HUD 可在原生配置页关闭。
 - 低血量始终覆盖“忽略”策略并强制撤退。启用自动复活时，死亡后会自动点击复活，回到家点，再继续存箱或返回死亡前矿点；关闭时死亡会进入 `ERROR`。家点持续危险、生命不能恢复、Baritone 停止寻路或交互被服务器拒绝时也会进入 `ERROR`。
 - `COMBAT` 有硬超时；OrePilot 不会无限追击。检测会先计算敌对生物到玩家的导航路径，不可达目标会被忽略；可达目标太远时只让 Baritone 接近，进入攻击距离后才发出普通攻击。
 - 自动进食会持续按住使用键直至吃完，并在停止、暂停、断线或错误时释放按键。
@@ -114,7 +120,7 @@ Linux/macOS：
 ./gradlew build
 ```
 
-构建产物位于 `build/libs/orepilot-0.2.0.jar`。ForgeGradle 6 的 toolchain 固定为 Java 17；启动 Gradle wrapper 本身也需要可用的 Java。
+构建产物位于 `build/libs/orepilot-0.3.0.jar`。ForgeGradle 6 的 toolchain 固定为 Java 17；启动 Gradle wrapper 本身也需要可用的 Java。
 
 ### 旧版 Quark/Zeta 整合包兼容
 
