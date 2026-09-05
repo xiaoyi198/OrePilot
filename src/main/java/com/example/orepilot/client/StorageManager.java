@@ -1,14 +1,18 @@
 package com.example.orepilot.client;
 
 import com.example.orepilot.config.OrePilotConfig;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
@@ -49,6 +53,57 @@ public final class StorageManager implements StorageProvider {
     @Override
     public Optional<BlockPos> findPlacement(ClientLevel level, BlockPos center) {
         return findPlacementTarget(level, center);
+    }
+
+    @Override
+    public boolean canAccept(ClientLevel level, BlockPos position, ItemStack incoming) {
+        for (BlockPos part : chestParts(level, position)) {
+            if (level.getBlockEntity(part) instanceof Container container
+                    && canAccept(container, incoming)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean isFull(ClientLevel level, LocalPlayer player, BlockPos position) {
+        return !hasRoomForAnyDeposit(level, player, position);
+    }
+
+    @Override
+    public Optional<BlockHitResult> openContainerHit(ClientLevel level, LocalPlayer player,
+                                                       BlockPos position) {
+        if (!isStorageBlock(level, position)) {
+            return Optional.empty();
+        }
+        Vec3 center = Vec3.atCenterOf(position);
+        Vec3 delta = player.getEyePosition().subtract(center);
+        Direction face;
+        if (Math.abs(delta.x) >= Math.abs(delta.z) && Math.abs(delta.x) >= Math.abs(delta.y)) {
+            face = delta.x >= 0.0D ? Direction.EAST : Direction.WEST;
+        } else if (Math.abs(delta.z) >= Math.abs(delta.y)) {
+            face = delta.z >= 0.0D ? Direction.SOUTH : Direction.NORTH;
+        } else {
+            face = delta.y >= 0.0D ? Direction.UP : Direction.DOWN;
+        }
+        Vec3 hitPosition = center.add(
+                face.getStepX() * 0.49D,
+                face.getStepY() * 0.49D,
+                face.getStepZ() * 0.49D
+        );
+        return Optional.of(new BlockHitResult(hitPosition, face, position, false));
+    }
+
+    @Override
+    public java.util.OptionalInt nextTransferSlot(AbstractContainerMenu menu, LocalPlayer player) {
+        return InventoryManager.nextDepositableMenuSlot(menu, player);
+    }
+
+    @Override
+    public void transferNext(Minecraft minecraft, LocalPlayer player,
+                             AbstractContainerMenu menu, int slot) {
+        InventoryManager.quickMove(minecraft, player, menu, slot);
     }
 
     public static List<BlockPos> findChests(ClientLevel level, BlockPos center) {
