@@ -93,9 +93,24 @@ public final class InventoryManager {
         return moveMatchingToHotbar(minecraft, player, stack -> stack.is(Items.CHEST));
     }
 
+    public static OptionalInt findHotbarCraftingTable(LocalPlayer player) {
+        return findHotbar(player, stack -> stack.is(Items.CRAFTING_TABLE));
+    }
+
+    public static boolean moveCraftingTableToHotbar(Minecraft minecraft, LocalPlayer player) {
+        return moveMatchingToHotbar(minecraft, player, stack -> stack.is(Items.CRAFTING_TABLE));
+    }
+
     public static int countPlanks(LocalPlayer player) {
         return player.getInventory().items.stream()
                 .filter(stack -> stack.is(ItemTags.PLANKS))
+                .mapToInt(ItemStack::getCount)
+                .sum();
+    }
+
+    public static int countLogs(LocalPlayer player) {
+        return player.getInventory().items.stream()
+                .filter(stack -> stack.is(ItemTags.LOGS))
                 .mapToInt(ItemStack::getCount)
                 .sum();
     }

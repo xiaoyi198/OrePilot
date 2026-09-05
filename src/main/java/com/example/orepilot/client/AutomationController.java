@@ -85,6 +85,7 @@ public final class AutomationController {
     private BlockPos storageAnchor;
     private BlockPos activeChestPosition;
     private BlockPos placementTarget;
+    private BlockPos portableCraftingTable;
     private final Set<BlockPos> rejectedChests = new HashSet<>();
 
     @SubscribeEvent
@@ -715,13 +716,19 @@ public final class AutomationController {
             finishSupply(minecraft);
             return;
         }
+        if (supplyKind == SupplyKind.PICKAXE
+                && preparePortablePickaxeCrafting(player, level)) {
+            return;
+        }
         if (supplyPhase != SupplyPhase.CHECKING) {
             return;
         }
 
-        Optional<WorldPosition> table = PositionCodec.decode(profileFor(level).craftingPosition);
-        if (table.isEmpty() || !table.get().isIn(level)
-                || !level.getBlockState(table.get().blockPos()).is(Blocks.CRAFTING_TABLE)) {
+        Optional<WorldPosition> table = PositionCodec.decode(profileFor(level).craftingPosition)
+                .filter(position -> position.isIn(level))
+                .filter(position -> level.getBlockState(position.blockPos()).is(Blocks.CRAFTING_TABLE));
+        BlockPos tablePosition = table.map(WorldPosition::blockPos).orElse(portableCraftingTable);
+        if (tablePosition == null || !level.getBlockState(tablePosition).is(Blocks.CRAFTING_TABLE)) {
             pauseWithReason("automatic supply needs a configured crafting table");
             return;
         }
@@ -735,7 +742,94 @@ public final class AutomationController {
                 : supplyKind == SupplyKind.FOOD ? CraftPurpose.FOOD : CraftPurpose.CUSTOM;
         setState(AutomationState.CRAFTING);
         setCraftPhase(CraftPhase.TRAVELING);
-        navigate(table.get().blockPos(), 3);
+        navigate(tablePosition, 3);
+    }
+
+    private boolean preparePortablePickaxeCrafting(LocalPlayer player, ClientLevel level) {
+        Optional<WorldPosition> configuredTable = PositionCodec.decode(profileFor(level).craftingPosition)
+                .filter(position -> position.isIn(level))
+                .filter(position -> level.getBlockState(position.blockPos()).is(Blocks.CRAFTING_TABLE));
+        boolean hasUsableTable = configuredTable.isPresent()
+                || (portableCraftingTable != null
+                && level.getBlockState(portableCraftingTable).is(Blocks.CRAFTING_TABLE));
+        boolean needsPortableTable = !hasUsableTable
+                && (portableCraftingTable == null
+                || !level.getBlockState(portableCraftingTable).is(Blocks.CRAFTING_TABLE));
+        if (InventoryManager.countItem(player, Items.STICK) < 2
+                && InventoryManager.countPlanks(player) < 2) {
+            if (InventoryManager.countLogs(player) > 0) {
+                beginPortableCrafting(CraftPurpose.PLANKS);
+            } else {
+                pauseWithReason(Component.translatable("error.orepilot.portable_sticks_needed").getString());
+            }
+            return true;
+        }
+        if (InventoryManager.countItem(player, Items.STICK) < 2) {
+            beginPortableCrafting(CraftPurpose.STICKS);
+            return true;
+        }
+        if (!needsPortableTable) {
+            return false;
+        }
+        if (InventoryManager.countItem(player, Items.CRAFTING_TABLE) > 0) {
+            beginPortableTablePlacement(level, player);
+            return true;
+        }
+        if (InventoryManager.countPlanks(player) < 4) {
+            if (InventoryManager.countLogs(player) > 0) {
+                beginPortableCrafting(CraftPurpose.PLANKS);
+            } else {
+                pauseWithReason(Component.translatable("error.orepilot.portable_table_needed").getString());
+            }
+            return true;
+        }
+        beginPortableCrafting(CraftPurpose.CRAFTING_TABLE);
+        return true;
+    }
+
+    private void advancePortablePickaxePreparation(LocalPlayer player, ClientLevel level) {
+        if (InventoryManager.countItem(player, Items.STICK) < 2) {
+            beginPortableCrafting(CraftPurpose.STICKS);
+            return;
+        }
+        Optional<WorldPosition> configuredTable = PositionCodec.decode(profileFor(level).craftingPosition)
+                .filter(position -> position.isIn(level))
+                .filter(position -> level.getBlockState(position.blockPos()).is(Blocks.CRAFTING_TABLE));
+        if (configuredTable.isPresent()
+                || (portableCraftingTable != null
+                && level.getBlockState(portableCraftingTable).is(Blocks.CRAFTING_TABLE))) {
+            craftPurpose = CraftPurpose.PICKAXE;
+            setCraftPhase(CraftPhase.TRAVELING);
+            return;
+        }
+        if (InventoryManager.countItem(player, Items.CRAFTING_TABLE) > 0) {
+            beginPortableTablePlacement(level, player);
+        } else if (InventoryManager.countPlanks(player) >= 4) {
+            beginPortableCrafting(CraftPurpose.CRAFTING_TABLE);
+        } else if (InventoryManager.countLogs(player) > 0) {
+            beginPortableCrafting(CraftPurpose.PLANKS);
+        } else {
+            pauseWithReason(Component.translatable("error.orepilot.portable_table_needed").getString());
+        }
+    }
+
+    private void beginPortableCrafting(CraftPurpose purpose) {
+        craftPurpose = purpose;
+        activityMessage = Component.translatable("activity.orepilot.portable_crafting").getString();
+        setState(AutomationState.CRAFTING);
+        setCraftPhase(CraftPhase.TRAVELING);
+    }
+
+    private void beginPortableTablePlacement(ClientLevel level, LocalPlayer player) {
+        placementTarget = findPortablePlacement(level, player).orElse(null);
+        if (placementTarget == null) {
+            pauseWithReason(Component.translatable("error.orepilot.no_portable_placement").getString());
+            return;
+        }
+        craftPurpose = CraftPurpose.CRAFTING_TABLE;
+        activityMessage = Component.translatable("activity.orepilot.portable_crafting").getString();
+        setState(AutomationState.CRAFTING);
+        setCraftPhase(CraftPhase.PLACING_TABLE);
     }
 
     private void finishSupply(Minecraft minecraft) {
@@ -896,12 +990,21 @@ public final class AutomationController {
     }
 
     private void tickCrafting(Minecraft minecraft, LocalPlayer player, ClientLevel level) {
+        if (isPortableSetupPurpose(craftPurpose)) {
+            tickPortableCrafting(minecraft, player, level);
+            return;
+        }
         Optional<WorldPosition> configuredTable = PositionCodec.decode(profileFor(level).craftingPosition);
-        if (configuredTable.isEmpty() || !configuredTable.get().isIn(level)) {
+        BlockPos tablePosition = portableCraftingTable != null
+                && level.getBlockState(portableCraftingTable).is(Blocks.CRAFTING_TABLE)
+                ? portableCraftingTable
+                : configuredTable.filter(position -> position.isIn(level))
+                .map(WorldPosition::blockPos)
+                .orElse(null);
+        if (tablePosition == null) {
             enterError("crafting table is not configured in this dimension");
             return;
         }
-        BlockPos tablePosition = configuredTable.get().blockPos();
         switch (craftPhase) {
             case TRAVELING -> {
                 if (isNear(player, tablePosition, 3)) {
@@ -918,7 +1021,111 @@ public final class AutomationController {
             case OPENING -> tickOpenCrafting(minecraft, player, tablePosition);
             case REQUESTING_RECIPE -> requestCraftingRecipe(minecraft, player);
             case TAKING_RESULT -> takeCraftedResult(minecraft, player);
+            case PLACING_TABLE -> tickPlacePortableCraftingTable(minecraft, player, level);
         }
+    }
+
+    private void tickPortableCrafting(Minecraft minecraft, LocalPlayer player, ClientLevel level) {
+        if (craftPurpose == CraftPurpose.CRAFTING_TABLE
+                && craftPhase == CraftPhase.PLACING_TABLE) {
+            tickPlacePortableCraftingTable(minecraft, player, level);
+            return;
+        }
+        if (player.containerMenu != player.inventoryMenu) {
+            closeOpenContainer(player);
+        }
+        if (craftPhase == CraftPhase.TRAVELING) {
+            cancelBaritoneForStop();
+            setCraftPhase(CraftPhase.REQUESTING_RECIPE);
+        }
+        if (craftPhase == CraftPhase.REQUESTING_RECIPE) {
+            requestPortableCraftingRecipe(minecraft, player, level);
+        } else if (craftPhase == CraftPhase.TAKING_RESULT) {
+            takePortableCraftedResult(minecraft, player, level);
+        }
+    }
+
+    private void requestPortableCraftingRecipe(Minecraft minecraft, LocalPlayer player, ClientLevel level) {
+        if (minecraft.gameMode == null || player.containerMenu != player.inventoryMenu) {
+            pauseWithReason(Component.translatable("error.orepilot.portable_inventory_closed").getString());
+            return;
+        }
+        Optional<? extends Recipe<?>> recipe = findPortableRecipe(level, player, craftPurpose);
+        if (recipe.isEmpty()) {
+            pauseWithReason(portableCraftingMessage(level, craftPurpose));
+            return;
+        }
+        minecraft.gameMode.handlePlaceRecipe(player.inventoryMenu.containerId, recipe.get(), false);
+        setCraftPhase(CraftPhase.TAKING_RESULT);
+    }
+
+    private void takePortableCraftedResult(Minecraft minecraft, LocalPlayer player, ClientLevel level) {
+        if (player.inventoryMenu.getSlot(0).hasItem() && phaseTicks >= 2) {
+            InventoryManager.quickMove(minecraft, player, player.inventoryMenu, 0);
+            phaseTicks = 0;
+        }
+        if (!portableCraftingComplete(player, craftPurpose)) {
+            if (phaseTicks > 80) {
+                pauseWithReason(portableCraftingMessage(level, craftPurpose));
+            }
+            return;
+        }
+        switch (craftPurpose) {
+            case PLANKS -> {
+                advancePortablePickaxePreparation(player, level);
+            }
+            case STICKS -> advancePortablePickaxePreparation(player, level);
+            case CRAFTING_TABLE -> {
+                placementTarget = findPortablePlacement(level, player).orElse(null);
+                if (placementTarget == null) {
+                    pauseWithReason(Component.translatable("error.orepilot.no_portable_placement").getString());
+                } else {
+                    setCraftPhase(CraftPhase.PLACING_TABLE);
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    private void tickPlacePortableCraftingTable(Minecraft minecraft, LocalPlayer player, ClientLevel level) {
+        if (placementTarget == null) {
+            placementTarget = findPortablePlacement(level, player).orElse(null);
+        }
+        if (placementTarget == null) {
+            pauseWithReason(Component.translatable("error.orepilot.no_portable_placement").getString());
+            return;
+        }
+        if (level.getBlockState(placementTarget).is(Blocks.CRAFTING_TABLE)) {
+            portableCraftingTable = placementTarget;
+            placementTarget = null;
+            craftPurpose = CraftPurpose.PICKAXE;
+            setCraftPhase(CraftPhase.TRAVELING);
+            return;
+        }
+        if (!isNear(player, placementTarget, 3)) {
+            tickNavigation(placementTarget, 2);
+            return;
+        }
+        OptionalInt hotbarTable = InventoryManager.findHotbarCraftingTable(player);
+        if (hotbarTable.isEmpty()) {
+            if (InventoryManager.countItem(player, Items.CRAFTING_TABLE) == 0) {
+                pauseWithReason(Component.translatable("error.orepilot.no_crafting_table").getString());
+                return;
+            }
+            InventoryManager.moveCraftingTableToHotbar(minecraft, player);
+            return;
+        }
+        player.getInventory().selected = hotbarTable.getAsInt();
+        if (phaseTicks % 10 != 1 || minecraft.gameMode == null) {
+            return;
+        }
+        Optional<BlockHitResult> placement = placementHit(level, placementTarget);
+        if (placement.isEmpty()) {
+            pauseWithReason(Component.translatable("error.orepilot.no_portable_placement").getString());
+            return;
+        }
+        minecraft.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, placement.get());
     }
 
     private void tickOpenCrafting(Minecraft minecraft, LocalPlayer player, BlockPos tablePosition) {
@@ -1252,6 +1459,7 @@ public final class AutomationController {
         storageAnchor = chest.get().blockPos();
         activeChestPosition = null;
         placementTarget = null;
+        portableCraftingTable = null;
         rejectedChests.clear();
         setState(AutomationState.DEPOSITING);
         setDepositPhase(DepositPhase.TRAVELING);
@@ -1298,6 +1506,60 @@ public final class AutomationController {
                 .max(Comparator.comparingInt(recipe -> supplyRecipeScore(
                         recipe.getResultItem(level.registryAccess()), kind
                 )));
+    }
+
+    private Optional<? extends Recipe<?>> findPortableRecipe(ClientLevel level, LocalPlayer player,
+                                                             CraftPurpose purpose) {
+        return level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
+                .filter(recipe -> isPortableRecipeResult(
+                        recipe.getResultItem(level.registryAccess()), purpose
+                ))
+                .filter(recipe -> hasRecipeMaterials(player, recipe))
+                .findFirst();
+    }
+
+    private Optional<? extends Recipe<?>> findPortableRecipeCandidate(ClientLevel level, CraftPurpose purpose) {
+        return level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
+                .filter(recipe -> isPortableRecipeResult(
+                        recipe.getResultItem(level.registryAccess()), purpose
+                ))
+                .findFirst();
+    }
+
+    private boolean isPortableRecipeResult(ItemStack result, CraftPurpose purpose) {
+        return switch (purpose) {
+            case PLANKS -> result.is(net.minecraft.tags.ItemTags.PLANKS);
+            case STICKS -> result.is(Items.STICK);
+            case CRAFTING_TABLE -> result.is(Items.CRAFTING_TABLE);
+            default -> false;
+        };
+    }
+
+    private boolean portableCraftingComplete(LocalPlayer player, CraftPurpose purpose) {
+        return switch (purpose) {
+            case PLANKS -> InventoryManager.countPlanks(player) > 0;
+            case STICKS -> InventoryManager.countItem(player, Items.STICK) >= 2;
+            case CRAFTING_TABLE -> InventoryManager.countItem(player, Items.CRAFTING_TABLE) > 0;
+            default -> false;
+        };
+    }
+
+    private String portableCraftingMessage(ClientLevel level, CraftPurpose purpose) {
+        if (findPortableRecipeCandidate(level, purpose).isEmpty()) {
+            return Component.translatable("error.orepilot.portable_recipe_missing").getString();
+        }
+        return switch (purpose) {
+            case PLANKS -> Component.translatable("error.orepilot.portable_planks_needed").getString();
+            case STICKS -> Component.translatable("error.orepilot.portable_sticks_needed").getString();
+            case CRAFTING_TABLE -> Component.translatable("error.orepilot.portable_table_needed").getString();
+            default -> Component.translatable("error.orepilot.portable_recipe_missing").getString();
+        };
+    }
+
+    private static boolean isPortableSetupPurpose(CraftPurpose purpose) {
+        return purpose == CraftPurpose.PLANKS
+                || purpose == CraftPurpose.STICKS
+                || purpose == CraftPurpose.CRAFTING_TABLE;
     }
 
     private static boolean hasRecipeMaterials(LocalPlayer player, Recipe<?> recipe) {
@@ -1635,6 +1897,24 @@ public final class AutomationController {
         return Optional.empty();
     }
 
+    private static Optional<BlockPos> findPortablePlacement(ClientLevel level, LocalPlayer player) {
+        BlockPos origin = player.blockPosition();
+        List<BlockPos> candidates = new ArrayList<>();
+        for (BlockPos candidate : BlockPos.betweenClosed(
+                origin.offset(-2, -1, -2),
+                origin.offset(2, 1, 2)
+        )) {
+            BlockPos immutable = candidate.immutable();
+            if (level.hasChunkAt(immutable)
+                    && level.getBlockState(immutable).getFluidState().isEmpty()
+                    && placementHit(level, immutable).isPresent()) {
+                candidates.add(immutable);
+            }
+        }
+        candidates.sort(Comparator.comparingDouble(position -> position.distSqr(origin)));
+        return candidates.stream().findFirst();
+    }
+
     private static Optional<ResourceLocation> parseResourceLocation(String value) {
         if (value == null) {
             return Optional.empty();
@@ -1805,7 +2085,8 @@ public final class AutomationController {
         TRAVELING,
         OPENING,
         REQUESTING_RECIPE,
-        TAKING_RESULT
+        TAKING_RESULT,
+        PLACING_TABLE
     }
 
     private enum SupplyPhase {
@@ -1823,6 +2104,9 @@ public final class AutomationController {
         CHEST,
         PICKAXE,
         FOOD,
-        CUSTOM
+        CUSTOM,
+        PLANKS,
+        STICKS,
+        CRAFTING_TABLE
     }
 }
