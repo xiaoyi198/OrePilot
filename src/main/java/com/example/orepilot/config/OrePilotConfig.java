@@ -16,6 +16,9 @@ public final class OrePilotConfig {
     public static final ForgeConfigSpec SPEC;
 
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> ORE_BLOCKS;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> ORE_BLACKLIST;
+    public static final ForgeConfigSpec.IntValue MINING_MIN_Y;
+    public static final ForgeConfigSpec.IntValue MINING_MAX_Y;
     public static final ForgeConfigSpec.DoubleValue INVENTORY_FULL_THRESHOLD;
     public static final ForgeConfigSpec.DoubleValue MINIMUM_HEALTH;
     public static final ForgeConfigSpec.DoubleValue HOSTILE_RADIUS;
@@ -35,6 +38,7 @@ public final class OrePilotConfig {
     public static final ForgeConfigSpec.IntValue MAX_RETRIES;
     public static final ForgeConfigSpec.IntValue STORAGE_SCAN_RADIUS;
     public static final ForgeConfigSpec.BooleanValue AUTO_PLACE_CHEST;
+    public static final ForgeConfigSpec.BooleanValue HUD_ENABLED;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -45,7 +49,10 @@ public final class OrePilotConfig {
                         "minecraft:copper_ore",
                         "minecraft:iron_ore",
                         "minecraft:gold_ore"
-                ), OrePilotConfig::isResourceLocationString);
+                ), OrePilotConfig::isTargetString);
+        ORE_BLACKLIST = builder.defineList("oreBlacklist", List.of(), OrePilotConfig::isTargetString);
+        MINING_MIN_Y = builder.defineInRange("minY", -64, -64, 320);
+        MINING_MAX_Y = builder.defineInRange("maxY", 320, -64, 320);
         INVENTORY_FULL_THRESHOLD = builder.comment("Occupied inventory slot ratio that triggers depositing.")
                 .defineInRange("inventoryFullThreshold", 0.80D, 0.10D, 1.00D);
         MAX_RETRIES = builder.comment("Maximum retries before OrePilot enters ERROR instead of looping forever.")
@@ -79,6 +86,8 @@ public final class OrePilotConfig {
                 .define("autoCraftChest", true);
         AUTO_PLACE_CHEST = builder.comment("Place a crafted chest in the first safe replaceable position near the warehouse.")
                 .define("autoPlaceChest", true);
+        HUD_ENABLED = builder.comment("Show the OrePilot status line above the hotbar.")
+                .define("hudEnabled", true);
         PROTECTED_ITEMS = builder.comment("Extra item ids that must never be deposited.")
                 .defineList("protectedItems", List.of(), OrePilotConfig::isResourceLocationString);
         builder.pop();
@@ -109,6 +118,9 @@ public final class OrePilotConfig {
             SPEC.correct(file);
 
             ORE_BLOCKS.set(stringList(file, "mining.oreBlocks"));
+            ORE_BLACKLIST.set(stringList(file, "mining.oreBlacklist"));
+            MINING_MIN_Y.set(number(file, "mining.minY").intValue());
+            MINING_MAX_Y.set(number(file, "mining.maxY").intValue());
             INVENTORY_FULL_THRESHOLD.set(number(file, "mining.inventoryFullThreshold").doubleValue());
             MAX_RETRIES.set(number(file, "mining.maxRetries").intValue());
 
@@ -127,6 +139,7 @@ public final class OrePilotConfig {
             STORAGE_SCAN_RADIUS.set(number(file, "storage.storageScanRadius").intValue());
             AUTO_CRAFT_CHEST.set(file.get("storage.autoCraftChest"));
             AUTO_PLACE_CHEST.set(file.get("storage.autoPlaceChest"));
+            HUD_ENABLED.set(file.get("storage.hudEnabled"));
             PROTECTED_ITEMS.set(stringList(file, "storage.protectedItems"));
 
             EXECUTION_POLICY.set(enumValue(file, "permissions.executionPolicy", ExecutionPolicy.class));
@@ -179,6 +192,16 @@ public final class OrePilotConfig {
         String[] parts = text.split(":", -1);
         return parts.length == 2 && !parts[0].isBlank() && !parts[1].isBlank()
                 && text.equals(text.toLowerCase(java.util.Locale.ROOT));
+    }
+
+    private static boolean isTargetString(Object value) {
+        if (!(value instanceof String text) || text.isBlank()) {
+            return false;
+        }
+        if (text.startsWith("#")) {
+            return isResourceLocationString(text.substring(1));
+        }
+        return isResourceLocationString(text);
     }
 
     private static boolean isPositionString(Object value) {

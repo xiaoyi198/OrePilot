@@ -7,6 +7,7 @@ public enum AutomationState {
     RETREATING,
     DEPOSITING,
     CRAFTING,
+    SUPPLYING,
     RESUMING,
     RESPAWNING,
     PAUSED,

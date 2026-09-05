@@ -2,7 +2,7 @@
 
 OrePilot 是一个面向 Minecraft 1.20.1、MinecraftForge 47.x 和 Java 17 的客户端自动采矿控制器。它通过 Baritone 的公开 API 驱动寻路与 `mine` 进程，并用普通客户端交互完成开箱、转移、进食、攻击、合成与放置；不会生成物品，也不修改 Baritone 本体。
 
-当前版本：`0.1.2`（MVP + 安全扩展）。
+当前版本：`0.5.0`（多维度档案、仓储抽象、自动补给与 GUI）。
 
 ## 运行依赖
 
@@ -19,11 +19,12 @@ OrePilot 会先尝试完整的 Baritone 公共 API。官方 standalone 1.10.1 �
 
 ## 首次使用
 
-1. 在安全据点执行 `/orepilot sethome`；OrePilot 会自动检测扫描范围内最近的箱子和工作台。
+1. 在安全据点执行 `/orepilot sethome`；OrePilot 会自动检测扫描范围内最近的箱子/木桶和工作台。
 2. 也可以打开 `/orepilot gui`，使用“设置家点”“设置箱子”“设置工作台”按钮。
-3. 看向已有箱子或工作台执行对应命令，可以手动覆盖自动检测结果。
-4. 确认背包里有镐、食物，危险策略为 `COMBAT` 时还应准备武器。
-5. 执行 `/orepilot start`。
+3. 看向已有存储方块或工作台执行对应命令，可以手动覆盖自动检测结果。
+4. 用 `/orepilot gui` 进入“采矿档案”，创建/切换任务，配置方块、标签、高度、自动补给和完成后停止。
+5. 确认背包里有食物；启用自动补给时，准备至少一套可制作镐的材料和工作台。
+6. 执行 `/orepilot start`。
 
 默认矿物仅为：
 
@@ -43,9 +44,14 @@ OrePilot 会先尝试完整的 Baritone 公共 API。官方 standalone 1.10.1 �
 | `/orepilot resume` | 从暂停或可恢复错误继续；背包已满时优先存箱 |
 | `/orepilot status` | 显示状态、背包占用、生命和最近错误 |
 | `/orepilot gui` | 打开托管控制面板，查看仓库状态并开始/暂停/继续/停止 |
+| `/orepilot profile list` | 列出当前维度的任务档案 |
+| `/orepilot profile create <name>` | 复制当前档案并激活新档案 |
+| `/orepilot profile select <name>` | 激活当前维度的指定档案 |
+| `/orepilot profile delete <name>` | 删除当前维度的档案（至少保留一个） |
+| `/orepilot height <min> <max>` | 设置当前档案的 Y 高度范围 |
 | `/orepilot sethome` | 将脚下位置保存为撤退点 |
-| `/orepilot setchest` | 优先保存视线内箱子，否则保存脚下位置 |
-| `/orepilot setcrafting` | 优先保存视线内工作台，否则保存脚下位置 |
+| `/orepilot setchest` | 保存视线内箱子、木桶或支持的模组存储方块 |
+| `/orepilot setcrafting` | 保存视线内工作台 |
 | `/orepilot reload` | 从 TOML 重载；若正在运行，会先暂停 |
 | `/orepilot ores list` | 列出矿物 |
 | `/orepilot ores add <namespace:block>` | 增加有效矿物方块 |
@@ -61,7 +67,7 @@ Forge 在 `config/orepilot-client.toml` 生成带注释配置。也可以在“�
 
 | 键 | 默认值 | 含义 |
 | --- | --- | --- |
-| `mining.oreBlocks` | 三种普通矿石 | 交给 Baritone 的目标列表 |
+| `mining.oreBlocks` | 三种普通矿石 | 首次创建档案时迁移用的默认目标列表 |
 | `mining.inventoryFullThreshold` | `0.80` | 被占用背包格比例 |
 | `safety.minimumHealth` | `8.0` | 等于或低于该生命值立即撤退 |
 | `safety.hostileDetectionRadius` | `8.0` | 敌对生物检测半径 |
@@ -71,6 +77,7 @@ Forge 在 `config/orepilot-client.toml` 生成带注释配置。也可以在“�
 | `storage.autoCraftChest` | `true` | 缺箱子时尝试使用配置工作台 |
 | `storage.autoPlaceChest` | `true` | 仓库箱子全部不可用时，在扫描区域内寻找安全位置放置新箱子 |
 | `storage.storageScanRadius` | `8` | 以 `chestPosition` 为中心扫描箱子和放置位置的半径 |
+| `storage.hudEnabled` | `true` | 显示右下角状态 HUD，可在 GUI 中关闭 |
 | `permissions.executionPolicy` | `SINGLEPLAYER_ONLY` | 单人、白名单或任意服务器 |
 | `permissions.allowedServers` | `localhost` | `ALLOWLIST` 模式下允许的地址 |
 
@@ -78,11 +85,13 @@ Forge 在 `config/orepilot-client.toml` 生成带注释配置。也可以在“�
 
 ## 状态机和安全行为
 
-完整状态为 `IDLE`、`MINING`、`COMBAT`、`RETREATING`、`DEPOSITING`、`CRAFTING`、`RESUMING`、`RESPAWNING`、`PAUSED`、`ERROR`。
+完整状态为 `IDLE`、`MINING`、`COMBAT`、`RETREATING`、`DEPOSITING`、`CRAFTING`、`SUPPLYING`、`RESUMING`、`RESPAWNING`、`PAUSED`、`ERROR`。
 
 - 背包达到阈值后记录当前矿点，前往 `chestPosition` 附近扫描箱子，优先打开仍能接受当前物品的箱子并逐格快速转移；清理完成后返回记录位置继续 Baritone 采矿。
 - 如果目标坐标与实际箱子相差几格，抵达后会重新扫描并选择最近的真实箱子；当前箱子满后会切换到下一个箱子。扫描区内都没有可用容量时，才会合成并在安全可替换位置放置新箱子。
 - 镐、剑/斧/弓/弩/三叉戟、盾、食物、火把、原木、木板、箱子、工作台和水桶默认不会存入箱子。`storage.protectedItems` 可增加保留物品。
+- 采矿档案可设置完成目标后停止、低耐久镐自动回家补充、火把最低库存。补给通过当前游戏配方管理器选择可制作的镐或火把；材料不足时进入 `PAUSED` 并显示原因。
+- 默认快捷键 `O` 打开控制面板，也可以在 Minecraft 控制设置中修改；HUD 可在原生配置页关闭。
 - 低血量始终覆盖“忽略”策略并强制撤退。启用自动复活时，死亡后会自动点击复活，回到家点，再继续存箱或返回死亡前矿点；关闭时死亡会进入 `ERROR`。家点持续危险、生命不能恢复、Baritone 停止寻路或交互被服务器拒绝时也会进入 `ERROR`。
 - `COMBAT` 有硬超时；OrePilot 不会无限追击。检测会先计算敌对生物到玩家的导航路径，不可达目标会被忽略；可达目标太远时只让 Baritone 接近，进入攻击距离后才发出普通攻击。
 - 自动进食会持续按住使用键直至吃完，并在停止、暂停、断线或错误时释放按键。
@@ -90,6 +99,8 @@ Forge 在 `config/orepilot-client.toml` 生成带注释配置。也可以在“�
 - 所有路径都有超时与最大重试限制。`stop`、`pause`、断线和错误都会尝试取消 Baritone。
 
 ## 箱子合成与服务器限制
+
+仓储访问通过 `StorageProvider` 抽象层完成。默认实现识别箱子、陷阱箱、木桶、潜影盒和大多数注册名包含 `chest`、`barrel`、`crate`、`drawer` 或 `storage` 的 `Container` 存储方块；特殊容器可以在后续增加适配器，不需要强制依赖对应模组。
 
 缺少可用容量时，OrePilot 先检查背包箱子，再检查至少八块木板和配置的现有工作台。它打开工作台，通过客户端配方放置请求合成 `minecraft:chest`，取出结果，然后在仓库扫描区寻找可替换方块与坚固支撑面并正常放置。
 
@@ -109,7 +120,7 @@ Linux/macOS：
 ./gradlew build
 ```
 
-构建产物位于 `build/libs/orepilot-0.1.2.jar`。ForgeGradle 6 的 toolchain 固定为 Java 17；启动 Gradle wrapper 本身也需要可用的 Java。
+构建产物位于 `build/libs/orepilot-0.5.0.jar`。ForgeGradle 6 的 toolchain 固定为 Java 17；启动 Gradle wrapper 本身也需要可用的 Java。
 
 ### 旧版 Quark/Zeta 整合包兼容
 
@@ -122,7 +133,7 @@ OrePilot 0.1.2 对已分发整合包中的精确组合 `Quark 4.0-460 + Zeta 1.0
 - 仅使用 Minecraft 1.20.1 + `net.minecraftforge` API，不包含 NeoForge/Fabric/1.21 API。
 - Baritone 类名只存在于反射桥接内，不作为编译依赖，也不打包其代码。
 - 自动化控制器、命令和 GUI 都由 `Dist.CLIENT` 事件订阅器加载，公共 `@Mod` 入口不引用 Minecraft 客户端类。
-- 当前没有进行游戏内端到端测试；构建状态以本次开发输出的实际 Gradle 结果为准。
+- 当前仍需要在目标整合包中完成游戏内端到端测试；构建状态以本次开发输出的实际 Gradle 结果为准。
 
 ## License
 
