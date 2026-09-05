@@ -84,7 +84,10 @@ public final class OrePilotMiningProfileScreen extends Screen {
                         button -> minecraft.setScreen(new OrePilotBlockPickerScreen(this, false)))
                 .bounds(left + 196, top + 130, 70, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("screen.orepilot.profile.crosshair"),
-                        button -> AutomationController.INSTANCE.addOreFromCrosshair())
+                        button -> {
+                            AutomationController.INSTANCE.addOreFromCrosshair();
+                            rebuildWidgets();
+                        })
                 .bounds(left + 270, top + 130, 80, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("screen.orepilot.profile.add"),
                         button -> addTarget(true))
@@ -93,7 +96,10 @@ public final class OrePilotMiningProfileScreen extends Screen {
                         button -> minecraft.setScreen(new OrePilotBlockPickerScreen(this, true)))
                 .bounds(left + 196, top + 180, 70, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("screen.orepilot.profile.crosshair"),
-                        button -> AutomationController.INSTANCE.addBlacklistFromCrosshair())
+                        button -> {
+                            AutomationController.INSTANCE.addBlacklistFromCrosshair();
+                            rebuildWidgets();
+                        })
                 .bounds(left + 270, top + 180, 80, 20).build());
 
         addRemoveButtons(profile.oreTargets, false, left, top + 220);
@@ -270,6 +276,10 @@ public final class OrePilotMiningProfileScreen extends Screen {
             graphics.drawString(font, Component.translatable("screen.orepilot.profile.more",
                     values.size() - visible), left, y + visible * 18, 0x888888);
         }
+    }
+
+    public void refreshProfileWidgets() {
+        rebuildWidgets();
     }
 
     @Override

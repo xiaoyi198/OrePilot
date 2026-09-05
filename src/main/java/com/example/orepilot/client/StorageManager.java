@@ -188,6 +188,9 @@ public final class StorageManager implements StorageProvider {
     private static List<BlockPos> chestParts(ClientLevel level, BlockPos chestPosition) {
         List<BlockPos> parts = new ArrayList<>();
         parts.add(chestPosition);
+        if (!(level.getBlockState(chestPosition).getBlock() instanceof ChestBlock)) {
+            return parts;
+        }
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos adjacent = chestPosition.relative(direction);
             if (level.getBlockState(adjacent).getBlock() instanceof ChestBlock) {

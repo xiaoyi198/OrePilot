@@ -126,6 +126,9 @@ public final class OrePilotBlockPickerScreen extends Screen {
         } else {
             AutomationController.INSTANCE.addOre(filtered.get(valueIndex));
         }
+        if (parent instanceof OrePilotMiningProfileScreen profileScreen) {
+            profileScreen.refreshProfileWidgets();
+        }
         onClose();
     }
 

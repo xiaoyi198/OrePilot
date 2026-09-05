@@ -22,7 +22,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -441,6 +440,41 @@ public final class AutomationController {
         notifyPlayer(Component.translatable("message.orepilot.config_saved"));
     }
 
+    public void listProfiles() {
+        MiningProfile profile = currentProfile();
+        String names = MiningProfileStore.list(profile.dimension).stream()
+                .map(value -> value.name + (value.name.equals(profile.name) ? "*" : ""))
+                .collect(java.util.stream.Collectors.joining(", "));
+        notifyPlayer(Component.translatable("message.orepilot.profile_list", names));
+    }
+
+    public void createProfile(String name) {
+        MiningProfile profile = currentProfile();
+        if (!MiningProfileStore.create(profile.dimension, name)) {
+            notifyPlayer(Component.translatable("message.orepilot.profile_create_failed"));
+            return;
+        }
+        notifyPlayer(Component.translatable("message.orepilot.profile_activated", name));
+    }
+
+    public void activateProfile(String name) {
+        MiningProfile profile = currentProfile();
+        if (!MiningProfileStore.activate(profile.dimension, name)) {
+            notifyPlayer(Component.translatable("message.orepilot.profile_not_found", name));
+            return;
+        }
+        notifyPlayer(Component.translatable("message.orepilot.profile_activated", name));
+    }
+
+    public void deleteProfile(String name) {
+        MiningProfile profile = currentProfile();
+        if (!MiningProfileStore.delete(profile.dimension, name)) {
+            notifyPlayer(Component.translatable("message.orepilot.profile_delete_failed"));
+            return;
+        }
+        notifyPlayer(Component.translatable("message.orepilot.config_saved"));
+    }
+
     public AutomationState getState() {
         return state;
     }
@@ -681,7 +715,7 @@ public final class AutomationController {
     }
 
     private void tickOpenChest(Minecraft minecraft, LocalPlayer player, ClientLevel level, BlockPos chestPosition) {
-        if (player.containerMenu instanceof ChestMenu) {
+        if (player.containerMenu != player.inventoryMenu) {
             setDepositPhase(DepositPhase.TRANSFERRING);
             lastDepositableItems = InventoryManager.countDepositableItems(player);
             return;
@@ -710,7 +744,7 @@ public final class AutomationController {
     }
 
     private void tickTransfer(Minecraft minecraft, LocalPlayer player, ClientLevel level) {
-        if (!(player.containerMenu instanceof ChestMenu chestMenu)) {
+        if (player.containerMenu == player.inventoryMenu) {
             if (phaseTicks > 20) {
                 enterError("chest menu closed while depositing");
             }
@@ -734,8 +768,10 @@ public final class AutomationController {
             return;
         }
         if (phaseTicks % 3 == 0) {
-            OptionalInt menuSlot = InventoryManager.nextDepositableMenuSlot(chestMenu, player);
-            menuSlot.ifPresent(slot -> InventoryManager.quickMove(minecraft, player, chestMenu, slot));
+            OptionalInt menuSlot = InventoryManager.nextDepositableMenuSlot(player.containerMenu, player);
+            menuSlot.ifPresent(slot -> InventoryManager.quickMove(
+                    minecraft, player, player.containerMenu, slot
+            ));
         }
     }
 
@@ -1210,10 +1246,43 @@ public final class AutomationController {
     }
 
     private String missingSupplyMessage(ClientLevel level, LocalPlayer player, SupplyKind kind) {
-        if (kind == SupplyKind.PICKAXE) {
-            return "supply paused: no craftable pickaxe recipe has all required materials";
+        Optional<? extends Recipe<?>> candidate = findBestSupplyRecipe(level, kind);
+        if (candidate.isEmpty()) {
+            return kind == SupplyKind.PICKAXE
+                    ? "supply paused: no pickaxe recipe is loaded"
+                    : "supply paused: no torch recipe is loaded";
         }
-        return "supply paused: no craftable torch recipe has all required materials";
+        List<String> missing = new ArrayList<>();
+        for (Ingredient ingredient : candidate.get().getIngredients()) {
+            if (ingredient.isEmpty() || player.getInventory().items.stream()
+                    .anyMatch(stack -> !stack.isEmpty() && ingredient.test(stack))) {
+                continue;
+            }
+            ItemStack[] options = ingredient.getItems();
+            String label = options.length == 0
+                    ? "an ingredient"
+                    : String.valueOf(ForgeRegistries.ITEMS.getKey(options[0].getItem()));
+            if (!missing.contains(label)) {
+                missing.add(label);
+            }
+        }
+        if (missing.isEmpty()) {
+            return "supply paused: the recipe could not be placed in the crafting grid";
+        }
+        return "supply paused: missing " + String.join(", ", missing);
+    }
+
+    private Optional<? extends Recipe<?>> findBestSupplyRecipe(ClientLevel level, SupplyKind kind) {
+        return level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
+                .filter(recipe -> {
+                    ItemStack result = recipe.getResultItem(level.registryAccess());
+                    return kind == SupplyKind.PICKAXE
+                            ? result.getItem() instanceof net.minecraft.world.item.PickaxeItem
+                            : result.is(Items.TORCH);
+                })
+                .max(Comparator.comparingInt(recipe -> supplyRecipeScore(
+                        recipe.getResultItem(level.registryAccess()), kind
+                )));
     }
 
     private void enterRetreat(Minecraft minecraft, String reason) {

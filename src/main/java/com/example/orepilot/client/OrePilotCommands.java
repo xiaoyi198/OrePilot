@@ -3,6 +3,7 @@ package com.example.orepilot.client;
 import com.example.orepilot.config.CombatStrategy;
 import com.example.orepilot.config.ExecutionPolicy;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.Commands;
@@ -35,6 +36,30 @@ public final class OrePilotCommands {
                                 .then(Commands.argument("block", StringArgumentType.word())
                                         .executes(context -> run(() -> controller.removeOre(
                                                 StringArgumentType.getString(context, "block")
+                                        ))))))
+                .then(Commands.literal("profile")
+                        .then(Commands.literal("list").executes(context -> run(controller::listProfiles)))
+                        .then(Commands.literal("create")
+                                .then(Commands.argument("name", StringArgumentType.word())
+                                        .executes(context -> run(() -> controller.createProfile(
+                                                StringArgumentType.getString(context, "name")
+                                        )))))
+                        .then(Commands.literal("select")
+                                .then(Commands.argument("name", StringArgumentType.word())
+                                        .executes(context -> run(() -> controller.activateProfile(
+                                                StringArgumentType.getString(context, "name")
+                                        )))))
+                        .then(Commands.literal("delete")
+                                .then(Commands.argument("name", StringArgumentType.word())
+                                        .executes(context -> run(() -> controller.deleteProfile(
+                                                StringArgumentType.getString(context, "name")
+                                        ))))))
+                .then(Commands.literal("height")
+                        .then(Commands.argument("min", IntegerArgumentType.integer(-64, 320))
+                                .then(Commands.argument("max", IntegerArgumentType.integer(-64, 320))
+                                        .executes(context -> run(() -> controller.setMiningHeight(
+                                                IntegerArgumentType.getInteger(context, "min"),
+                                                IntegerArgumentType.getInteger(context, "max")
                                         ))))))
                 .then(Commands.literal("threshold")
                         .then(Commands.literal("inventory")
