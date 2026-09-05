@@ -1,6 +1,7 @@
 package com.example.orepilot.client;
 
 import com.example.orepilot.config.OrePilotConfig;
+import com.example.orepilot.config.MiningProfile;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -23,7 +24,7 @@ public final class OrePilotDashboardScreen extends Screen {
     @Override
     protected void init() {
         int left = width / 2 - 160;
-        int top = Math.max(28, height / 2 - 118);
+        int top = Math.max(20, height / 2 - 140);
         addRenderableWidget(Button.builder(Component.translatable("screen.orepilot.dashboard.start"),
                         button -> AutomationController.INSTANCE.start())
                 .bounds(left, top + 146, 100, 20).build());
@@ -39,8 +40,6 @@ public final class OrePilotDashboardScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable("screen.orepilot.dashboard.config"),
                         button -> minecraft.setScreen(new OrePilotConfigScreen(this)))
                 .bounds(left + 105, top + 172, 100, 20).build());
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
-                .bounds(left + 210, top + 172, 100, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("screen.orepilot.dashboard.set_home"),
                         button -> AutomationController.INSTANCE.setHome())
                 .bounds(left, top + 198, 100, 20).build());
@@ -50,6 +49,17 @@ public final class OrePilotDashboardScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable("screen.orepilot.dashboard.set_crafting"),
                         button -> AutomationController.INSTANCE.setCrafting())
                 .bounds(left + 210, top + 198, 100, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("screen.orepilot.dashboard.profile"),
+                        button -> minecraft.setScreen(new OrePilotMiningProfileScreen(this)))
+                .bounds(left, top + 224, 100, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("screen.orepilot.dashboard.detect"),
+                        button -> AutomationController.INSTANCE.autoDetectStations())
+                .bounds(left + 105, top + 224, 100, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("screen.orepilot.dashboard.supplies"),
+                        button -> minecraft.setScreen(new OrePilotSupplyScreen(this)))
+                .bounds(left + 210, top + 224, 100, 20).build());
+        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
+                .bounds(left + 210, top + 250, 100, 20).build());
     }
 
     @Override
@@ -58,8 +68,8 @@ public final class OrePilotDashboardScreen extends Screen {
 
         int center = width / 2;
         int left = center - 160;
-        int top = Math.max(28, height / 2 - 118);
-        graphics.fill(left - 8, top - 8, left + 318, top + 228, 0xB0101010);
+        int top = Math.max(20, height / 2 - 140);
+        graphics.fill(left - 8, top - 8, left + 318, top + 280, 0xB0101010);
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(font, title, center, top - 24, 0xFFFFFF);
 
@@ -73,8 +83,9 @@ public final class OrePilotDashboardScreen extends Screen {
                 left, top + 18, 0xD0D0D0);
         graphics.drawString(font, Component.translatable("screen.orepilot.dashboard.storage",
                 storageSummary.chestCount(), storageSummary.usableChestCount()), left, top + 36, 0xD0D0D0);
-        graphics.drawString(font, Component.translatable("screen.orepilot.dashboard.scan_radius",
-                OrePilotConfig.STORAGE_SCAN_RADIUS.get()), left, top + 54, 0xD0D0D0);
+        MiningProfile profile = controller.currentProfile();
+        graphics.drawString(font, Component.translatable("screen.orepilot.dashboard.profile",
+                profile.name, profile.minY, profile.maxY), left, top + 54, 0xD0D0D0);
         String error = controller.getLastError().isBlank() ? "-"
                 : controller.getLastError();
         error = font.plainSubstrByWidth(error, 300);

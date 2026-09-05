@@ -23,6 +23,7 @@ public final class OrePilotConfigScreen extends Screen {
     private boolean autoRevive = OrePilotConfig.AUTO_REVIVE.get();
     private boolean autoCraftChest = OrePilotConfig.AUTO_CRAFT_CHEST.get();
     private boolean autoPlaceChest = OrePilotConfig.AUTO_PLACE_CHEST.get();
+    private boolean hudEnabled = OrePilotConfig.HUD_ENABLED.get();
     private EditBox inventoryThreshold;
     private EditBox minimumHealth;
     private EditBox hostileRadius;
@@ -39,7 +40,7 @@ public final class OrePilotConfigScreen extends Screen {
         int center = width / 2;
         int controlX = center + 10;
         int labelX = center - 155;
-        int top = Math.max(20, height / 2 - 150);
+        int top = Math.max(10, height / 2 - 165);
 
         inventoryThreshold = numericBox(controlX, top, OrePilotConfig.INVENTORY_FULL_THRESHOLD.get());
         minimumHealth = numericBox(controlX, top + 26, OrePilotConfig.MINIMUM_HEALTH.get());
@@ -68,11 +69,14 @@ public final class OrePilotConfigScreen extends Screen {
         addRenderableWidget(CycleButton.onOffBuilder(autoPlaceChest)
                 .create(controlX, top + 234, 145, 20, Component.translatable("screen.orepilot.auto_place_chest"),
                         (button, value) -> autoPlaceChest = value));
+        addRenderableWidget(CycleButton.onOffBuilder(hudEnabled)
+                .create(controlX, top + 260, 145, 20, Component.translatable("screen.orepilot.hud_enabled"),
+                        (button, value) -> hudEnabled = value));
 
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> saveAndClose())
-                .bounds(center - 154, top + 268, 150, 20).build());
+                .bounds(center - 154, top + 294, 150, 20).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> onClose())
-                .bounds(center + 4, top + 268, 150, 20).build());
+                .bounds(center + 4, top + 294, 150, 20).build());
 
         inventoryThreshold.setHint(Component.translatable("screen.orepilot.inventory_threshold.hint"));
         minimumHealth.setHint(Component.translatable("screen.orepilot.minimum_health.hint"));
@@ -93,13 +97,15 @@ public final class OrePilotConfigScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         int center = width / 2;
         int labelX = center - 155;
-        int top = Math.max(20, height / 2 - 150);
+        int top = Math.max(10, height / 2 - 165);
         graphics.drawCenteredString(font, title, center, top - 24, 0xFFFFFF);
         graphics.drawString(font, Component.translatable("screen.orepilot.inventory_threshold"), labelX, top + 6, 0xFFFFFF);
         graphics.drawString(font, Component.translatable("screen.orepilot.minimum_health"), labelX, top + 32, 0xFFFFFF);
         graphics.drawString(font, Component.translatable("screen.orepilot.hostile_radius"), labelX, top + 58, 0xFFFFFF);
         graphics.drawString(font, Component.translatable("screen.orepilot.storage_scan_radius"), labelX, top + 84, 0xFFFFFF);
-        graphics.drawCenteredString(font, validationMessage, center, top + 230, 0xFF5555);
+        graphics.drawString(font, Component.translatable("screen.orepilot.hud_enabled"),
+                labelX, top + 266, 0xFFFFFF);
+        graphics.drawCenteredString(font, validationMessage, center, top + 286, 0xFF5555);
     }
 
     private void saveAndClose() {
@@ -123,6 +129,7 @@ public final class OrePilotConfigScreen extends Screen {
             OrePilotConfig.AUTO_CRAFT_CHEST.set(autoCraftChest);
             OrePilotConfig.STORAGE_SCAN_RADIUS.set(scanRadius);
             OrePilotConfig.AUTO_PLACE_CHEST.set(autoPlaceChest);
+            OrePilotConfig.HUD_ENABLED.set(hudEnabled);
             OrePilotConfig.save();
             onClose();
         } catch (NumberFormatException invalidNumber) {
