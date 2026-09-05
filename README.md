@@ -2,7 +2,7 @@
 
 OrePilot 是一个面向 Minecraft 1.20.1、MinecraftForge 47.x 和 Java 17 的客户端自动采矿控制器。它通过 Baritone 的公开 API 驱动寻路与 `mine` 进程，并用普通客户端交互完成开箱、转移、进食、攻击、合成与放置；不会生成物品，也不修改 Baritone 本体。
 
-当前版本：`0.8.0`（多维度档案、仓储抽象、工具/火把/食物/水桶/自定义物品补给与 GUI）。
+当前版本：`0.9.0`（多维度档案、完整仓储适配层、工具/火把/食物/水桶/自定义物品补给与 GUI）。
 
 ## 运行依赖
 
@@ -101,7 +101,7 @@ Forge 在 `config/orepilot-client.toml` 生成带注释配置。也可以在“�
 
 ## 箱子合成与服务器限制
 
-仓储访问通过 `StorageProvider` 抽象层完成。默认实现识别箱子、陷阱箱、木桶、潜影盒和大多数注册名包含 `chest`、`barrel`、`crate`、`drawer` 或 `storage` 的 `Container` 存储方块；特殊容器可以在后续增加适配器，不需要强制依赖对应模组。
+仓储访问通过 `StorageProvider` 抽象层完成。接口统一负责扫描目标、检测容量、判断是否能接受物品、生成开箱交互、选择转移槽位和执行转移。默认实现识别箱子、陷阱箱、木桶、潜影盒和大多数注册名包含 `chest`、`barrel`、`crate`、`drawer` 或 `storage` 的 `Container` 存储方块；特殊容器可以在后续增加适配器，不需要强制依赖对应模组。
 
 缺少可用容量时，OrePilot 先检查背包箱子，再检查至少八块木板和配置的现有工作台。它打开工作台，通过客户端配方放置请求合成 `minecraft:chest`，取出结果，然后在仓库扫描区寻找可替换方块与坚固支撑面并正常放置。
 
@@ -121,7 +121,7 @@ Linux/macOS：
 ./gradlew build
 ```
 
-构建产物位于 `build/libs/orepilot-0.8.0.jar`。ForgeGradle 6 的 toolchain 固定为 Java 17；启动 Gradle wrapper 本身也需要可用的 Java。
+构建产物位于 `build/libs/orepilot-0.9.0.jar`。ForgeGradle 6 的 toolchain 固定为 Java 17；启动 Gradle wrapper 本身也需要可用的 Java。
 
 ### 旧版 Quark/Zeta 整合包兼容
 

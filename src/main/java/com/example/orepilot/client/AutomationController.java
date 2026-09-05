@@ -849,7 +849,7 @@ public final class AutomationController {
             return;
         }
         if (phaseTicks % 20 == 1 && minecraft.gameMode != null) {
-            storageInteractionHit(player, chestPosition)
+            storageProvider.openContainerHit(level, player, chestPosition)
                     .ifPresent(hit -> minecraft.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit));
         }
     }
@@ -879,8 +879,8 @@ public final class AutomationController {
             return;
         }
         if (phaseTicks % 3 == 0) {
-            OptionalInt menuSlot = InventoryManager.nextDepositableMenuSlot(player.containerMenu, player);
-            menuSlot.ifPresent(slot -> InventoryManager.quickMove(
+            OptionalInt menuSlot = storageProvider.nextTransferSlot(player.containerMenu, player);
+            menuSlot.ifPresent(slot -> storageProvider.transferNext(
                     minecraft, player, player.containerMenu, slot
             ));
         }
@@ -1674,25 +1674,6 @@ public final class AutomationController {
             }
         }
         return Optional.empty();
-    }
-
-    private static Optional<BlockHitResult> storageInteractionHit(LocalPlayer player, BlockPos position) {
-        Vec3 center = Vec3.atCenterOf(position);
-        Vec3 delta = player.getEyePosition().subtract(center);
-        Direction face;
-        if (Math.abs(delta.x) >= Math.abs(delta.z) && Math.abs(delta.x) >= Math.abs(delta.y)) {
-            face = delta.x >= 0.0D ? Direction.EAST : Direction.WEST;
-        } else if (Math.abs(delta.z) >= Math.abs(delta.y)) {
-            face = delta.z >= 0.0D ? Direction.SOUTH : Direction.NORTH;
-        } else {
-            face = delta.y >= 0.0D ? Direction.UP : Direction.DOWN;
-        }
-        Vec3 hitPosition = center.add(
-                face.getStepX() * 0.49D,
-                face.getStepY() * 0.49D,
-                face.getStepZ() * 0.49D
-        );
-        return Optional.of(new BlockHitResult(hitPosition, face, position, false));
     }
 
     private static Optional<ResourceLocation> parseResourceLocation(String value) {
