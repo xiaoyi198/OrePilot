@@ -2,7 +2,7 @@
 
 OrePilot 是一个面向 Minecraft 1.20.1、MinecraftForge 47.x 和 Java 17 的客户端自动采矿控制器。它通过 Baritone 的公开 API 驱动寻路与 `mine` 进程，并用普通客户端交互完成开箱、转移、进食、攻击、合成与放置；不会生成物品，也不修改 Baritone 本体。
 
-当前版本：`0.3.0`（多维度档案、仓储抽象、自动补给与 GUI）。
+当前版本：`0.4.0`（多维度档案、仓储抽象、自动补给与 GUI）。
 
 ## 运行依赖
 
@@ -120,7 +120,7 @@ Linux/macOS：
 ./gradlew build
 ```
 
-构建产物位于 `build/libs/orepilot-0.3.0.jar`。ForgeGradle 6 的 toolchain 固定为 Java 17；启动 Gradle wrapper 本身也需要可用的 Java。
+构建产物位于 `build/libs/orepilot-0.4.0.jar`。ForgeGradle 6 的 toolchain 固定为 Java 17；启动 Gradle wrapper 本身也需要可用的 Java。
 
 ### 旧版 Quark/Zeta 整合包兼容
 

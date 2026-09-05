@@ -136,6 +136,14 @@ public final class InventoryManager {
                 .orElse(0);
     }
 
+    public static int highestPickaxeDurabilityPercent(LocalPlayer player) {
+        return player.getInventory().items.stream()
+                .filter(stack -> !stack.isEmpty() && stack.getItem() instanceof PickaxeItem)
+                .mapToInt(InventoryManager::remainingDurabilityPercent)
+                .max()
+                .orElse(-1);
+    }
+
     public static boolean hasRecipeMaterials(LocalPlayer player,
                                               java.util.List<net.minecraft.world.item.crafting.Ingredient> ingredients) {
         Map<Item, Integer> available = new HashMap<>();

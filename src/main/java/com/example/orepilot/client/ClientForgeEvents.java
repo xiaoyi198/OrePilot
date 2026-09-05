@@ -52,17 +52,20 @@ public final class ClientForgeEvents {
         String inventory = String.format(java.util.Locale.ROOT, "%.0f%%",
                 InventoryManager.occupiedRatio(minecraft.player) * 100.0D);
         String task = profile.name == null ? "default" : profile.name;
-        String tool = InventoryManager.hasUsablePickaxe(minecraft.player, 20)
-                ? Component.translatable("hud.orepilot.tool_ok").getString()
-                : Component.translatable("hud.orepilot.tool_low").getString();
+        int toolDurability = InventoryManager.highestPickaxeDurabilityPercent(minecraft.player);
+        String tool = toolDurability < 0
+                ? Component.translatable("hud.orepilot.tool_missing").getString()
+                : Component.translatable("hud.orepilot.tool_percent", toolDurability).getString();
         String line1 = Component.translatable("hud.orepilot.status", state).getString();
         String line2 = Component.translatable("hud.orepilot.task", task, inventory).getString();
         String line3 = Component.translatable("hud.orepilot.storage",
                 hudStorageSummary.chestCount(), hudStorageSummary.usableChestCount(), tool,
                 InventoryManager.countTorches(minecraft.player), profile.minimumTorchCount).getString();
-        String detail = controller.getLastError().isBlank()
+        String detail = !controller.getLastError().isBlank()
+                ? Component.translatable("hud.orepilot.detail", controller.getLastError()).getString()
+                : controller.getActivityMessage().isBlank()
                 ? Component.translatable("hud.orepilot.ready").getString()
-                : Component.translatable("hud.orepilot.detail", controller.getLastError()).getString();
+                : controller.getActivityMessage();
         GuiGraphics graphics = event.getGuiGraphics();
         int width = minecraft.getWindow().getGuiScaledWidth();
         int height = minecraft.getWindow().getGuiScaledHeight();

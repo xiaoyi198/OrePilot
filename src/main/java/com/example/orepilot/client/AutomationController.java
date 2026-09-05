@@ -72,6 +72,7 @@ public final class AutomationController {
     private BlockPos lastProgressPosition;
     private Mob combatTarget;
     private String lastError = "";
+    private String activityMessage = "";
     private int stateTicks;
     private int phaseTicks;
     private int safeTicks;
@@ -483,6 +484,10 @@ public final class AutomationController {
         return lastError;
     }
 
+    public String getActivityMessage() {
+        return activityMessage;
+    }
+
     public StorageManager.StorageSummary getStorageSummary(Minecraft minecraft) {
         if (minecraft.level == null || minecraft.player == null) {
             return new StorageManager.StorageSummary(0, 0);
@@ -607,6 +612,9 @@ public final class AutomationController {
         }
         cancelBaritoneForStop();
         closeOpenContainer(player);
+        activityMessage = Component.translatable(supplyKind == SupplyKind.PICKAXE
+                ? "activity.orepilot.supply_pickaxe"
+                : "activity.orepilot.supply_torches").getString();
         supplyPhase = SupplyPhase.TRAVELING;
         setState(AutomationState.SUPPLYING);
         navigate(home.get().blockPos(), 3);
@@ -624,6 +632,7 @@ public final class AutomationController {
                 return;
             }
             cancelBaritoneForStop();
+            activityMessage = Component.translatable("activity.orepilot.checking_supply").getString();
             supplyPhase = SupplyPhase.CHECKING;
         }
 
@@ -1119,6 +1128,7 @@ public final class AutomationController {
     }
 
     private void beginMining() {
+        activityMessage = "";
         setState(AutomationState.MINING);
         retries = 0;
         noProgressTicks = 0;
@@ -1161,6 +1171,7 @@ public final class AutomationController {
             return;
         }
         cancelBaritoneForStop();
+        activityMessage = Component.translatable("activity.orepilot.depositing").getString();
         storageAnchor = chest.get().blockPos();
         activeChestPosition = null;
         placementTarget = null;
@@ -1175,6 +1186,7 @@ public final class AutomationController {
             beginMining();
             return;
         }
+        activityMessage = Component.translatable("activity.orepilot.resuming").getString();
         setState(AutomationState.RESUMING);
         navigate(lastMiningPosition, 2);
     }
@@ -1241,7 +1253,7 @@ public final class AutomationController {
     }
 
     private String missingSupplyMessage(ClientLevel level, LocalPlayer player, SupplyKind kind) {
-        Optional<? extends Recipe<?>> candidate = findBestSupplyRecipe(level, kind);
+        Optional<? extends Recipe<?>> candidate = findBestSupplyRecipe(level, player, kind);
         if (candidate.isEmpty()) {
             return kind == SupplyKind.PICKAXE
                     ? "supply paused: no pickaxe recipe is loaded"
@@ -1267,7 +1279,8 @@ public final class AutomationController {
         return "supply paused: missing " + String.join(", ", missing);
     }
 
-    private Optional<? extends Recipe<?>> findBestSupplyRecipe(ClientLevel level, SupplyKind kind) {
+    private Optional<? extends Recipe<?>> findBestSupplyRecipe(ClientLevel level, LocalPlayer player,
+                                                               SupplyKind kind) {
         return level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
                 .filter(recipe -> {
                     ItemStack result = recipe.getResultItem(level.registryAccess());
@@ -1277,7 +1290,15 @@ public final class AutomationController {
                 })
                 .max(Comparator.comparingInt(recipe -> supplyRecipeScore(
                         recipe.getResultItem(level.registryAccess()), kind
-                )));
+                ) - missingIngredientCount(player, recipe) * 100));
+    }
+
+    private static int missingIngredientCount(LocalPlayer player, Recipe<?> recipe) {
+        return (int) recipe.getIngredients().stream()
+                .filter(ingredient -> !ingredient.isEmpty())
+                .filter(ingredient -> player.getInventory().items.stream()
+                        .noneMatch(stack -> !stack.isEmpty() && ingredient.test(stack)))
+                .count();
     }
 
     private void enterRetreat(Minecraft minecraft, String reason) {
@@ -1609,6 +1630,7 @@ public final class AutomationController {
         state = AutomationState.IDLE;
         stateTicks = 0;
         lastError = "";
+        activityMessage = "";
         notifyPlayer(Component.translatable("message.orepilot.task_complete"));
     }
 
@@ -1617,6 +1639,7 @@ public final class AutomationController {
         releaseAutoEat(Minecraft.getInstance());
         closeOpenContainer(Minecraft.getInstance().player);
         lastError = reason == null ? "paused" : reason;
+        activityMessage = "";
         state = AutomationState.PAUSED;
         stateTicks = 0;
         phaseTicks = 0;
@@ -1629,6 +1652,7 @@ public final class AutomationController {
         releaseAutoEat(minecraft);
         closeOpenContainer(minecraft.player);
         lastError = message == null ? "unknown error" : message;
+        activityMessage = "";
         state = AutomationState.ERROR;
         stateTicks = 0;
         OrePilot.LOGGER.error("OrePilot entered ERROR: {}", lastError);
