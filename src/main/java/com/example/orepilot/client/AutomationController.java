@@ -59,6 +59,7 @@ public final class AutomationController {
             "minecraft:deepslate_iron_ore",
             "minecraft:deepslate_gold_ore"
     );
+    private static final int MAX_FIXED_CRAFTING_DISTANCE = 16;
 
     private final BaritoneBridge baritone = new BaritoneBridge();
     private final StorageProvider storageProvider = new StorageManager();
@@ -578,6 +579,41 @@ public final class AutomationController {
         return MiningProfileStore.get(level.dimension().location().toString());
     }
 
+    private Optional<WorldPosition> configuredCraftingTable(ClientLevel level) {
+        return PositionCodec.decode(profileFor(level).craftingPosition)
+                .filter(position -> position.isIn(level))
+                .filter(position -> level.getBlockState(position.blockPos()).is(Blocks.CRAFTING_TABLE));
+    }
+
+    private Optional<BlockPos> nearbyCraftingTable(ClientLevel level, LocalPlayer player) {
+        Optional<WorldPosition> configured = configuredCraftingTable(level);
+        if (configured.isPresent() && isNear(player, configured.get().blockPos(),
+                MAX_FIXED_CRAFTING_DISTANCE)) {
+            return configured.map(WorldPosition::blockPos);
+        }
+        if (portableCraftingTable != null
+                && level.getBlockState(portableCraftingTable).is(Blocks.CRAFTING_TABLE)
+                && isNear(player, portableCraftingTable, MAX_FIXED_CRAFTING_DISTANCE)) {
+            return Optional.of(portableCraftingTable);
+        }
+        return Optional.empty();
+    }
+
+    private Optional<BlockPos> preferredCraftingTable(ClientLevel level, LocalPlayer player) {
+        Optional<BlockPos> nearby = nearbyCraftingTable(level, player);
+        if (nearby.isPresent()) {
+            return nearby;
+        }
+        Optional<WorldPosition> configured = configuredCraftingTable(level);
+        if (configured.isPresent()) {
+            return configured.map(WorldPosition::blockPos);
+        }
+        return portableCraftingTable != null
+                && level.getBlockState(portableCraftingTable).is(Blocks.CRAFTING_TABLE)
+                ? Optional.of(portableCraftingTable)
+                : Optional.empty();
+    }
+
     private void tickMining(Minecraft minecraft, LocalPlayer player) {
         MiningProfile profile = currentProfile();
         if (needsSupply(profile, player)) {
@@ -724,10 +760,8 @@ public final class AutomationController {
             return;
         }
 
-        Optional<WorldPosition> table = PositionCodec.decode(profileFor(level).craftingPosition)
-                .filter(position -> position.isIn(level))
-                .filter(position -> level.getBlockState(position.blockPos()).is(Blocks.CRAFTING_TABLE));
-        BlockPos tablePosition = table.map(WorldPosition::blockPos).orElse(portableCraftingTable);
+        Optional<BlockPos> table = preferredCraftingTable(level, player);
+        BlockPos tablePosition = table.orElse(null);
         if (tablePosition == null || !level.getBlockState(tablePosition).is(Blocks.CRAFTING_TABLE)) {
             pauseWithReason("automatic supply needs a configured crafting table");
             return;
@@ -746,12 +780,7 @@ public final class AutomationController {
     }
 
     private boolean preparePortablePickaxeCrafting(LocalPlayer player, ClientLevel level) {
-        Optional<WorldPosition> configuredTable = PositionCodec.decode(profileFor(level).craftingPosition)
-                .filter(position -> position.isIn(level))
-                .filter(position -> level.getBlockState(position.blockPos()).is(Blocks.CRAFTING_TABLE));
-        boolean hasUsableTable = configuredTable.isPresent()
-                || (portableCraftingTable != null
-                && level.getBlockState(portableCraftingTable).is(Blocks.CRAFTING_TABLE));
+        boolean hasUsableTable = nearbyCraftingTable(level, player).isPresent();
         boolean needsPortableTable = !hasUsableTable
                 && (portableCraftingTable == null
                 || !level.getBlockState(portableCraftingTable).is(Blocks.CRAFTING_TABLE));
@@ -792,12 +821,7 @@ public final class AutomationController {
             beginPortableCrafting(CraftPurpose.STICKS);
             return;
         }
-        Optional<WorldPosition> configuredTable = PositionCodec.decode(profileFor(level).craftingPosition)
-                .filter(position -> position.isIn(level))
-                .filter(position -> level.getBlockState(position.blockPos()).is(Blocks.CRAFTING_TABLE));
-        if (configuredTable.isPresent()
-                || (portableCraftingTable != null
-                && level.getBlockState(portableCraftingTable).is(Blocks.CRAFTING_TABLE))) {
+        if (nearbyCraftingTable(level, player).isPresent()) {
             craftPurpose = CraftPurpose.PICKAXE;
             setCraftPhase(CraftPhase.TRAVELING);
             return;
@@ -994,13 +1018,7 @@ public final class AutomationController {
             tickPortableCrafting(minecraft, player, level);
             return;
         }
-        Optional<WorldPosition> configuredTable = PositionCodec.decode(profileFor(level).craftingPosition);
-        BlockPos tablePosition = portableCraftingTable != null
-                && level.getBlockState(portableCraftingTable).is(Blocks.CRAFTING_TABLE)
-                ? portableCraftingTable
-                : configuredTable.filter(position -> position.isIn(level))
-                .map(WorldPosition::blockPos)
-                .orElse(null);
+        BlockPos tablePosition = preferredCraftingTable(level, player).orElse(null);
         if (tablePosition == null) {
             enterError("crafting table is not configured in this dimension");
             return;
