@@ -67,6 +67,7 @@ public final class AutomationController {
     private CraftPhase craftPhase = CraftPhase.TRAVELING;
     private SupplyPhase supplyPhase = SupplyPhase.TRAVELING;
     private SupplyKind supplyKind = SupplyKind.PICKAXE;
+    private ResourceLocation customSupplyItem;
     private CraftPurpose craftPurpose = CraftPurpose.CHEST;
     private BlockPos lastMiningPosition;
     private BlockPos lastProgressPosition;
@@ -448,6 +449,34 @@ public final class AutomationController {
         notifyPlayer(Component.translatable("message.orepilot.config_saved"));
     }
 
+    public void addCustomSupply(String value) {
+        Optional<String> item = normalizeItem(value);
+        if (item.isEmpty()) {
+            notifyPlayer(Component.translatable("message.orepilot.invalid_item", value));
+            return;
+        }
+        MiningProfile profile = currentProfile();
+        if (!profile.customSupplyItems.contains(item.get())) {
+            profile.customSupplyItems.add(item.get());
+            MiningProfileStore.save();
+        }
+        notifyPlayer(Component.translatable("message.orepilot.config_saved"));
+    }
+
+    public void removeCustomSupply(String value) {
+        MiningProfile profile = currentProfile();
+        profile.customSupplyItems.remove(value.toLowerCase(Locale.ROOT));
+        MiningProfileStore.save();
+        notifyPlayer(Component.translatable("message.orepilot.config_saved"));
+    }
+
+    public void setCustomSupplyMinimum(int minimum) {
+        MiningProfile profile = currentProfile();
+        profile.minimumCustomSupplyCount = Math.max(1, Math.min(256, minimum));
+        MiningProfileStore.save();
+        notifyPlayer(Component.translatable("message.orepilot.config_saved"));
+    }
+
     public void setMiningHeight(int minY, int maxY) {
         MiningProfile profile = currentProfile();
         profile.minY = Math.min(minY, maxY);
@@ -610,6 +639,31 @@ public final class AutomationController {
             supplyKind = SupplyKind.TORCH;
             return true;
         }
+        if (profile.autoResupplyFood
+                && InventoryManager.countFood(player) < profile.minimumFoodCount) {
+            supplyKind = SupplyKind.FOOD;
+            return true;
+        }
+        if (profile.autoResupplyWater
+                && InventoryManager.countWaterBuckets(player) < 1) {
+            supplyKind = SupplyKind.WATER_BUCKET;
+            return true;
+        }
+        if (profile.customSupplyItems != null) {
+            for (String configured : profile.customSupplyItems) {
+                Optional<ResourceLocation> itemId = parseResourceLocation(configured);
+                if (itemId.isEmpty()) {
+                    continue;
+                }
+                net.minecraft.world.item.Item item = ForgeRegistries.ITEMS.getValue(itemId.get());
+                if (item != null
+                        && InventoryManager.countItem(player, item) < profile.minimumCustomSupplyCount) {
+                    customSupplyItem = itemId.get();
+                    supplyKind = SupplyKind.CUSTOM;
+                    return true;
+                }
+            }
+        }
         return false;
     }
 
@@ -629,7 +683,13 @@ public final class AutomationController {
         closeOpenContainer(player);
         activityMessage = Component.translatable(supplyKind == SupplyKind.PICKAXE
                 ? "activity.orepilot.supply_pickaxe"
-                : "activity.orepilot.supply_torches").getString();
+                : supplyKind == SupplyKind.TORCH
+                ? "activity.orepilot.supply_torches"
+                : supplyKind == SupplyKind.FOOD
+                ? "activity.orepilot.supply_food"
+                : supplyKind == SupplyKind.WATER_BUCKET
+                ? "activity.orepilot.supply_water"
+                : "activity.orepilot.supply_custom").getString();
         supplyPhase = SupplyPhase.TRAVELING;
         setState(AutomationState.SUPPLYING);
         navigate(home.get().blockPos(), 3);
@@ -661,6 +721,24 @@ public final class AutomationController {
             finishSupply(minecraft);
             return;
         }
+        if (supplyKind == SupplyKind.FOOD
+                && InventoryManager.countFood(player) >= profileFor(level).minimumFoodCount) {
+            finishSupply(minecraft);
+            return;
+        }
+        if (supplyKind == SupplyKind.WATER_BUCKET
+                && InventoryManager.countWaterBuckets(player) >= 1) {
+            finishSupply(minecraft);
+            return;
+        }
+        if (supplyKind == SupplyKind.CUSTOM
+                && customSupplyItem != null
+                && ForgeRegistries.ITEMS.getValue(customSupplyItem) != null
+                && InventoryManager.countItem(player, ForgeRegistries.ITEMS.getValue(customSupplyItem))
+                >= profileFor(level).minimumCustomSupplyCount) {
+            finishSupply(minecraft);
+            return;
+        }
         if (supplyPhase != SupplyPhase.CHECKING) {
             return;
         }
@@ -677,7 +755,11 @@ public final class AutomationController {
             return;
         }
         craftPurpose = supplyKind == SupplyKind.PICKAXE
-                ? CraftPurpose.PICKAXE : CraftPurpose.TORCH;
+                ? CraftPurpose.PICKAXE
+                : supplyKind == SupplyKind.TORCH ? CraftPurpose.TORCH
+                : supplyKind == SupplyKind.FOOD ? CraftPurpose.FOOD
+                : supplyKind == SupplyKind.WATER_BUCKET ? CraftPurpose.WATER_BUCKET
+                : CraftPurpose.CUSTOM;
         setState(AutomationState.CRAFTING);
         setCraftPhase(CraftPhase.TRAVELING);
         navigate(table.get().blockPos(), 3);
@@ -923,6 +1005,24 @@ public final class AutomationController {
             finishSupply(minecraft);
             return;
         }
+        if (craftPurpose == CraftPurpose.FOOD
+                && InventoryManager.countFood(player) >= currentProfile().minimumFoodCount) {
+            finishSupply(minecraft);
+            return;
+        }
+        if (craftPurpose == CraftPurpose.WATER_BUCKET
+                && InventoryManager.countWaterBuckets(player) >= 1) {
+            finishSupply(minecraft);
+            return;
+        }
+        if (craftPurpose == CraftPurpose.CUSTOM
+                && customSupplyItem != null
+                && ForgeRegistries.ITEMS.getValue(customSupplyItem) != null
+                && InventoryManager.countItem(player, ForgeRegistries.ITEMS.getValue(customSupplyItem))
+                >= currentProfile().minimumCustomSupplyCount) {
+            finishSupply(minecraft);
+            return;
+        }
         if (!(player.containerMenu instanceof CraftingMenu craftingMenu)) {
             enterError("crafting menu closed before the crafted item was collected");
             return;
@@ -937,7 +1037,10 @@ public final class AutomationController {
         }
         if (phaseTicks >= 5 && phaseTicks % 10 == 5 && craftingMenu.getSlot(0).hasItem()) {
             InventoryManager.quickMove(minecraft, player, craftingMenu, 0);
-            if (craftPurpose == CraftPurpose.TORCH) {
+            if (craftPurpose == CraftPurpose.TORCH
+                    || craftPurpose == CraftPurpose.FOOD
+                    || craftPurpose == CraftPurpose.WATER_BUCKET
+                    || craftPurpose == CraftPurpose.CUSTOM) {
                 setCraftPhase(CraftPhase.REQUESTING_RECIPE);
             }
         }
@@ -1230,9 +1333,7 @@ public final class AutomationController {
         return level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
                 .filter(recipe -> {
                     ItemStack result = recipe.getResultItem(level.registryAccess());
-                    return kind == SupplyKind.PICKAXE
-                            ? result.getItem() instanceof net.minecraft.world.item.PickaxeItem
-                            : result.is(Items.TORCH);
+                    return isSupplyRecipeResult(result, kind);
                 })
                 .filter(recipe -> hasRecipeMaterials(player, recipe))
                 .max(Comparator.comparingInt(recipe -> supplyRecipeScore(
@@ -1246,6 +1347,16 @@ public final class AutomationController {
 
     private static int supplyRecipeScore(ItemStack result, SupplyKind kind) {
         if (kind == SupplyKind.TORCH) {
+            return 1;
+        }
+        if (kind == SupplyKind.FOOD) {
+            var food = result.getFoodProperties(null);
+            return food == null ? 0 : food.getNutrition() * 100 + result.getCount();
+        }
+        if (kind == SupplyKind.WATER_BUCKET) {
+            return 1;
+        }
+        if (kind == SupplyKind.CUSTOM) {
             return 1;
         }
         String path = String.valueOf(ForgeRegistries.ITEMS.getKey(result.getItem()));
@@ -1272,7 +1383,13 @@ public final class AutomationController {
         if (candidate.isEmpty()) {
             return kind == SupplyKind.PICKAXE
                     ? "supply paused: no pickaxe recipe is loaded"
-                    : "supply paused: no torch recipe is loaded";
+                    : kind == SupplyKind.TORCH
+                    ? "supply paused: no torch recipe is loaded"
+                    : kind == SupplyKind.FOOD
+                    ? "supply paused: no food recipe is loaded"
+                    : kind == SupplyKind.WATER_BUCKET
+                    ? "supply paused: no water bucket recipe is loaded"
+                    : "supply paused: no recipe is loaded for " + customSupplyItem;
         }
         List<String> missing = new ArrayList<>();
         for (Ingredient ingredient : candidate.get().getIngredients()) {
@@ -1299,13 +1416,23 @@ public final class AutomationController {
         return level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
                 .filter(recipe -> {
                     ItemStack result = recipe.getResultItem(level.registryAccess());
-                    return kind == SupplyKind.PICKAXE
-                            ? result.getItem() instanceof net.minecraft.world.item.PickaxeItem
-                            : result.is(Items.TORCH);
+                    return isSupplyRecipeResult(result, kind);
                 })
                 .max(Comparator.comparingInt(recipe -> supplyRecipeScore(
                         recipe.getResultItem(level.registryAccess()), kind
                 ) - missingIngredientCount(player, recipe) * 100));
+    }
+
+    private boolean isSupplyRecipeResult(ItemStack result, SupplyKind kind) {
+        return switch (kind) {
+            case PICKAXE -> result.getItem() instanceof net.minecraft.world.item.PickaxeItem;
+            case TORCH -> result.is(Items.TORCH);
+            case FOOD -> result.isEdible();
+            case WATER_BUCKET -> result.is(Items.WATER_BUCKET);
+            case CUSTOM -> customSupplyItem != null
+                    && ForgeRegistries.ITEMS.getValue(customSupplyItem) != null
+                    && result.is(ForgeRegistries.ITEMS.getValue(customSupplyItem));
+        };
     }
 
     private static int missingIngredientCount(LocalPlayer player, Recipe<?> recipe) {
@@ -1601,6 +1728,15 @@ public final class AutomationController {
         return Optional.of(tag ? "#" + id.get() : id.get().toString());
     }
 
+    private static Optional<String> normalizeItem(String value) {
+        Optional<ResourceLocation> id = parseResourceLocation(value == null
+                ? "" : value.trim().toLowerCase(Locale.ROOT));
+        if (id.isEmpty() || !ForgeRegistries.ITEMS.containsKey(id.get())) {
+            return Optional.empty();
+        }
+        return Optional.of(id.get().toString());
+    }
+
     private static Optional<ResourceLocation> targetedBlockId(Minecraft minecraft) {
         return targetedBlock(minecraft, 8.0D)
                 .map(position -> ForgeRegistries.BLOCKS.getKey(minecraft.level.getBlockState(position).getBlock()))
@@ -1739,12 +1875,18 @@ public final class AutomationController {
 
     private enum SupplyKind {
         PICKAXE,
-        TORCH
+        TORCH,
+        FOOD,
+        WATER_BUCKET,
+        CUSTOM
     }
 
     private enum CraftPurpose {
         CHEST,
         PICKAXE,
-        TORCH
+        TORCH,
+        FOOD,
+        WATER_BUCKET,
+        CUSTOM
     }
 }

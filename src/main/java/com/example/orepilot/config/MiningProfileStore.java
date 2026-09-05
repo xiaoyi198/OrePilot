@@ -185,6 +185,9 @@ public final class MiningProfileStore {
         if (profile.oreBlacklist == null) {
             profile.oreBlacklist = new ArrayList<>();
         }
+        if (profile.customSupplyItems == null) {
+            profile.customSupplyItems = new ArrayList<>();
+        }
         if (profile.homePosition == null) {
             profile.homePosition = "";
         }
@@ -195,6 +198,8 @@ public final class MiningProfileStore {
             profile.craftingPosition = "";
         }
         profile.minimumTorchCount = Math.max(0, Math.min(256, profile.minimumTorchCount));
+        profile.minimumFoodCount = Math.max(0, Math.min(256, profile.minimumFoodCount));
+        profile.minimumCustomSupplyCount = Math.max(1, Math.min(256, profile.minimumCustomSupplyCount));
     }
 
     private static MiningProfile createDefault(String dimension) {

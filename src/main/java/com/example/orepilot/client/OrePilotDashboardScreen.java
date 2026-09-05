@@ -55,8 +55,11 @@ public final class OrePilotDashboardScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable("screen.orepilot.dashboard.detect"),
                         button -> AutomationController.INSTANCE.autoDetectStations())
                 .bounds(left + 105, top + 224, 100, 20).build());
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
+        addRenderableWidget(Button.builder(Component.translatable("screen.orepilot.dashboard.supplies"),
+                        button -> minecraft.setScreen(new OrePilotSupplyScreen(this)))
                 .bounds(left + 210, top + 224, 100, 20).build());
+        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
+                .bounds(left + 210, top + 250, 100, 20).build());
     }
 
     @Override
@@ -66,7 +69,7 @@ public final class OrePilotDashboardScreen extends Screen {
         int center = width / 2;
         int left = center - 160;
         int top = Math.max(20, height / 2 - 140);
-        graphics.fill(left - 8, top - 8, left + 318, top + 254, 0xB0101010);
+        graphics.fill(left - 8, top - 8, left + 318, top + 280, 0xB0101010);
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(font, title, center, top - 24, 0xFFFFFF);
 

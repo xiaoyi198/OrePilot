@@ -60,7 +60,9 @@ public final class ClientForgeEvents {
         String line2 = Component.translatable("hud.orepilot.task", task, inventory).getString();
         String line3 = Component.translatable("hud.orepilot.storage",
                 hudStorageSummary.chestCount(), hudStorageSummary.usableChestCount(), tool,
-                InventoryManager.countTorches(minecraft.player), profile.minimumTorchCount).getString();
+                InventoryManager.countTorches(minecraft.player), profile.minimumTorchCount,
+                InventoryManager.countFood(minecraft.player), profile.minimumFoodCount,
+                InventoryManager.countWaterBuckets(minecraft.player)).getString();
         String detail = !controller.getLastError().isBlank()
                 ? Component.translatable("hud.orepilot.detail", controller.getLastError()).getString()
                 : controller.getActivityMessage().isBlank()
