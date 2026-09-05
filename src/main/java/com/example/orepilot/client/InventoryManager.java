@@ -1,6 +1,7 @@
 package com.example.orepilot.client;
 
 import com.example.orepilot.config.OrePilotConfig;
+import com.example.orepilot.config.MiningProfile;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
@@ -260,7 +261,15 @@ public final class InventoryManager {
     }
 
     private static Set<String> configuredProtectedItemIds() {
-        return new HashSet<>(OrePilotConfig.PROTECTED_ITEMS.get());
+        Set<String> result = new HashSet<>(OrePilotConfig.PROTECTED_ITEMS.get());
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level != null) {
+            MiningProfile profile = AutomationController.INSTANCE.currentProfile();
+            if (profile.customSupplyItems != null) {
+                result.addAll(profile.customSupplyItems);
+            }
+        }
+        return result;
     }
 
     private InventoryManager() {
