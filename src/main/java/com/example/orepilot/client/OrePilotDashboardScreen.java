@@ -51,7 +51,10 @@ public final class OrePilotDashboardScreen extends Screen {
                 .bounds(left + 210, top + 198, 100, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("screen.orepilot.dashboard.profile"),
                         button -> minecraft.setScreen(new OrePilotMiningProfileScreen(this)))
-                .bounds(left, top + 224, 205, 20).build());
+                .bounds(left, top + 224, 100, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("screen.orepilot.dashboard.detect"),
+                        button -> AutomationController.INSTANCE.autoDetectStations())
+                .bounds(left + 105, top + 224, 100, 20).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
                 .bounds(left + 210, top + 224, 100, 20).build());
     }

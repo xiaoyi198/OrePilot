@@ -327,6 +327,21 @@ public final class AutomationController {
         ));
     }
 
+    public void autoDetectStations() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.level == null) {
+            notifyPlayer(Component.translatable("message.orepilot.no_world"));
+            return;
+        }
+        MiningProfile profile = profileFor(minecraft.level);
+        Optional<WorldPosition> home = PositionCodec.decode(profile.homePosition);
+        if (home.isEmpty() || !home.get().isIn(minecraft.level)) {
+            notifyPlayer(Component.translatable("message.orepilot.detect_needs_home"));
+            return;
+        }
+        autoDetectNearbyStations(minecraft.level, home.get().blockPos(), profile);
+    }
+
     public void setInventoryThreshold(double value) {
         OrePilotConfig.INVENTORY_FULL_THRESHOLD.set(value);
         OrePilotConfig.save();
