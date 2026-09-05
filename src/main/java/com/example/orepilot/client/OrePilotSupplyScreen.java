@@ -5,6 +5,7 @@ import com.example.orepilot.config.MiningProfileStore;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
@@ -14,8 +15,11 @@ import java.util.List;
 
 public final class OrePilotSupplyScreen extends Screen {
     private final Screen parent;
+    private EditBox minimumFood;
     private EditBox itemInput;
     private EditBox minimumCount;
+    private boolean autoResupplyTools;
+    private boolean autoResupplyFood;
     private Component validationMessage = Component.empty();
 
     public OrePilotSupplyScreen(Screen parent) {
@@ -27,30 +31,53 @@ public final class OrePilotSupplyScreen extends Screen {
     protected void init() {
         MiningProfile profile = AutomationController.INSTANCE.currentProfile();
         int left = width / 2 - 160;
-        int top = Math.max(16, height / 2 - 145);
+        int top = Math.max(16, height / 2 - 125);
 
-        itemInput = new EditBox(font, left, top + 34, 190, 20, Component.empty());
+        autoResupplyTools = profile.autoResupplyTools;
+        autoResupplyFood = profile.autoResupplyFood;
+
+        addRenderableWidget(CycleButton.onOffBuilder(autoResupplyTools)
+                .create(left, top + 28, 120, 20,
+                        Component.translatable("screen.orepilot.profile.auto_tools"),
+                        (button, value) -> autoResupplyTools = value));
+        addRenderableWidget(CycleButton.onOffBuilder(autoResupplyFood)
+                .create(left + 128, top + 28, 120, 20,
+                        Component.translatable("screen.orepilot.profile.auto_food"),
+                        (button, value) -> autoResupplyFood = value));
+
+        minimumFood = numericBox(left, top + 82, profile.minimumFoodCount);
+
+        itemInput = new EditBox(font, left, top + 122, 190, 20, Component.empty());
         itemInput.setHint(Component.translatable("screen.orepilot.supplies.item_hint"));
         itemInput.setMaxLength(128);
         addRenderableWidget(itemInput);
         addRenderableWidget(Button.builder(Component.translatable("screen.orepilot.supplies.add"),
                         button -> addItem())
-                .bounds(left + 198, top + 34, 82, 20).build());
+                .bounds(left + 198, top + 122, 82, 20).build());
 
-        minimumCount = new EditBox(font, left + 198, top + 72, 82, 20, Component.empty());
-        minimumCount.setValue(Integer.toString(profile.minimumCustomSupplyCount));
-        minimumCount.setFilter(value -> value.length() <= 3 && (value.isEmpty() || value.matches("\\d+")));
-        addRenderableWidget(minimumCount);
-
+        minimumCount = numericBox(left + 198, top + 160, profile.minimumCustomSupplyCount);
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> saveAndClose())
                 .bounds(left + 35, top + 286, 120, 20).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> onClose())
                 .bounds(left + 165, top + 286, 120, 20).build());
 
-        addRemoveButtons(profile.customSupplyItems, left, top + 112);
+        addRemoveButtons(profile.customSupplyItems, left, top + 208);
+    }
+
+    private EditBox numericBox(int x, int y, int value) {
+        EditBox box = new EditBox(font, x, y, 82, 20, Component.empty());
+        box.setValue(Integer.toString(value));
+        box.setFilter(text -> text.length() <= 3 && (text.isEmpty() || text.matches("\\d+")));
+        addRenderableWidget(box);
+        return box;
     }
 
     private void addItem() {
+        if (!saveDraft()) {
+            validationMessage = Component.translatable("screen.orepilot.supplies.invalid_minimum")
+                    .withStyle(ChatFormatting.RED);
+            return;
+        }
         String value = itemInput.getValue().trim();
         if (value.isEmpty()) {
             validationMessage = Component.translatable("screen.orepilot.supplies.empty_item")
@@ -72,7 +99,7 @@ public final class OrePilotSupplyScreen extends Screen {
     }
 
     private void addRemoveButtons(List<String> values, int left, int y) {
-        int visible = Math.min(values.size(), 8);
+        int visible = Math.min(values.size(), 4);
         for (int index = 0; index < visible; index++) {
             String value = values.get(index);
             int row = y + index * 18;
@@ -86,18 +113,30 @@ public final class OrePilotSupplyScreen extends Screen {
     }
 
     private void saveAndClose() {
-        try {
-            int minimum = Integer.parseInt(minimumCount.getValue());
-            if (minimum < 1 || minimum > 256) {
-                validationMessage = Component.translatable("screen.orepilot.supplies.invalid_minimum")
-                        .withStyle(ChatFormatting.RED);
-                return;
-            }
-            AutomationController.INSTANCE.setCustomSupplyMinimum(minimum);
-            onClose();
-        } catch (NumberFormatException invalidNumber) {
-            validationMessage = Component.translatable("screen.orepilot.invalid_number")
+        if (!saveDraft()) {
+            validationMessage = Component.translatable("screen.orepilot.supplies.invalid_minimum")
                     .withStyle(ChatFormatting.RED);
+            return;
+        }
+        onClose();
+    }
+
+    private boolean saveDraft() {
+        try {
+            int food = Integer.parseInt(minimumFood.getValue());
+            int custom = Integer.parseInt(minimumCount.getValue());
+            if (food < 0 || food > 256 || custom < 1 || custom > 256) {
+                return false;
+            }
+            MiningProfile profile = AutomationController.INSTANCE.currentProfile();
+            profile.autoResupplyTools = autoResupplyTools;
+            profile.autoResupplyFood = autoResupplyFood;
+            profile.minimumFoodCount = food;
+            profile.minimumCustomSupplyCount = custom;
+            MiningProfileStore.save();
+            return true;
+        } catch (NumberFormatException invalidNumber) {
+            return false;
         }
     }
 
@@ -108,15 +147,19 @@ public final class OrePilotSupplyScreen extends Screen {
 
         MiningProfile profile = AutomationController.INSTANCE.currentProfile();
         int left = width / 2 - 160;
-        int top = Math.max(16, height / 2 - 145);
+        int top = Math.max(16, height / 2 - 125);
         graphics.drawCenteredString(font, title, width / 2, top - 14, 0xFFFFFF);
+        graphics.drawString(font, Component.translatable("screen.orepilot.supplies.profile"),
+                left, top + 12, 0xD0D0D0);
+        graphics.drawString(font, Component.translatable("screen.orepilot.profile.minimum_food"),
+                left, top + 70, 0xFFFFFF);
         graphics.drawString(font, Component.translatable("screen.orepilot.supplies.item"),
-                left, top + 22, 0xFFFFFF);
+                left, top + 112, 0xFFFFFF);
         graphics.drawString(font, Component.translatable("screen.orepilot.supplies.minimum"),
-                left, top + 78, 0xFFFFFF);
+                left, top + 150, 0xFFFFFF);
         graphics.drawString(font, Component.translatable("screen.orepilot.supplies.configured"),
-                left, top + 100, 0xFFFFFF);
-        drawValues(graphics, profile.customSupplyItems, left, top + 118);
+                left, top + 188, 0xFFFFFF);
+        drawValues(graphics, profile.customSupplyItems, left, top + 210);
         graphics.drawCenteredString(font, validationMessage, width / 2, top + 268, 0xFF5555);
     }
 

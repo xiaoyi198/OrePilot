@@ -65,11 +65,8 @@ public final class BaritoneBridge {
         } catch (BaritoneException ignored) {
             // Older standalone builds may not expose this setting.
         }
-        try {
-            executeCommand("set maxYLevelWhileMining " + maxY);
-        } catch (BaritoneException ignored) {
-            // Older standalone builds may not expose this setting.
-        }
+        // Baritone exposes a lower mining bound, but there is no
+        // maxYLevelWhileMining setting in the supported command API.
         String command = "mine " + blocks.stream().map(ResourceLocation::toString)
                 .reduce((left, right) -> left + " " + right).orElseThrow();
         executeCommand(command);

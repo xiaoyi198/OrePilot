@@ -118,19 +118,11 @@ public final class InventoryManager {
                 .count();
     }
 
-    public static int countTorches(LocalPlayer player) {
-        return countItem(player, Items.TORCH);
-    }
-
     public static int countFood(LocalPlayer player) {
         return player.getInventory().items.stream()
                 .filter(ItemStack::isEdible)
                 .mapToInt(ItemStack::getCount)
                 .sum();
-    }
-
-    public static int countWaterBuckets(LocalPlayer player) {
-        return countItem(player, Items.WATER_BUCKET);
     }
 
     public static int remainingDurabilityPercent(ItemStack stack) {
@@ -203,10 +195,9 @@ public final class InventoryManager {
         if (item instanceof DiggerItem || isWeapon(stack) || item instanceof ShieldItem || stack.isEdible()) {
             return true;
         }
-        if (stack.is(Items.TORCH) || stack.is(Items.SOUL_TORCH)
-                || stack.is(ItemTags.LOGS) || stack.is(ItemTags.PLANKS)
+        if (stack.is(ItemTags.LOGS) || stack.is(ItemTags.PLANKS)
                 || stack.is(Items.CHEST) || stack.is(Items.CRAFTING_TABLE)
-                || stack.is(Items.WATER_BUCKET)) {
+        ) {
             return true;
         }
         ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(item);

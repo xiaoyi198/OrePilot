@@ -634,19 +634,9 @@ public final class AutomationController {
             supplyKind = SupplyKind.PICKAXE;
             return true;
         }
-        if (profile.autoResupplyTorches
-                && InventoryManager.countTorches(player) < profile.minimumTorchCount) {
-            supplyKind = SupplyKind.TORCH;
-            return true;
-        }
         if (profile.autoResupplyFood
                 && InventoryManager.countFood(player) < profile.minimumFoodCount) {
             supplyKind = SupplyKind.FOOD;
-            return true;
-        }
-        if (profile.autoResupplyWater
-                && InventoryManager.countWaterBuckets(player) < 1) {
-            supplyKind = SupplyKind.WATER_BUCKET;
             return true;
         }
         if (profile.customSupplyItems != null) {
@@ -683,12 +673,8 @@ public final class AutomationController {
         closeOpenContainer(player);
         activityMessage = Component.translatable(supplyKind == SupplyKind.PICKAXE
                 ? "activity.orepilot.supply_pickaxe"
-                : supplyKind == SupplyKind.TORCH
-                ? "activity.orepilot.supply_torches"
                 : supplyKind == SupplyKind.FOOD
                 ? "activity.orepilot.supply_food"
-                : supplyKind == SupplyKind.WATER_BUCKET
-                ? "activity.orepilot.supply_water"
                 : "activity.orepilot.supply_custom").getString();
         supplyPhase = SupplyPhase.TRAVELING;
         setState(AutomationState.SUPPLYING);
@@ -716,18 +702,8 @@ public final class AutomationController {
             finishSupply(minecraft);
             return;
         }
-        if (supplyKind == SupplyKind.TORCH
-                && InventoryManager.countTorches(player) >= profileFor(level).minimumTorchCount) {
-            finishSupply(minecraft);
-            return;
-        }
         if (supplyKind == SupplyKind.FOOD
                 && InventoryManager.countFood(player) >= profileFor(level).minimumFoodCount) {
-            finishSupply(minecraft);
-            return;
-        }
-        if (supplyKind == SupplyKind.WATER_BUCKET
-                && InventoryManager.countWaterBuckets(player) >= 1) {
             finishSupply(minecraft);
             return;
         }
@@ -756,10 +732,7 @@ public final class AutomationController {
         }
         craftPurpose = supplyKind == SupplyKind.PICKAXE
                 ? CraftPurpose.PICKAXE
-                : supplyKind == SupplyKind.TORCH ? CraftPurpose.TORCH
-                : supplyKind == SupplyKind.FOOD ? CraftPurpose.FOOD
-                : supplyKind == SupplyKind.WATER_BUCKET ? CraftPurpose.WATER_BUCKET
-                : CraftPurpose.CUSTOM;
+                : supplyKind == SupplyKind.FOOD ? CraftPurpose.FOOD : CraftPurpose.CUSTOM;
         setState(AutomationState.CRAFTING);
         setCraftPhase(CraftPhase.TRAVELING);
         navigate(table.get().blockPos(), 3);
@@ -999,19 +972,8 @@ public final class AutomationController {
             finishSupply(minecraft);
             return;
         }
-        if (craftPurpose == CraftPurpose.TORCH
-                && minecraft.level != null
-                && InventoryManager.countTorches(player) >= currentProfile().minimumTorchCount) {
-            finishSupply(minecraft);
-            return;
-        }
         if (craftPurpose == CraftPurpose.FOOD
                 && InventoryManager.countFood(player) >= currentProfile().minimumFoodCount) {
-            finishSupply(minecraft);
-            return;
-        }
-        if (craftPurpose == CraftPurpose.WATER_BUCKET
-                && InventoryManager.countWaterBuckets(player) >= 1) {
             finishSupply(minecraft);
             return;
         }
@@ -1037,10 +999,7 @@ public final class AutomationController {
         }
         if (phaseTicks >= 5 && phaseTicks % 10 == 5 && craftingMenu.getSlot(0).hasItem()) {
             InventoryManager.quickMove(minecraft, player, craftingMenu, 0);
-            if (craftPurpose == CraftPurpose.TORCH
-                    || craftPurpose == CraftPurpose.FOOD
-                    || craftPurpose == CraftPurpose.WATER_BUCKET
-                    || craftPurpose == CraftPurpose.CUSTOM) {
+            if (craftPurpose == CraftPurpose.FOOD || craftPurpose == CraftPurpose.CUSTOM) {
                 setCraftPhase(CraftPhase.REQUESTING_RECIPE);
             }
         }
@@ -1346,15 +1305,9 @@ public final class AutomationController {
     }
 
     private static int supplyRecipeScore(ItemStack result, SupplyKind kind) {
-        if (kind == SupplyKind.TORCH) {
-            return 1;
-        }
         if (kind == SupplyKind.FOOD) {
             var food = result.getFoodProperties(null);
             return food == null ? 0 : food.getNutrition() * 100 + result.getCount();
-        }
-        if (kind == SupplyKind.WATER_BUCKET) {
-            return 1;
         }
         if (kind == SupplyKind.CUSTOM) {
             return 1;
@@ -1382,14 +1335,11 @@ public final class AutomationController {
         Optional<? extends Recipe<?>> candidate = findBestSupplyRecipe(level, player, kind);
         if (candidate.isEmpty()) {
             return kind == SupplyKind.PICKAXE
-                    ? "supply paused: no pickaxe recipe is loaded"
-                    : kind == SupplyKind.TORCH
-                    ? "supply paused: no torch recipe is loaded"
+                    ? Component.translatable("error.orepilot.no_pickaxe_recipe").getString()
                     : kind == SupplyKind.FOOD
-                    ? "supply paused: no food recipe is loaded"
-                    : kind == SupplyKind.WATER_BUCKET
-                    ? "supply paused: no water bucket recipe is loaded"
-                    : "supply paused: no recipe is loaded for " + customSupplyItem;
+                    ? Component.translatable("error.orepilot.no_food_recipe").getString()
+                    : Component.translatable("error.orepilot.no_custom_recipe",
+                    localItemName(customSupplyItem)).getString();
         }
         List<String> missing = new ArrayList<>();
         for (Ingredient ingredient : candidate.get().getIngredients()) {
@@ -1399,16 +1349,27 @@ public final class AutomationController {
             }
             ItemStack[] options = ingredient.getItems();
             String label = options.length == 0
-                    ? "an ingredient"
-                    : String.valueOf(ForgeRegistries.ITEMS.getKey(options[0].getItem()));
+                    ? Component.translatable("error.orepilot.unknown_ingredient").getString()
+                    : new ItemStack(options[0].getItem()).getHoverName().getString();
             if (!missing.contains(label)) {
                 missing.add(label);
             }
         }
         if (missing.isEmpty()) {
-            return "supply paused: the recipe could not be placed in the crafting grid";
+            return Component.translatable("error.orepilot.recipe_grid_failed").getString();
         }
-        return "supply paused: missing " + String.join(", ", missing);
+        return Component.translatable("error.orepilot.missing_materials",
+                String.join("、", missing)).getString();
+    }
+
+    private static String localItemName(ResourceLocation itemId) {
+        if (itemId == null) {
+            return Component.translatable("error.orepilot.unknown_item").getString();
+        }
+        net.minecraft.world.item.Item item = ForgeRegistries.ITEMS.getValue(itemId);
+        return item == null
+                ? itemId.toString()
+                : new ItemStack(item).getHoverName().getString();
     }
 
     private Optional<? extends Recipe<?>> findBestSupplyRecipe(ClientLevel level, LocalPlayer player,
@@ -1426,9 +1387,7 @@ public final class AutomationController {
     private boolean isSupplyRecipeResult(ItemStack result, SupplyKind kind) {
         return switch (kind) {
             case PICKAXE -> result.getItem() instanceof net.minecraft.world.item.PickaxeItem;
-            case TORCH -> result.is(Items.TORCH);
             case FOOD -> result.isEdible();
-            case WATER_BUCKET -> result.is(Items.WATER_BUCKET);
             case CUSTOM -> customSupplyItem != null
                     && ForgeRegistries.ITEMS.getValue(customSupplyItem) != null
                     && result.is(ForgeRegistries.ITEMS.getValue(customSupplyItem));
@@ -1856,18 +1815,14 @@ public final class AutomationController {
 
     private enum SupplyKind {
         PICKAXE,
-        TORCH,
         FOOD,
-        WATER_BUCKET,
         CUSTOM
     }
 
     private enum CraftPurpose {
         CHEST,
         PICKAXE,
-        TORCH,
         FOOD,
-        WATER_BUCKET,
         CUSTOM
     }
 }
