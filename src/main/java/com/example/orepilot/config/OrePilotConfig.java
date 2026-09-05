@@ -38,6 +38,7 @@ public final class OrePilotConfig {
     public static final ForgeConfigSpec.IntValue MAX_RETRIES;
     public static final ForgeConfigSpec.IntValue STORAGE_SCAN_RADIUS;
     public static final ForgeConfigSpec.BooleanValue AUTO_PLACE_CHEST;
+    public static final ForgeConfigSpec.BooleanValue HUD_ENABLED;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -85,6 +86,8 @@ public final class OrePilotConfig {
                 .define("autoCraftChest", true);
         AUTO_PLACE_CHEST = builder.comment("Place a crafted chest in the first safe replaceable position near the warehouse.")
                 .define("autoPlaceChest", true);
+        HUD_ENABLED = builder.comment("Show the OrePilot status line above the hotbar.")
+                .define("hudEnabled", true);
         PROTECTED_ITEMS = builder.comment("Extra item ids that must never be deposited.")
                 .defineList("protectedItems", List.of(), OrePilotConfig::isResourceLocationString);
         builder.pop();
@@ -136,6 +139,7 @@ public final class OrePilotConfig {
             STORAGE_SCAN_RADIUS.set(number(file, "storage.storageScanRadius").intValue());
             AUTO_CRAFT_CHEST.set(file.get("storage.autoCraftChest"));
             AUTO_PLACE_CHEST.set(file.get("storage.autoPlaceChest"));
+            HUD_ENABLED.set(file.get("storage.hudEnabled"));
             PROTECTED_ITEMS.set(stringList(file, "storage.protectedItems"));
 
             EXECUTION_POLICY.set(enumValue(file, "permissions.executionPolicy", ExecutionPolicy.class));

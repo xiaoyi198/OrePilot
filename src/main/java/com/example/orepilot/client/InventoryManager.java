@@ -103,6 +103,33 @@ public final class InventoryManager {
                 .sum();
     }
 
+    public static boolean hasUsablePickaxe(LocalPlayer player, int minimumRemainingPercent) {
+        return player.getInventory().items.stream()
+                .anyMatch(stack -> isUsablePickaxe(stack, minimumRemainingPercent));
+    }
+
+    public static int countUsablePickaxes(LocalPlayer player, int minimumRemainingPercent) {
+        return (int) player.getInventory().items.stream()
+                .filter(stack -> isUsablePickaxe(stack, minimumRemainingPercent))
+                .count();
+    }
+
+    public static int countTorches(LocalPlayer player) {
+        return countItem(player, Items.TORCH);
+    }
+
+    public static int remainingDurabilityPercent(ItemStack stack) {
+        if (!stack.isDamageableItem() || stack.getMaxDamage() <= 0) {
+            return 100;
+        }
+        return Math.max(0, (stack.getMaxDamage() - stack.getDamageValue()) * 100 / stack.getMaxDamage());
+    }
+
+    private static boolean isUsablePickaxe(ItemStack stack, int minimumRemainingPercent) {
+        return !stack.isEmpty() && stack.getItem() instanceof PickaxeItem
+                && remainingDurabilityPercent(stack) >= minimumRemainingPercent;
+    }
+
     public static void quickMove(Minecraft minecraft, LocalPlayer player, AbstractContainerMenu menu, int slot) {
         if (minecraft.gameMode != null) {
             minecraft.gameMode.handleInventoryMouseClick(menu.containerId, slot, 0, ClickType.QUICK_MOVE, player);

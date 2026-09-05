@@ -24,7 +24,33 @@ import java.util.Set;
  * The server remains authoritative: this class only selects a likely target.
  * The normal chest menu interaction still confirms the actual transfer.
  */
-public final class StorageManager {
+public final class StorageManager implements StorageProvider {
+    @Override
+    public List<BlockPos> scanStorage(ClientLevel level, BlockPos center) {
+        return findChests(level, center);
+    }
+
+    @Override
+    public Optional<BlockPos> findAvailableStorage(ClientLevel level, LocalPlayer player,
+                                                   BlockPos center, Set<BlockPos> excluded) {
+        return findChestWithRoom(level, player, center, excluded);
+    }
+
+    @Override
+    public Optional<BlockPos> findNearestStorage(ClientLevel level, BlockPos center, int radius) {
+        return findNearestChest(level, center, radius);
+    }
+
+    @Override
+    public StorageSummary summarizeStorage(ClientLevel level, LocalPlayer player, BlockPos center) {
+        return StorageManager.summarize(level, player, center);
+    }
+
+    @Override
+    public Optional<BlockPos> findPlacement(ClientLevel level, BlockPos center) {
+        return findPlacementTarget(level, center);
+    }
+
     public static List<BlockPos> findChests(ClientLevel level, BlockPos center) {
         int radius = OrePilotConfig.STORAGE_SCAN_RADIUS.get();
         List<BlockPos> result = new ArrayList<>();
@@ -195,7 +221,7 @@ public final class StorageManager {
         return false;
     }
 
-    private StorageManager() {
+    public StorageManager() {
     }
 
     public record StorageSummary(int chestCount, int usableChestCount) {

@@ -2,6 +2,7 @@ package com.example.orepilot.client;
 
 import com.example.orepilot.OrePilot;
 import com.example.orepilot.config.MiningProfile;
+import com.example.orepilot.config.OrePilotConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -16,11 +17,19 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = OrePilot.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class ClientForgeEvents {
+    private static StorageManager.StorageSummary hudStorageSummary =
+            new StorageManager.StorageSummary(0, 0);
+    private static int hudRefreshTicks;
+
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         AutomationController.INSTANCE.onClientTick(event);
         if (event.phase == TickEvent.Phase.END) {
             Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.player != null && minecraft.level != null && ++hudRefreshTicks >= 10) {
+                hudStorageSummary = AutomationController.INSTANCE.getStorageSummary(minecraft);
+                hudRefreshTicks = 0;
+            }
             if (OrePilotKeyMappings.OPEN_DASHBOARD.consumeClick()
                     && minecraft.player != null && minecraft.screen == null) {
                 minecraft.setScreen(new OrePilotDashboardScreen(null));
@@ -31,7 +40,9 @@ public final class ClientForgeEvents {
     @SubscribeEvent
     public static void onHud(RenderGuiOverlayEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || event.getOverlay() != VanillaGuiOverlay.HOTBAR.type()) {
+        if (minecraft.player == null
+                || !OrePilotConfig.HUD_ENABLED.get()
+                || event.getOverlay() != VanillaGuiOverlay.HOTBAR.type()) {
             return;
         }
         AutomationController controller = AutomationController.INSTANCE;
@@ -40,16 +51,26 @@ public final class ClientForgeEvents {
                 + controller.getState().name().toLowerCase(java.util.Locale.ROOT)).getString();
         String inventory = String.format(java.util.Locale.ROOT, "%.0f%%",
                 InventoryManager.occupiedRatio(minecraft.player) * 100.0D);
-        String line = Component.translatable("hud.orepilot.status", state, inventory,
-                profile.minY, profile.maxY).getString();
+        String task = profile.name == null ? "default" : profile.name;
+        String tool = InventoryManager.hasUsablePickaxe(minecraft.player, 20)
+                ? Component.translatable("hud.orepilot.tool_ok").getString()
+                : Component.translatable("hud.orepilot.tool_low").getString();
+        String line1 = Component.translatable("hud.orepilot.status", state).getString();
+        String line2 = Component.translatable("hud.orepilot.task", task, inventory).getString();
+        String line3 = Component.translatable("hud.orepilot.storage",
+                hudStorageSummary.chestCount(), hudStorageSummary.usableChestCount(), tool,
+                InventoryManager.countTorches(minecraft.player), profile.minimumTorchCount).getString();
         GuiGraphics graphics = event.getGuiGraphics();
         int width = minecraft.getWindow().getGuiScaledWidth();
         int height = minecraft.getWindow().getGuiScaledHeight();
-        int textWidth = minecraft.font.width(line);
+        int textWidth = Math.max(minecraft.font.width(line1),
+                Math.max(minecraft.font.width(line2), minecraft.font.width(line3)));
         int left = width - textWidth - 8;
-        int top = height - 42;
-        graphics.fill(left - 4, top - 3, width - 4, top + 11, 0x90000000);
-        graphics.drawString(minecraft.font, line, left, top, 0xFFFFFF);
+        int top = height - 58;
+        graphics.fill(left - 4, top - 3, width - 4, top + 40, 0x90000000);
+        graphics.drawString(minecraft.font, line1, left, top, 0xFFFFFF);
+        graphics.drawString(minecraft.font, line2, left, top + 12, 0xD0D0D0);
+        graphics.drawString(minecraft.font, line3, left, top + 24, 0xD0D0D0);
     }
 
     @SubscribeEvent

@@ -27,6 +27,8 @@ import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
@@ -60,9 +62,13 @@ public final class AutomationController {
     );
 
     private final BaritoneBridge baritone = new BaritoneBridge();
+    private final StorageProvider storageProvider = new StorageManager();
     private AutomationState state = AutomationState.IDLE;
     private DepositPhase depositPhase = DepositPhase.TRAVELING;
     private CraftPhase craftPhase = CraftPhase.TRAVELING;
+    private SupplyPhase supplyPhase = SupplyPhase.TRAVELING;
+    private SupplyKind supplyKind = SupplyKind.PICKAXE;
+    private CraftPurpose craftPurpose = CraftPurpose.CHEST;
     private BlockPos lastMiningPosition;
     private BlockPos lastProgressPosition;
     private Mob combatTarget;
@@ -131,6 +137,7 @@ public final class AutomationController {
             case RETREATING -> tickRetreating(minecraft, player, level);
             case DEPOSITING -> tickDepositing(minecraft, player, level);
             case CRAFTING -> tickCrafting(minecraft, player, level);
+            case SUPPLYING -> tickSupplying(minecraft, player, level);
             case RESUMING -> tickResuming(minecraft, player);
             default -> {
             }
@@ -454,7 +461,7 @@ public final class AutomationController {
         }
         return center == null
                 ? new StorageManager.StorageSummary(0, 0)
-                : StorageManager.summarize(minecraft.level, minecraft.player, center);
+                : storageProvider.summarizeStorage(minecraft.level, minecraft.player, center);
     }
 
     public Optional<WorldPosition> getConfiguredStorageAnchor() {
@@ -488,9 +495,29 @@ public final class AutomationController {
     }
 
     private void tickMining(Minecraft minecraft, LocalPlayer player) {
+        MiningProfile profile = currentProfile();
+        if (needsSupply(profile, player)) {
+            beginSupply(minecraft, player);
+            return;
+        }
         if (inventoryNeedsDeposit(player)) {
             beginDeposit(minecraft, player);
             return;
+        }
+        if (stateTicks > 100 && stateTicks % 40 == 0) {
+            try {
+                if (!baritone.isPathing()) {
+                    if (profile.stopWhenTargetsExhausted) {
+                        completeTask();
+                    } else {
+                        startMiningCommand();
+                    }
+                    return;
+                }
+            } catch (BaritoneException failure) {
+                enterError(failure.getMessage());
+                return;
+            }
         }
         if (stateTicks % 20 != 0) {
             return;
@@ -519,6 +546,90 @@ public final class AutomationController {
         startMiningCommand();
     }
 
+    private boolean needsSupply(MiningProfile profile, LocalPlayer player) {
+        if (profile.autoResupplyTools && !InventoryManager.hasUsablePickaxe(player, 20)) {
+            supplyKind = SupplyKind.PICKAXE;
+            return true;
+        }
+        if (profile.autoResupplyTorches
+                && InventoryManager.countTorches(player) < profile.minimumTorchCount) {
+            supplyKind = SupplyKind.TORCH;
+            return true;
+        }
+        return false;
+    }
+
+    private void beginSupply(Minecraft minecraft, LocalPlayer player) {
+        if (minecraft.level == null) {
+            return;
+        }
+        if (state == AutomationState.MINING) {
+            lastMiningPosition = player.blockPosition();
+        }
+        Optional<WorldPosition> home = PositionCodec.decode(profileFor(minecraft.level).homePosition);
+        if (home.isEmpty() || !home.get().isIn(minecraft.level)) {
+            enterError("automatic supply needs a home position in this dimension");
+            return;
+        }
+        cancelBaritoneForStop();
+        closeOpenContainer(player);
+        supplyPhase = SupplyPhase.TRAVELING;
+        setState(AutomationState.SUPPLYING);
+        navigate(home.get().blockPos(), 3);
+    }
+
+    private void tickSupplying(Minecraft minecraft, LocalPlayer player, ClientLevel level) {
+        Optional<WorldPosition> home = PositionCodec.decode(profileFor(level).homePosition);
+        if (home.isEmpty() || !home.get().isIn(level)) {
+            enterError("automatic supply cannot find home in this dimension");
+            return;
+        }
+        if (supplyPhase == SupplyPhase.TRAVELING) {
+            if (!isNear(player, home.get().blockPos(), 3)) {
+                tickNavigation(home.get().blockPos(), 3);
+                return;
+            }
+            cancelBaritoneForStop();
+            supplyPhase = SupplyPhase.CHECKING;
+        }
+
+        if (supplyKind == SupplyKind.PICKAXE
+                && InventoryManager.hasUsablePickaxe(player, 20)) {
+            finishSupply(minecraft);
+            return;
+        }
+        if (supplyKind == SupplyKind.TORCH
+                && InventoryManager.countTorches(player) >= profileFor(level).minimumTorchCount) {
+            finishSupply(minecraft);
+            return;
+        }
+        if (supplyPhase != SupplyPhase.CHECKING) {
+            return;
+        }
+
+        Optional<WorldPosition> table = PositionCodec.decode(profileFor(level).craftingPosition);
+        if (table.isEmpty() || !table.get().isIn(level)
+                || !level.getBlockState(table.get().blockPos()).is(Blocks.CRAFTING_TABLE)) {
+            pauseWithReason("automatic supply needs a configured crafting table");
+            return;
+        }
+        Optional<? extends Recipe<?>> recipe = findSupplyRecipe(level, player, supplyKind);
+        if (recipe.isEmpty()) {
+            pauseWithReason(missingSupplyMessage(level, player, supplyKind));
+            return;
+        }
+        craftPurpose = supplyKind == SupplyKind.PICKAXE
+                ? CraftPurpose.PICKAXE : CraftPurpose.TORCH;
+        setState(AutomationState.CRAFTING);
+        setCraftPhase(CraftPhase.TRAVELING);
+        navigate(table.get().blockPos(), 3);
+    }
+
+    private void finishSupply(Minecraft minecraft) {
+        cancelBaritoneForStop();
+        beginResume(minecraft);
+    }
+
     private void tickDepositing(Minecraft minecraft, LocalPlayer player, ClientLevel level) {
         if (storageAnchor == null) {
             enterError("storage anchor is not configured");
@@ -533,7 +644,7 @@ public final class AutomationController {
                     return;
                 }
                 if (activeChestPosition != null && !StorageManager.isStorageBlock(level, activeChestPosition)) {
-                    StorageManager.findNearestChest(level, activeChestPosition, 3)
+                    storageProvider.findNearestStorage(level, activeChestPosition, 3)
                             .filter(candidate -> !rejectedChests.contains(candidate))
                             .ifPresentOrElse(candidate -> activeChestPosition = candidate,
                                     () -> activeChestPosition = null);
@@ -578,7 +689,7 @@ public final class AutomationController {
         if (chestPosition == null || !StorageManager.isStorageBlock(level, chestPosition)) {
             Optional<BlockPos> nearby = chestPosition == null
                     ? Optional.empty()
-                    : StorageManager.findNearestChest(level, chestPosition, 3)
+                    : storageProvider.findNearestStorage(level, chestPosition, 3)
                     .filter(candidate -> !rejectedChests.contains(candidate));
             if (nearby.isPresent()) {
                 activeChestPosition = nearby.get();
@@ -685,8 +796,8 @@ public final class AutomationController {
                 }
             }
             case OPENING -> tickOpenCrafting(minecraft, player, tablePosition);
-            case REQUESTING_RECIPE -> requestChestRecipe(minecraft, player);
-            case TAKING_RESULT -> takeCraftedChest(minecraft, player);
+            case REQUESTING_RECIPE -> requestCraftingRecipe(minecraft, player);
+            case TAKING_RESULT -> takeCraftedResult(minecraft, player);
         }
     }
 
@@ -706,41 +817,72 @@ public final class AutomationController {
         }
     }
 
-    private void requestChestRecipe(Minecraft minecraft, LocalPlayer player) {
+    private void requestCraftingRecipe(Minecraft minecraft, LocalPlayer player) {
         if (!(player.containerMenu instanceof CraftingMenu craftingMenu) || minecraft.level == null
                 || minecraft.gameMode == null) {
-            enterError("crafting menu closed before the chest recipe was requested");
+            enterError("crafting menu closed before the recipe was requested");
             return;
         }
-        Optional<? extends Recipe<?>> chestRecipe = minecraft.level.getRecipeManager()
-                .byKey(new ResourceLocation("minecraft", "chest"));
-        if (chestRecipe.isEmpty()) {
-            enterError("minecraft:chest recipe is unavailable on this server");
+        Optional<? extends Recipe<?>> recipe;
+        if (craftPurpose == CraftPurpose.CHEST) {
+            recipe = minecraft.level.getRecipeManager()
+                    .byKey(new ResourceLocation("minecraft", "chest"));
+        } else {
+            recipe = findSupplyRecipe(minecraft.level, player, supplyKind);
+        }
+        if (recipe.isEmpty()) {
+            if (craftPurpose == CraftPurpose.CHEST) {
+                enterError("minecraft:chest recipe is unavailable on this server");
+            } else {
+                pauseWithReason(missingSupplyMessage(minecraft.level, player, supplyKind));
+            }
             return;
         }
-        minecraft.gameMode.handlePlaceRecipe(craftingMenu.containerId, chestRecipe.get(), false);
+        minecraft.gameMode.handlePlaceRecipe(craftingMenu.containerId, recipe.get(), false);
         setCraftPhase(CraftPhase.TAKING_RESULT);
     }
 
-    private void takeCraftedChest(Minecraft minecraft, LocalPlayer player) {
-        if (InventoryManager.countItem(player, Items.CHEST) > 0) {
-            player.closeContainer();
-            setState(AutomationState.DEPOSITING);
-            setDepositPhase(DepositPhase.TRAVELING);
-            prepareNextStorageDestination(minecraft, player, minecraft.level);
+    private void takeCraftedResult(Minecraft minecraft, LocalPlayer player) {
+        if (craftPurpose == CraftPurpose.CHEST && InventoryManager.countItem(player, Items.CHEST) > 0) {
+            finishChestCrafting(minecraft, player);
+            return;
+        }
+        if (craftPurpose == CraftPurpose.PICKAXE
+                && InventoryManager.hasUsablePickaxe(player, 20)) {
+            finishSupply(minecraft);
+            return;
+        }
+        if (craftPurpose == CraftPurpose.TORCH
+                && minecraft.level != null
+                && InventoryManager.countTorches(player) >= currentProfile().minimumTorchCount) {
+            finishSupply(minecraft);
             return;
         }
         if (!(player.containerMenu instanceof CraftingMenu craftingMenu)) {
-            enterError("crafting menu closed before the chest was collected");
+            enterError("crafting menu closed before the crafted item was collected");
             return;
         }
         if (phaseTicks > 120) {
-            enterError("automatic chest crafting was rejected; craft/place a chest manually and run /orepilot resume");
+            if (craftPurpose == CraftPurpose.CHEST) {
+                enterError("automatic chest crafting was rejected; craft/place a chest manually and run /orepilot resume");
+            } else {
+                pauseWithReason(missingSupplyMessage(minecraft.level, player, supplyKind));
+            }
             return;
         }
         if (phaseTicks >= 5 && phaseTicks % 10 == 5 && craftingMenu.getSlot(0).hasItem()) {
             InventoryManager.quickMove(minecraft, player, craftingMenu, 0);
+            if (craftPurpose == CraftPurpose.TORCH) {
+                setCraftPhase(CraftPhase.REQUESTING_RECIPE);
+            }
         }
+    }
+
+    private void finishChestCrafting(Minecraft minecraft, LocalPlayer player) {
+        player.closeContainer();
+        setState(AutomationState.DEPOSITING);
+        setDepositPhase(DepositPhase.TRAVELING);
+        prepareNextStorageDestination(minecraft, player, minecraft.level);
     }
 
     private void tickResuming(Minecraft minecraft, LocalPlayer player) {
@@ -758,7 +900,8 @@ public final class AutomationController {
             return;
         }
         if (state == AutomationState.MINING || state == AutomationState.COMBAT
-                || state == AutomationState.DEPOSITING || state == AutomationState.CRAFTING) {
+                || state == AutomationState.DEPOSITING || state == AutomationState.CRAFTING
+                || state == AutomationState.SUPPLYING) {
             lastMiningPosition = player.blockPosition();
         }
         cancelBaritoneForStop();
@@ -1009,9 +1152,68 @@ public final class AutomationController {
             enterError("automatic chest crafting needs /orepilot setcrafting in this dimension");
             return;
         }
+        craftPurpose = CraftPurpose.CHEST;
         setState(AutomationState.CRAFTING);
         setCraftPhase(CraftPhase.TRAVELING);
         navigate(table.get().blockPos(), 3);
+    }
+
+    private Optional<? extends Recipe<?>> findSupplyRecipe(ClientLevel level, LocalPlayer player, SupplyKind kind) {
+        return level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
+                .filter(recipe -> {
+                    ItemStack result = recipe.getResultItem(level.registryAccess());
+                    return kind == SupplyKind.PICKAXE
+                            ? result.getItem() instanceof net.minecraft.world.item.PickaxeItem
+                            : result.is(Items.TORCH);
+                })
+                .filter(recipe -> hasRecipeMaterials(player, recipe))
+                .max(Comparator.comparingInt(recipe -> supplyRecipeScore(
+                        recipe.getResultItem(level.registryAccess()), kind
+                )));
+    }
+
+    private static boolean hasRecipeMaterials(LocalPlayer player, Recipe<?> recipe) {
+        for (Ingredient ingredient : recipe.getIngredients()) {
+            if (ingredient.isEmpty()) {
+                continue;
+            }
+            boolean present = player.getInventory().items.stream()
+                    .anyMatch(stack -> !stack.isEmpty() && ingredient.test(stack));
+            if (!present) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static int supplyRecipeScore(ItemStack result, SupplyKind kind) {
+        if (kind == SupplyKind.TORCH) {
+            return 1;
+        }
+        String path = String.valueOf(ForgeRegistries.ITEMS.getKey(result.getItem()));
+        if (path.contains("netherite")) {
+            return 5;
+        }
+        if (path.contains("diamond")) {
+            return 4;
+        }
+        if (path.contains("iron")) {
+            return 3;
+        }
+        if (path.contains("gold")) {
+            return 2;
+        }
+        if (path.contains("stone")) {
+            return 1;
+        }
+        return 0;
+    }
+
+    private String missingSupplyMessage(ClientLevel level, LocalPlayer player, SupplyKind kind) {
+        if (kind == SupplyKind.PICKAXE) {
+            return "supply paused: no craftable pickaxe recipe has all required materials";
+        }
+        return "supply paused: no craftable torch recipe has all required materials";
     }
 
     private void enterRetreat(Minecraft minecraft, String reason) {
@@ -1047,7 +1249,7 @@ public final class AutomationController {
             enterError("storage anchor is not configured");
             return;
         }
-        Optional<BlockPos> availableChest = StorageManager.findChestWithRoom(
+        Optional<BlockPos> availableChest = storageProvider.findAvailableStorage(
                 level, player, storageAnchor, rejectedChests
         );
         if (availableChest.isPresent()) {
@@ -1060,7 +1262,7 @@ public final class AutomationController {
 
         activeChestPosition = null;
         placementTarget = OrePilotConfig.AUTO_PLACE_CHEST.get()
-                ? StorageManager.findPlacementTarget(level, storageAnchor).orElse(null)
+                ? storageProvider.findPlacement(level, storageAnchor).orElse(null)
                 : null;
         if (placementTarget != null && InventoryManager.countItem(player, Items.CHEST) > 0) {
             setDepositPhase(DepositPhase.TRAVELING);
@@ -1202,7 +1404,7 @@ public final class AutomationController {
 
     private void autoDetectNearbyStations(ClientLevel level, BlockPos home, MiningProfile profile) {
         int radius = OrePilotConfig.STORAGE_SCAN_RADIUS.get();
-        Optional<BlockPos> chest = StorageManager.findNearestChest(level, home, radius);
+        Optional<BlockPos> chest = storageProvider.findNearestStorage(level, home, radius);
         Optional<BlockPos> craftingTable = StorageManager.findNearestCraftingTable(level, home, radius);
         if (chest.isEmpty() && craftingTable.isEmpty()) {
             notifyPlayer(Component.translatable("message.orepilot.auto_detect_none", radius));
@@ -1332,6 +1534,27 @@ public final class AutomationController {
         phaseTicks = 0;
     }
 
+    private void completeTask() {
+        cancelBaritoneForStop();
+        releaseAutoEat(Minecraft.getInstance());
+        closeOpenContainer(Minecraft.getInstance().player);
+        state = AutomationState.IDLE;
+        stateTicks = 0;
+        lastError = "";
+        notifyPlayer(Component.translatable("message.orepilot.task_complete"));
+    }
+
+    private void pauseWithReason(String reason) {
+        cancelBaritoneForStop();
+        releaseAutoEat(Minecraft.getInstance());
+        closeOpenContainer(Minecraft.getInstance().player);
+        lastError = reason == null ? "paused" : reason;
+        state = AutomationState.PAUSED;
+        stateTicks = 0;
+        phaseTicks = 0;
+        notifyPlayer(Component.translatable("message.orepilot.paused_reason", lastError));
+    }
+
     private void enterError(String message) {
         cancelBaritoneForStop();
         Minecraft minecraft = Minecraft.getInstance();
@@ -1400,5 +1623,21 @@ public final class AutomationController {
         OPENING,
         REQUESTING_RECIPE,
         TAKING_RESULT
+    }
+
+    private enum SupplyPhase {
+        TRAVELING,
+        CHECKING
+    }
+
+    private enum SupplyKind {
+        PICKAXE,
+        TORCH
+    }
+
+    private enum CraftPurpose {
+        CHEST,
+        PICKAXE,
+        TORCH
     }
 }
