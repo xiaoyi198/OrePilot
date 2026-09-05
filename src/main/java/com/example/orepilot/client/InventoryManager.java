@@ -128,6 +128,10 @@ public final class InventoryManager {
                 .sum();
     }
 
+    public static int countWaterBuckets(LocalPlayer player) {
+        return countItem(player, Items.WATER_BUCKET);
+    }
+
     public static int remainingDurabilityPercent(ItemStack stack) {
         if (!stack.isDamageableItem() || stack.getMaxDamage() <= 0) {
             return 100;

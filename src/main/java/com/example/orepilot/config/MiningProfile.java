@@ -14,6 +14,7 @@ public final class MiningProfile {
     public boolean autoResupplyTools = true;
     public boolean autoResupplyTorches = true;
     public boolean autoResupplyFood;
+    public boolean autoResupplyWater;
     public int minimumTorchCount = 32;
     public int minimumFoodCount = 16;
     public String homePosition = "";
@@ -38,6 +39,7 @@ public final class MiningProfile {
         copy.autoResupplyTools = autoResupplyTools;
         copy.autoResupplyTorches = autoResupplyTorches;
         copy.autoResupplyFood = autoResupplyFood;
+        copy.autoResupplyWater = autoResupplyWater;
         copy.minimumTorchCount = minimumTorchCount;
         copy.minimumFoodCount = minimumFoodCount;
         copy.homePosition = homePosition == null ? "" : homePosition;
