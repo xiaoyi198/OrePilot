@@ -121,6 +121,13 @@ public final class InventoryManager {
         return countItem(player, Items.TORCH);
     }
 
+    public static int countFood(LocalPlayer player) {
+        return player.getInventory().items.stream()
+                .filter(ItemStack::isEdible)
+                .mapToInt(ItemStack::getCount)
+                .sum();
+    }
+
     public static int remainingDurabilityPercent(ItemStack stack) {
         if (!stack.isDamageableItem() || stack.getMaxDamage() <= 0) {
             return 100;

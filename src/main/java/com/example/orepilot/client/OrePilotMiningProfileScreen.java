@@ -18,12 +18,14 @@ public final class OrePilotMiningProfileScreen extends Screen {
     private EditBox minY;
     private EditBox maxY;
     private EditBox minimumTorches;
+    private EditBox minimumFood;
     private EditBox targetInput;
     private EditBox blacklistInput;
     private EditBox newProfileInput;
     private boolean stopWhenTargetsExhausted;
     private boolean autoResupplyTools;
     private boolean autoResupplyTorches;
+    private boolean autoResupplyFood;
     private Component validationMessage = Component.empty();
 
     public OrePilotMiningProfileScreen(Screen parent) {
@@ -39,6 +41,7 @@ public final class OrePilotMiningProfileScreen extends Screen {
         stopWhenTargetsExhausted = profile.stopWhenTargetsExhausted;
         autoResupplyTools = profile.autoResupplyTools;
         autoResupplyTorches = profile.autoResupplyTorches;
+        autoResupplyFood = profile.autoResupplyFood;
 
         List<String> names = MiningProfileStore.list(profile.dimension).stream()
                 .map(value -> value.name)
@@ -71,6 +74,11 @@ public final class OrePilotMiningProfileScreen extends Screen {
                         Component.translatable("screen.orepilot.profile.auto_torches"),
                         (button, value) -> autoResupplyTorches = value));
         minimumTorches = numericBox(left + 118, top + 104, profile.minimumTorchCount);
+        addRenderableWidget(CycleButton.onOffBuilder(autoResupplyFood)
+                .create(left, top + 104, 110, 20,
+                        Component.translatable("screen.orepilot.profile.auto_food"),
+                        (button, value) -> autoResupplyFood = value));
+        minimumFood = numericBox(left + 246, top + 104, profile.minimumFoodCount);
         minY = numericBox(left + 118, top + 52, profile.minY);
         maxY = numericBox(left + 258, top + 52, profile.maxY);
         targetInput = textBox(left, top + 130, 118, "screen.orepilot.profile.target_hint");
@@ -197,8 +205,9 @@ public final class OrePilotMiningProfileScreen extends Screen {
             int minimum = Integer.parseInt(minY.getValue());
             int maximum = Integer.parseInt(maxY.getValue());
             int torches = Integer.parseInt(minimumTorches.getValue());
+            int food = Integer.parseInt(minimumFood.getValue());
             if (minimum >= -64 && minimum <= 320 && maximum >= -64 && maximum <= 320
-                    && torches >= 0 && torches <= 256) {
+                    && torches >= 0 && torches <= 256 && food >= 0 && food <= 256) {
                 MiningProfile profile = AutomationController.INSTANCE.currentProfile();
                 profile.minY = Math.min(minimum, maximum);
                 profile.maxY = Math.max(minimum, maximum);
@@ -206,6 +215,8 @@ public final class OrePilotMiningProfileScreen extends Screen {
                 profile.stopWhenTargetsExhausted = stopWhenTargetsExhausted;
                 profile.autoResupplyTools = autoResupplyTools;
                 profile.autoResupplyTorches = autoResupplyTorches;
+                profile.autoResupplyFood = autoResupplyFood;
+                profile.minimumFoodCount = food;
                 MiningProfileStore.save();
             }
         } catch (NumberFormatException ignored) {
@@ -218,8 +229,9 @@ public final class OrePilotMiningProfileScreen extends Screen {
             int minimum = Integer.parseInt(minY.getValue());
             int maximum = Integer.parseInt(maxY.getValue());
             int torches = Integer.parseInt(minimumTorches.getValue());
+            int food = Integer.parseInt(minimumFood.getValue());
             if (minimum < -64 || minimum > 320 || maximum < -64 || maximum > 320
-                    || torches < 0 || torches > 256) {
+                    || torches < 0 || torches > 256 || food < 0 || food > 256) {
                 validationMessage = Component.translatable("screen.orepilot.profile.invalid_height")
                         .withStyle(ChatFormatting.RED);
                 return;
@@ -231,6 +243,8 @@ public final class OrePilotMiningProfileScreen extends Screen {
             profile.stopWhenTargetsExhausted = stopWhenTargetsExhausted;
             profile.autoResupplyTools = autoResupplyTools;
             profile.autoResupplyTorches = autoResupplyTorches;
+            profile.autoResupplyFood = autoResupplyFood;
+            profile.minimumFoodCount = food;
             MiningProfileStore.save();
             onClose();
         } catch (NumberFormatException invalidNumber) {
@@ -256,8 +270,10 @@ public final class OrePilotMiningProfileScreen extends Screen {
                 left + 140, top + 58, 0xFFFFFF);
         graphics.drawString(font, Component.translatable("screen.orepilot.profile.minimum_torches"),
                 left, top + 110, 0xFFFFFF);
+        graphics.drawString(font, Component.translatable("screen.orepilot.profile.minimum_food"),
+                left + 190, top + 110, 0xFFFFFF);
         graphics.drawString(font, Component.translatable("screen.orepilot.profile.targets"),
-                left, top + 116, 0xFFFFFF);
+                left, top + 122, 0xFFFFFF);
         graphics.drawString(font, Component.translatable("screen.orepilot.profile.blacklist"),
                 left, top + 166, 0xFFFFFF);
 

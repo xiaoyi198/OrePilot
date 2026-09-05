@@ -195,6 +195,7 @@ public final class MiningProfileStore {
             profile.craftingPosition = "";
         }
         profile.minimumTorchCount = Math.max(0, Math.min(256, profile.minimumTorchCount));
+        profile.minimumFoodCount = Math.max(0, Math.min(256, profile.minimumFoodCount));
     }
 
     private static MiningProfile createDefault(String dimension) {

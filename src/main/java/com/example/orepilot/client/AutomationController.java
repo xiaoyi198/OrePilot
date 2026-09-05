@@ -610,6 +610,11 @@ public final class AutomationController {
             supplyKind = SupplyKind.TORCH;
             return true;
         }
+        if (profile.autoResupplyFood
+                && InventoryManager.countFood(player) < profile.minimumFoodCount) {
+            supplyKind = SupplyKind.FOOD;
+            return true;
+        }
         return false;
     }
 
@@ -629,7 +634,9 @@ public final class AutomationController {
         closeOpenContainer(player);
         activityMessage = Component.translatable(supplyKind == SupplyKind.PICKAXE
                 ? "activity.orepilot.supply_pickaxe"
-                : "activity.orepilot.supply_torches").getString();
+                : supplyKind == SupplyKind.TORCH
+                ? "activity.orepilot.supply_torches"
+                : "activity.orepilot.supply_food").getString();
         supplyPhase = SupplyPhase.TRAVELING;
         setState(AutomationState.SUPPLYING);
         navigate(home.get().blockPos(), 3);
@@ -661,6 +668,11 @@ public final class AutomationController {
             finishSupply(minecraft);
             return;
         }
+        if (supplyKind == SupplyKind.FOOD
+                && InventoryManager.countFood(player) >= profileFor(level).minimumFoodCount) {
+            finishSupply(minecraft);
+            return;
+        }
         if (supplyPhase != SupplyPhase.CHECKING) {
             return;
         }
@@ -677,7 +689,8 @@ public final class AutomationController {
             return;
         }
         craftPurpose = supplyKind == SupplyKind.PICKAXE
-                ? CraftPurpose.PICKAXE : CraftPurpose.TORCH;
+                ? CraftPurpose.PICKAXE
+                : supplyKind == SupplyKind.TORCH ? CraftPurpose.TORCH : CraftPurpose.FOOD;
         setState(AutomationState.CRAFTING);
         setCraftPhase(CraftPhase.TRAVELING);
         navigate(table.get().blockPos(), 3);
@@ -923,6 +936,11 @@ public final class AutomationController {
             finishSupply(minecraft);
             return;
         }
+        if (craftPurpose == CraftPurpose.FOOD
+                && InventoryManager.countFood(player) >= currentProfile().minimumFoodCount) {
+            finishSupply(minecraft);
+            return;
+        }
         if (!(player.containerMenu instanceof CraftingMenu craftingMenu)) {
             enterError("crafting menu closed before the crafted item was collected");
             return;
@@ -937,7 +955,7 @@ public final class AutomationController {
         }
         if (phaseTicks >= 5 && phaseTicks % 10 == 5 && craftingMenu.getSlot(0).hasItem()) {
             InventoryManager.quickMove(minecraft, player, craftingMenu, 0);
-            if (craftPurpose == CraftPurpose.TORCH) {
+            if (craftPurpose == CraftPurpose.TORCH || craftPurpose == CraftPurpose.FOOD) {
                 setCraftPhase(CraftPhase.REQUESTING_RECIPE);
             }
         }
@@ -1232,7 +1250,7 @@ public final class AutomationController {
                     ItemStack result = recipe.getResultItem(level.registryAccess());
                     return kind == SupplyKind.PICKAXE
                             ? result.getItem() instanceof net.minecraft.world.item.PickaxeItem
-                            : result.is(Items.TORCH);
+                            : kind == SupplyKind.TORCH ? result.is(Items.TORCH) : result.isEdible();
                 })
                 .filter(recipe -> hasRecipeMaterials(player, recipe))
                 .max(Comparator.comparingInt(recipe -> supplyRecipeScore(
@@ -1247,6 +1265,10 @@ public final class AutomationController {
     private static int supplyRecipeScore(ItemStack result, SupplyKind kind) {
         if (kind == SupplyKind.TORCH) {
             return 1;
+        }
+        if (kind == SupplyKind.FOOD) {
+            var food = result.getFoodProperties(null);
+            return food == null ? 0 : food.getNutrition() * 100 + result.getCount();
         }
         String path = String.valueOf(ForgeRegistries.ITEMS.getKey(result.getItem()));
         if (path.contains("netherite")) {
@@ -1272,7 +1294,9 @@ public final class AutomationController {
         if (candidate.isEmpty()) {
             return kind == SupplyKind.PICKAXE
                     ? "supply paused: no pickaxe recipe is loaded"
-                    : "supply paused: no torch recipe is loaded";
+                    : kind == SupplyKind.TORCH
+                    ? "supply paused: no torch recipe is loaded"
+                    : "supply paused: no food recipe is loaded";
         }
         List<String> missing = new ArrayList<>();
         for (Ingredient ingredient : candidate.get().getIngredients()) {
@@ -1301,7 +1325,7 @@ public final class AutomationController {
                     ItemStack result = recipe.getResultItem(level.registryAccess());
                     return kind == SupplyKind.PICKAXE
                             ? result.getItem() instanceof net.minecraft.world.item.PickaxeItem
-                            : result.is(Items.TORCH);
+                            : kind == SupplyKind.TORCH ? result.is(Items.TORCH) : result.isEdible();
                 })
                 .max(Comparator.comparingInt(recipe -> supplyRecipeScore(
                         recipe.getResultItem(level.registryAccess()), kind
@@ -1739,12 +1763,14 @@ public final class AutomationController {
 
     private enum SupplyKind {
         PICKAXE,
-        TORCH
+        TORCH,
+        FOOD
     }
 
     private enum CraftPurpose {
         CHEST,
         PICKAXE,
-        TORCH
+        TORCH,
+        FOOD
     }
 }

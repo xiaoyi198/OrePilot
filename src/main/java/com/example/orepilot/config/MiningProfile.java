@@ -13,7 +13,9 @@ public final class MiningProfile {
     public boolean stopWhenTargetsExhausted;
     public boolean autoResupplyTools = true;
     public boolean autoResupplyTorches = true;
+    public boolean autoResupplyFood;
     public int minimumTorchCount = 32;
+    public int minimumFoodCount = 16;
     public String homePosition = "";
     public String chestPosition = "";
     public String craftingPosition = "";
@@ -35,7 +37,9 @@ public final class MiningProfile {
         copy.stopWhenTargetsExhausted = stopWhenTargetsExhausted;
         copy.autoResupplyTools = autoResupplyTools;
         copy.autoResupplyTorches = autoResupplyTorches;
+        copy.autoResupplyFood = autoResupplyFood;
         copy.minimumTorchCount = minimumTorchCount;
+        copy.minimumFoodCount = minimumFoodCount;
         copy.homePosition = homePosition == null ? "" : homePosition;
         copy.chestPosition = chestPosition == null ? "" : chestPosition;
         copy.craftingPosition = craftingPosition == null ? "" : craftingPosition;
