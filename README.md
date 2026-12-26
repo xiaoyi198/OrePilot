@@ -1,141 +1,135 @@
-# OrePilot
+<p align="center">
+  <img src="docs/images/orepilot.png" width="100%" alt="OrePilot · 采矿、合成、仓储">
+</p>
 
-OrePilot 是一个面向 Minecraft 1.20.1、MinecraftForge 47.x 和 Java 17 的客户端自动采矿控制器。它通过 Baritone 的公开 API 驱动寻路与 `mine` 进程，并用普通客户端交互完成开箱、转移、进食、攻击、合成与放置；不会生成物品，也不修改 Baritone 本体。
+<h1 align="center">OrePilot · 自动采矿与可扩展仓储</h1>
 
-当前版本：`0.9.0`（多维度档案、完整仓储适配层、工具/火把/食物/水桶/自定义物品补给与 GUI）。
+<p align="center">
+  Minecraft Java 1.20.1 的客户端生存助手<br>
+  <strong>按配方备料 · 沿矿脉采集 · 回家补给 · 按需扩仓</strong>
+</p>
 
-## 运行依赖
+<p align="center">
+  <a href="https://github.com/xiaoyi198/OrePilot/releases/latest"><strong>下载最新版</strong></a>　·　
+  <a href="docs/GUIDE.md">中文手册</a>　·　
+  <a href="docs/EN.md">English</a>　·　
+  <a href="docs/VALIDATION.md">实测记录</a>　·　
+  <a href="CHANGELOG.md">更新日志</a>
+</p>
 
-- Minecraft 1.20.1
-- MinecraftForge `47.4.10`（同一 47.x 系列通常可用）
-- Java 17，64 位 JDK/JRE
-- `baritone-standalone-forge-1.10.1.jar`
+<p align="center">
+  <kbd>Forge 47.4.10</kbd>　<kbd>Java 17</kbd>　<kbd>Baritone API Forge 1.10.5</kbd>　<a href="LICENSE"><kbd>MIT</kbd></a>
+</p>
 
-把 OrePilot 和 Baritone standalone jar 一起放入客户端的 `mods` 目录。OrePilot 不声明强制 Forge 模组依赖，这样 Baritone 缺失或 API 不兼容时，世界仍能载入；执行 `/orepilot start` 会显示具体错误并保持安全停止。
+---
 
-OrePilot 会先尝试完整的 Baritone 公共 API。官方 standalone 1.10.1 对大部分 API 名称做了收缩/混淆，因此项目还包含一个只针对该精确版本的反射适配器：它验证实际类和方法形状后直接调用 Baritone 命令管理器，不会把 `#mine` 等文本发给服务器聊天。升级 Baritone 后若布局变化，OrePilot 会进入 `ERROR`，此时应安装受支持版本或更新适配器，不能假定跨版本兼容。
+## 想做两个漏斗，先去挖多少铁？
 
-这是客户端模组。单人世界可直接使用；连接服务器时，服务端无需安装 OrePilot，但服务器规则和反作弊仍然有效。
+在 **需求反推** 里填入 `漏斗 × 2`。按原版配方，两个漏斗要 10 个铁锭和 2 个箱子。假设背包里已经有 2 个铁锭、1 个箱子和 1 根橡木原木，OrePilot 算出还要采 **8 个粗铁、1 根橡木原木**，并列出 **8 次熔炼**。
 
-## 首次使用
+你可以先盘点仓库，再决定是否出发。沿途会根据目标换镐，记下采过的位置，背包快满时回家卸货。工具、口粮和仓库用品有专门的合成流程。通用清单以备齐原料为目标，交易、特殊掉落和机器加工会单独标出来。
 
-1. 在安全据点执行 `/orepilot sethome`；OrePilot 会自动检测扫描范围内最近的箱子/木桶和工作台。
-2. 也可以打开 `/orepilot gui`，使用“设置家点”“设置箱子”“设置工作台”按钮。
-3. 看向已有存储方块或工作台执行对应命令，可以手动覆盖自动检测结果。
-4. 用 `/orepilot gui` 进入“采矿档案”，创建/切换任务，配置方块、标签、高度、自动补给和完成后停止。
-5. 确认背包里有食物；若在采矿档案中启用自动补食物，准备至少一种可制作食物的材料和工作台。
-6. 执行 `/orepilot start`。
+## 三步开工
 
-默认矿物仅为：
-
-- `minecraft:copper_ore`
-- `minecraft:iron_ore`
-- `minecraft:gold_ore`
-
-`deepslate_copper_ore`、`deepslate_iron_ore` 和 `deepslate_gold_ore` 在代码层永久拒绝，即使手工写入配置也不会交给 Baritone。
-
-## 指令
-
-| 指令 | 说明 |
+| 安装组件 | 选择这个版本 |
 | --- | --- |
-| `/orepilot start` | 校验环境、位置、许可和 Baritone 后开始采矿 |
-| `/orepilot stop` | 取消 Baritone 并回到 `IDLE` |
-| `/orepilot pause` | 取消当前寻路并进入 `PAUSED` |
-| `/orepilot resume` | 从暂停或可恢复错误继续；背包已满时优先存箱 |
-| `/orepilot status` | 显示状态、背包占用、生命和最近错误 |
-| `/orepilot gui` | 打开托管控制面板，查看仓库状态并开始/暂停/继续/停止 |
-| `/orepilot profile list` | 列出当前维度的任务档案 |
-| `/orepilot profile create <name>` | 复制当前档案并激活新档案 |
-| `/orepilot profile select <name>` | 激活当前维度的指定档案 |
-| `/orepilot profile delete <name>` | 删除当前维度的档案（至少保留一个） |
-| `/orepilot height <min> <max>` | 设置当前档案的 Y 高度范围 |
-| `/orepilot sethome` | 将脚下位置保存为撤退点 |
-| `/orepilot setchest` | 保存视线内箱子、木桶或支持的模组存储方块 |
-| `/orepilot setcrafting` | 保存视线内工作台 |
-| `/orepilot reload` | 从 TOML 重载；若正在运行，会先暂停 |
-| `/orepilot ores list` | 列出矿物 |
-| `/orepilot ores add <namespace:block>` | 增加有效矿物方块 |
-| `/orepilot ores remove <namespace:block>` | 移除矿物方块 |
-| `/orepilot threshold inventory <0.10..1.00>` | 设置背包占用阈值 |
-| `/orepilot threshold health <1..20>` | 设置强制撤退生命值 |
-| `/orepilot strategy combat|retreat|ignore` | 设置敌对生物策略 |
-| `/orepilot policy singleplayer|allowlist|any-server` | 设置运行许可策略 |
+| 游戏与加载器 | Minecraft Java **1.20.1** · [Forge 47.4.10](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.20.1.html) · 64 位 Java 17 |
+| 寻路依赖 | [baritone-api-forge-1.10.5.jar](https://github.com/cabaletta/baritone/releases/download/v1.10.5/baritone-api-forge-1.10.5.jar) · [上游发布页](https://github.com/cabaletta/baritone/releases/tag/v1.10.5) |
+| 客户端模组 | [orepilot-0.13.0.jar](https://github.com/xiaoyi198/OrePilot/releases/download/v0.13.0/orepilot-0.13.0.jar) · [含手册、获取图鉴和仓库演示的 ZIP](https://github.com/xiaoyi198/OrePilot/releases/download/v0.13.0/OrePilot-0.13.0-Forge-1.20.1.zip) |
 
-## 配置
+1. **装好两个 JAR**　放进同一客户端实例的 `mods/`。用 ZIP 时先解压，再另装上表的 Baritone。旧版用户请移出旧 OrePilot 和 Baritone standalone，避免重复加载。
+2. **指定卸货点**　在安全据点按 <kbd>O</kbd> 设站，准星对准允许存取的箱子，点击「登记箱子」。双箱只登记一次。附近的私箱可以留在原地。
+3. **先试一小趟**　带好镐、食物和护具，选择铁矿，执行 `/orepilot check`。按 <kbd>K</kbd> 启动，再按暂停或继续。随时可用 `/orepilot stop` 结束任务。
 
-Forge 在 `config/orepilot-client.toml` 生成带注释配置。也可以在“模组”列表选择 OrePilot 后打开原生配置界面，调整常用阈值、危险策略、进食、合成和服务器策略。
+> [!IMPORTANT]
+> OrePilot 能读取客户端已加载区块中的矿物，靠角色实际移动、挖掘、合成和开箱作业。远程服务器及对局域网开放的世界会提示服规和风险，授权仅限当次连接。请先确认服务器允许自动操作。
 
-| 键 | 默认值 | 含义 |
-| --- | --- | --- |
-| `mining.oreBlocks` | 三种普通矿石 | 首次创建档案时迁移用的默认目标列表 |
-| `mining.inventoryFullThreshold` | `0.80` | 被占用背包格比例 |
-| `safety.minimumHealth` | `8.0` | 等于或低于该生命值立即撤退 |
-| `safety.hostileDetectionRadius` | `8.0` | 敌对生物检测半径 |
-| `safety.combatStrategy` | `RETREAT` | `COMBAT`、`RETREAT` 或 `IGNORE` |
-| `safety.autoEat` | `true` | 饥饿值达到阈值时自动使用食物 |
-| `safety.autoRevive` | `true` | 死亡后自动复活，先返回家点再继续任务 |
-| `storage.autoCraftChest` | `true` | 缺箱子时尝试使用配置工作台 |
-| `storage.autoPlaceChest` | `true` | 仓库箱子全部不可用时，在扫描区域内寻找安全位置放置新箱子 |
-| `storage.storageScanRadius` | `8` | 以 `chestPosition` 为中心扫描箱子和放置位置的半径 |
-| `storage.hudEnabled` | `true` | 显示右下角状态 HUD，可在 GUI 中关闭 |
-| `permissions.executionPolicy` | `SINGLEPLAYER_ONLY` | 单人、白名单或任意服务器 |
-| `permissions.allowedServers` | `localhost` | `ALLOWLIST` 模式下允许的地址 |
+## 从矿道到仓库
 
-位置保存为 `dimension@x,y,z`，可避免跨维度误寻路。配置中还有寻路/战斗超时、最大重试、额外保留物品等高级项。
+| 场景 | OrePilot 的做法 |
+| --- | --- |
+| ⛏️ 同一片煤矿，要矿石还是煤炭？ | 需要矿石本体时优先精准采集，需要煤炭时优先时运。按矿脉、落差和障碍规划台阶或平巷，记住已经采完的位置。 |
+| 🧰 下矿时镐快坏了 | 登记补给箱、工作台和空炉后，按库存取料补镐。遇到正在使用的熔炉会停下来。 |
+| 🛡️ 地下遇敌或涌出熔岩 | 检查视线、脚下落差与生命值，必要时举盾、反击、撤退或找空气。危险解除后再判断能否继续。 |
+| 🌱 清单里有非矿物材料 | 按条件收成熟作物、用骨粉扩繁苔藓、给指定颜色的羊剪毛，或在确认有营火烟后采蜜。 |
+| 📦 箱子快满了 | 先并堆，再按规划向前或向两侧扩建。混用富余建材，扣除手动储备和排队任务的用料。 |
+| 🕒 今天还要做别的事 | 伐木、农业、隧道、铺路、填坑、养殖和搬运都能加入队列。支持延时、定点和有限次重复，报告可导出 CSV。 |
 
-## 状态机和安全行为
+## 一次真实的满仓整理
 
-完整状态为 `IDLE`、`MINING`、`COMBAT`、`RETREATING`、`DEPOSITING`、`CRAFTING`、`SUPPLYING`、`RESUMING`、`RESPAWNING`、`PAUSED`、`ERROR`。
+背包占了 **18 / 36 格**，首单元的 **6 只双箱** 塞满了 84 种物品。原仓向左扩建，新增 324 格。随后在同一批物品上连续测试了几版分类算法。
 
-- 背包达到阈值后记录当前矿点，前往 `chestPosition` 附近扫描箱子，优先打开仍能接受当前物品的箱子并逐格快速转移；清理完成后返回记录位置继续 Baritone 采矿。
-- 如果目标坐标与实际箱子相差几格，抵达后会重新扫描并选择最近的真实箱子；当前箱子满后会切换到下一个箱子。扫描区内都没有可用容量时，才会合成并在安全可替换位置放置新箱子。
-- 镐、剑/斧/弓/弩/三叉戟、盾、食物、火把、原木、木板、箱子、工作台和水桶默认不会存入箱子。`storage.protectedItems` 可增加保留物品。
-- 采矿档案可设置完成目标后停止、低耐久镐自动回家补充、火把和食物最低库存，以及可选的水桶补给。食物和水桶补给默认关闭，可在档案 GUI 中启用；补给会通过当前游戏配方管理器选择已有材料可制作的物品，食物会优先选择营养值较高的配方，材料不足时进入 `PAUSED` 并显示原因。
-- 控制面板中的“补给物品”页面可按物品 ID 添加整合包专用补给，并设置每种物品的最低数量。自定义补给会自动受到保护，不会被存入仓库；当前配方管理器没有可用配方或材料不足时会暂停并显示原因。
-- 默认快捷键 `O` 打开控制面板，也可以在 Minecraft 控制设置中修改；HUD 可在原生配置页关闭。
-- 低血量始终覆盖“忽略”策略并强制撤退。启用自动复活时，死亡后会自动点击复活，回到家点，再继续存箱或返回死亡前矿点；关闭时死亡会进入 `ERROR`。家点持续危险、生命不能恢复、Baritone 停止寻路或交互被服务器拒绝时也会进入 `ERROR`。
-- `COMBAT` 有硬超时；OrePilot 不会无限追击。检测会先计算敌对生物到玩家的导航路径，不可达目标会被忽略；可达目标太远时只让 Baritone 接近，进入攻击距离后才发出普通攻击。
-- 自动进食会持续按住使用键直至吃完，并在停止、暂停、断线或错误时释放按键。
-- 战斗结束后会返回记录的矿点附近；Baritone 选中半径内可站立方块时视为成功，随后重新发送采矿指令。
-- 所有路径都有超时与最大重试限制。`stop`、`pause`、断线和错误都会尝试取消 Baritone。
+| 仓库规划 | 库存搜索 |
+| :---: | :---: |
+| [![仓库俯视规划，已建、待建和冲突分色标注](docs/images/depot.png)](docs/images/depot.png) | [![按物品名、ID 或箱号查找，支持定位与按量取还](docs/images/inventory.png)](docs/images/inventory.png) |
+| 遇到木桶就绕开，红色区域保留 | 找到铁锭后，可以直接带你到目标箱 |
 
-## 箱子合成与服务器限制
+| 复核指标 | 扩建前 | 首轮整理 | 最终归整 |
+| --- | ---: | ---: | ---: |
+| 仓内物品总件数 | 11,298 | 11,266 | **11,266** |
+| 占用格数 | 325 | 225 | **224** |
+| 分散在多个箱位的物品变体 | 54 | 6 | **0** |
 
-仓储访问通过 `StorageProvider` 抽象层完成。接口统一负责扫描目标、检测容量、判断是否能接受物品、生成开箱交互、选择转移槽位和执行转移。默认实现识别箱子、陷阱箱、木桶、潜影盒和大多数注册名包含 `chest`、`barrel`、`crate`、`drawer` 或 `storage` 的 `Container` 存储方块；特殊容器可以在后续增加适配器，不需要强制依赖对应模组。
+一次搬运最高利用 **31 个背包格**，带走 **1,513 件**。仓库少了 32 块圆石，背包少了 12 个箱子和 2 支火把，全部用于施工。92 条物品明细逐项对账，差额为零。再次整理只开箱核对，移动 **0 件**。
 
-缺少可用容量时，OrePilot 先检查背包箱子，再检查至少八块木板和配置的现有工作台。它打开工作台，通过客户端配方放置请求合成 `minecraft:chest`，取出结果，然后在仓库扫描区寻找可替换方块与坚固支撑面并正常放置。
+[查看实测过程](docs/VALIDATION.md) · [逐项对账](docs/evidence/warehouse.csv) · [游戏内作业报告](docs/images/report.png) · [回放测试](https://github.com/xiaoyi198/OrePilot/blob/v0.13.0/src/test/java/com/example/orepilot/client/DepotZonesTest.java)
 
-部分服务器会关闭配方书、修改箱子配方、限制快速转移或让反作弊拒绝自动交互。这些情况不会用作弊方式绕过：阶段超时后进入 `ERROR`，错误信息会要求手工合成/放置箱子或修正坐标。处理后执行 `/orepilot resume`。如服务器规则禁止客户端自动化，不要把策略设为 `ANY_SERVER`。
+解压玩家包后，用浏览器打开 `docs/evidence/warehouse.html`，可以在四个阶段间切换，按物品名、ID 或箱号查看每一格。
 
-## 构建
+## 常用操作
 
-Windows：
+<details>
+<summary><strong>采矿 30 分钟，卸货、整理，再回家</strong></summary>
 
-```powershell
-.\gradlew.bat build
+先选好矿种、登记存储并确认队列为空，逐行输入以下客户端命令。
+
+```text
+/orepilot queue add mine 30
+/orepilot queue add deposit
+/orepilot queue add sort
+/orepilot queue add home
+/orepilot queue start
 ```
 
-Linux/macOS：
+队列只在客户端和世界保持运行时推进。重登后手动启动，上一项暂停时后续任务会等待。
 
-```bash
-./gradlew build
+</details>
+
+<details>
+<summary><strong>在空地上建造一间可向三方延伸的仓库</strong></summary>
+
+站在入口，朝向仓库内部。先预览每排 4 段、左右各 1 排的范围，确认通道、地板和箱盖净空后再建。
+
+```text
+/orepilot depot plan 4 1
+/orepilot depot build
 ```
 
-构建产物位于 `build/libs/orepilot-0.9.0.jar`。ForgeGradle 6 的 toolchain 固定为 Java 17；启动 Gradle wrapper 本身也需要可用的 Java。
+首期需要 74 个合适的实心方块、15 个箱子、3 支火把和 1 个工作台。再开左排用 `/orepilot depot expand left`。换成 `right` 或 `forward` 可以向右或向前扩建。
 
-### 旧版 Quark/Zeta 整合包兼容
+</details>
 
-OrePilot 0.1.2 对已分发整合包中的精确组合 `Quark 4.0-460 + Zeta 1.0-24` 提供条件兼容补丁。该组合存在已确认的并行初始化竞争：新增任意模组都可能改变 Forge 事件总线编号，并使 Zeta 在初始配置阶段注销尚未安全注册的监听器。
+<details>
+<summary><strong>从整合包里复制物品清单，查还缺什么</strong></summary>
 
-补丁复刻 Zeta 1.0-28 的初始化策略，只在上述两个版本同时存在时延迟 Quark 模块的初始事件订阅，等配置确定最终启用状态后再订阅。它不会吞掉 EventBus 异常，也不会作用于新版 Zeta、未安装 Quark 的实例或游戏运行期配置变更。长期仍建议整合包升级到配套的 `Quark 4.0-461 + Zeta 1.0-28` 或更高 1.20.1 版本。
+打开 <kbd>O</kbd> → 需求反推，粘贴多行名称、物品 ID 或 Forge 标签。
 
-## 开发边界
+```text
+漏斗 × 2
+minecraft:bread * 2
+#forge:ores/coal * 5
+```
 
-- 仅使用 Minecraft 1.20.1 + `net.minecraftforge` API，不包含 NeoForge/Fabric/1.21 API。
-- Baritone 类名只存在于反射桥接内，不作为编译依赖，也不打包其代码。
-- 自动化控制器、命令和 GUI 都由 `Dist.CLIENT` 事件订阅器加载，公共 `@Mod` 入口不引用 Minecraft 客户端类。
-- 当前仍需要在目标整合包中完成游戏内端到端测试；构建状态以本次开发输出的实际 Gradle 结果为准。
+还可输入 `/orepilot catalog` 导出当前实例的获取图鉴。能读取的配方取决于模组同步的数据。机器能耗、流体、催化剂和特殊 NBT 需要在具体整合包中复核。
 
-## License
+</details>
 
-MIT
+## 数据与开发
+
+先备份世界、`config/orepilot-client.toml` 和 `config/orepilot/`。迁移旧档时保留原有的 `config/orepilot-profiles.json`。旧版坐标缺少所属世界信息，导入后请重新设站并登记容器。搬运中断后请保持背包原状，回到原世界和维度继续整理。
+
+用 **JDK 17** 在项目根目录执行 `./gradlew build`，Windows 使用 `gradlew.bat build`。正式包在 `build/libs/orepilot-0.13.0.jar`。构建会校验 Baritone API，依赖单独安装。把命令中的 `build` 换成 `releaseKit`，还可以生成玩家包及校验值。
+
+[操作手册](docs/GUIDE.md) · [报告问题](https://github.com/xiaoyi198/OrePilot/issues) · [MIT 许可](LICENSE) · [第三方说明](NOTICE.md)
+
+<sub>这是独立的社区项目，与 Mojang 或 Microsoft 无隶属关系。生存模式下仍可能死亡、损失物品或因环境问题中断，请先在安全范围测试。</sub>

@@ -1,281 +1,152 @@
 package com.example.orepilot.client;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
+import baritone.api.BaritoneAPI;
+import baritone.api.IBaritone;
+import baritone.api.Settings;
+import baritone.api.pathing.goals.GoalBlock;
+import baritone.api.pathing.goals.GoalNear;
+
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraftforge.registries.ForgeRegistries;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
-import java.util.List;
+import java.util.*;
 
-public final class BaritoneBridge {
-    private Object baritone;
-    private Object commandManager;
-    private Object pathingBehavior;
-    private Method executeMethod;
-    private Method isPathingMethod;
-    private Method cancelMethod;
-    private ClassLoader baritoneClassLoader;
-    private BridgeMode mode;
+/** The only class linked to Baritone. All calls use the published 1.10.5 API. */
+final class BaritoneBridge implements AutoCloseable {
+    private final IBaritone bot;
+    private final Settings settings;
+    private final Deque<Runnable> undo = new ArrayDeque<>();
+    private boolean moving;
+    private final List<Block> foliage =
+            ForgeRegistries.BLOCKS.getValues().stream()
+                    .filter(b -> b instanceof net.minecraft.world.level.block.LeavesBlock)
+                    .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
+    private final List<Block> natural = new ArrayList<>(foliage);
 
-    public synchronized void connect() throws BaritoneException {
-        if (baritone != null) {
-            return;
-        }
-        baritoneClassLoader = Thread.currentThread().getContextClassLoader();
-        try {
-            try {
-                connectPublicApi();
-            } catch (ClassNotFoundException publicApiMissing) {
-                connectStandalone1101();
-            }
-        } catch (ClassNotFoundException missing) {
-            reset();
-            throw new BaritoneException("baritone-standalone-forge-1.10.1 is not loaded", missing);
-        } catch (NoSuchMethodException | IllegalAccessException incompatible) {
-            reset();
-            throw new BaritoneException("Loaded Baritone does not expose a supported API or standalone 1.10.1 layout",
-                    incompatible);
-        } catch (InvocationTargetException initializationFailure) {
-            reset();
-            throw invocationFailure("Baritone initialization failed", initializationFailure);
-        } catch (LinkageError incompatibleBinary) {
-            reset();
-            throw new BaritoneException("Baritone could not link against this Minecraft/Forge runtime",
-                    incompatibleBinary);
+    static void check() {
+        Settings s = BaritoneAPI.getSettings();
+        if (s.maxYLevelWhileMining == null
+                || BaritoneAPI.getProvider().getPrimaryBaritone() == null) {
+            throw new IllegalStateException("Baritone API 1.10.5");
         }
     }
 
-    public void mine(List<ResourceLocation> blocks) throws BaritoneException {
-        mine(blocks, -64, 320);
-    }
-
-    public void mine(List<ResourceLocation> blocks, int minY, int maxY) throws BaritoneException {
-        ensureConnected();
-        if (blocks.isEmpty()) {
-            throw new BaritoneException("No valid mining blocks are configured");
+    BaritoneBridge(java.util.Collection<Block> excluded) {
+        check();
+        bot = BaritoneAPI.getProvider().getPrimaryBaritone();
+        settings = BaritoneAPI.getSettings();
+        if (busy()
+                || bot.getMineProcess().isActive()
+                || bot.getCustomGoalProcess().isActive()
+                || bot.getBuilderProcess().isActive()
+                || bot.getFollowProcess().isActive()
+                || bot.getExploreProcess().isActive()
+                || bot.getFarmProcess().isActive()) {
+            throw TaskFailure.pause("baritone_busy");
         }
         try {
-            executeCommand("set minYLevelWhileMining " + minY);
-        } catch (BaritoneException ignored) {
-            // Older standalone builds may not expose this setting.
+            override(settings.allowDownward, false);
+            override(settings.allowParkour, false);
+            override(settings.allowParkourAscend, false);
+            override(settings.allowParkourPlace, false);
+            override(settings.allowDiagonalAscend, false);
+            override(settings.allowDiagonalDescend, false);
+            override(settings.allowPlace, false);
+            override(settings.allowInventory, false);
+            override(settings.allowWaterBucketFall, false);
+            override(settings.maxFallHeightNoWater, 2);
+            override(settings.assumeWalkOnWater, false);
+            override(settings.assumeWalkOnLava, false);
+            override(settings.assumeStep, false);
+            override(settings.assumeSafeWalk, false);
+            override(settings.freeLook, false);
+            override(settings.blockFreeLook, false);
+            override(settings.autoTool, true);
+            override(
+                    settings.blockReachDistance, Math.min(4.5f, settings.blockReachDistance.value));
+            override(settings.allowBreak, false);
+            for (Block block : ForgeRegistries.BLOCKS.getValues()) {
+                if (!(block instanceof net.minecraft.world.level.block.LeavesBlock)
+                        && Terrain.tunnel(block.defaultBlockState())) natural.add(block);
+            }
+            override(settings.allowBreakAnyway, foliage);
+            override(
+                    settings.acceptableThrowawayItems,
+                    List.of(Items.DIRT, Items.COBBLESTONE, Items.COBBLED_DEEPSLATE));
+            override(settings.renderGoal, false);
+            override(settings.renderPath, false);
+            override(settings.renderSelectionBoxes, false);
+            var protectedBlocks = new ArrayList<>(settings.blocksToDisallowBreaking.value);
+            protectedBlocks.addAll(excluded);
+            for (Block block : ForgeRegistries.BLOCKS.getValues()) {
+                if (block.defaultBlockState().hasBlockEntity()) protectedBlocks.add(block);
+            }
+            foliage.removeAll(protectedBlocks);
+            natural.removeAll(protectedBlocks);
+            protectedBlocks.addAll(
+                    List.of(
+                            Blocks.CHEST,
+                            Blocks.TRAPPED_CHEST,
+                            Blocks.BARREL,
+                            Blocks.ENDER_CHEST,
+                            Blocks.CRAFTING_TABLE,
+                            Blocks.SPAWNER,
+                            Blocks.FURNACE));
+            override(settings.blocksToDisallowBreaking, protectedBlocks);
+        } catch (RuntimeException | LinkageError failure) {
+            close();
+            throw failure;
         }
-        // Baritone exposes a lower mining bound, but there is no
-        // maxYLevelWhileMining setting in the supported command API.
-        String command = "mine " + blocks.stream().map(ResourceLocation::toString)
-                .reduce((left, right) -> left + " " + right).orElseThrow();
-        executeCommand(command);
     }
 
-    public void navigateNear(BlockPos position, int radius) throws BaritoneException {
-        ensureConnected();
-        if (mode == BridgeMode.STANDALONE_1_10_1) {
-            BlockPos destination = findStandaloneDestination(position, Math.max(1, radius));
-            executeCommand("goto " + destination.getX() + " " + destination.getY() + " " + destination.getZ());
-            return;
+    private <T> void override(Settings.Setting<T> option, T value) {
+        T original = option.value;
+        undo.push(() -> option.value = original);
+        option.value = value;
+    }
+
+    void go(BlockPos pos, int radius, boolean tunnel, boolean rescue, boolean strict) {
+        cancel();
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        if (player != null && DepotBook.nearProtected(player.blockPosition(), pos)) {
+            strict = true;
+            rescue = false;
         }
+        // A general break grant can cut corners through a house between two
+        // accepted waypoints. Keep permission limited to the same terrain as the planner.
+        settings.allowBreak.value = false;
+        settings.allowPlace.value = rescue;
+        settings.allowBreakAnyway.value = strict ? List.of() : rescue || tunnel ? natural : foliage;
+        com.example.orepilot.OrePilot.LOGGER.debug(
+                "Waypoint {} r={} dig={} recovery={}", pos, radius, tunnel, rescue);
+        moving = true;
+        bot.getCustomGoalProcess()
+                .setGoalAndPath(radius == 0 ? new GoalBlock(pos) : new GoalNear(pos, radius));
+    }
+
+    boolean busy() {
+        var path = bot.getPathingBehavior();
+        return path.isPathing() || path.getInProgress().isPresent();
+    }
+
+    void cancel() {
+        if (!moving) return;
+        bot.getPathingBehavior().cancelEverything();
+        moving = false;
+        settings.allowBreak.value = false;
+        settings.allowPlace.value = false;
+        settings.allowBreakAnyway.value = foliage;
+    }
+
+    @Override
+    public void close() {
         try {
-            Class<?> goalInterface = Class.forName("baritone.api.pathing.goals.Goal", true, baritoneClassLoader);
-            Class<?> goalNearClass = Class.forName("baritone.api.pathing.goals.GoalNear", true, baritoneClassLoader);
-            Constructor<?> constructor = goalNearClass.getConstructor(BlockPos.class, int.class);
-            Object goal = constructor.newInstance(position, Math.max(1, radius));
-            Object process = invoke(baritone.getClass(), baritone, "getCustomGoalProcess", new Class<?>[0]);
-            invoke(process.getClass(), process, "setGoalAndPath", new Class<?>[]{goalInterface}, goal);
-        } catch (ClassNotFoundException | NoSuchMethodException | InstantiationException
-                 | IllegalAccessException incompatible) {
-            throw new BaritoneException("Loaded Baritone has an incompatible public goal API", incompatible);
-        } catch (InvocationTargetException pathFailure) {
-            throw invocationFailure("Baritone could not start navigation", pathFailure);
-        }
-    }
-
-    public boolean isPathing() throws BaritoneException {
-        ensureConnected();
-        Object result = invokeBound(isPathingMethod, pathingBehavior, "isPathing");
-        if (result instanceof Boolean pathing) {
-            return pathing;
-        }
-        throw new BaritoneException("Baritone returned an invalid pathing state");
-    }
-
-    public void cancel() throws BaritoneException {
-        if (baritone == null) {
-            return;
-        }
-        invokeBound(cancelMethod, pathingBehavior, "cancelEverything");
-    }
-
-    private void connectPublicApi()
-            throws ClassNotFoundException, NoSuchMethodException, InvocationTargetException, IllegalAccessException {
-        Class<?> apiClass = Class.forName("baritone.api.BaritoneAPI", true, baritoneClassLoader);
-        Object provider = invoke(apiClass, null, "getProvider", new Class<?>[0]);
-        baritone = invoke(provider.getClass(), provider, "getPrimaryBaritone", new Class<?>[0]);
-        if (baritone == null) {
-            throw new InvocationTargetException(
-                    new IllegalStateException("Baritone returned no primary instance")
-            );
-        }
-        pathingBehavior = invoke(baritone.getClass(), baritone, "getPathingBehavior", new Class<?>[0]);
-        commandManager = invoke(baritone.getClass(), baritone, "getCommandManager", new Class<?>[0]);
-        cancelMethod = pathingBehavior.getClass().getMethod("cancelEverything");
-        isPathingMethod = pathingBehavior.getClass().getMethod("isPathing");
-        executeMethod = commandManager.getClass().getMethod("execute", String.class);
-        mode = BridgeMode.PUBLIC_API;
-    }
-
-    private void connectStandalone1101()
-            throws ClassNotFoundException, NoSuchMethodException, InvocationTargetException, IllegalAccessException {
-        Class<?> providerEntry = Class.forName("baritone.c", true, baritoneClassLoader);
-        String implementationVersion = providerEntry.getPackage().getImplementationVersion();
-        if (implementationVersion != null && !"1.10.1".equals(implementationVersion)) {
-            throw new NoSuchMethodException("standalone adapter only supports 1.10.1, found " + implementationVersion);
-        }
-
-        Method providerGetter = findNoArgMethodReturning(providerEntry, "baritone.api.IBaritoneProvider", true, null);
-        Object provider = providerGetter.invoke(null);
-        Method primaryGetter = findNoArgMethodReturning(provider.getClass(), "baritone.d", false, null);
-        baritone = primaryGetter.invoke(provider);
-        if (baritone == null) {
-            throw new InvocationTargetException(
-                    new IllegalStateException("standalone Baritone returned no primary instance")
-            );
-        }
-
-        Method pathingGetter = findNoArgMethodReturning(baritone.getClass(), "baritone.g", false, null);
-        Method commandGetter = findNoArgMethodReturning(baritone.getClass(), "baritone.av", false, null);
-        pathingBehavior = pathingGetter.invoke(baritone);
-        commandManager = commandGetter.invoke(baritone);
-        executeMethod = findStringBooleanMethod(commandManager.getClass(), "a");
-        isPathingMethod = findNoArgMethodReturning(pathingBehavior.getClass(), "boolean", false, "a");
-        cancelMethod = findNoArgMethodReturning(pathingBehavior.getClass(), "boolean", false, "c");
-        mode = BridgeMode.STANDALONE_1_10_1;
-    }
-
-    private void executeCommand(String command) throws BaritoneException {
-        Object result = invokeBound(executeMethod, commandManager, "execute", command);
-        if (result instanceof Boolean accepted && !accepted) {
-            throw new BaritoneException("Baritone rejected command: " + command);
-        }
-    }
-
-    private Object invokeBound(Method method, Object receiver, String operation, Object... arguments)
-            throws BaritoneException {
-        try {
-            return method.invoke(receiver, arguments);
-        } catch (IllegalAccessException inaccessible) {
-            throw new BaritoneException("Baritone API method is inaccessible: " + operation, inaccessible);
-        } catch (InvocationTargetException callFailure) {
-            throw invocationFailure("Baritone API call failed: " + operation, callFailure);
-        }
-    }
-
-    private void ensureConnected() throws BaritoneException {
-        if (baritone == null) {
-            connect();
-        }
-    }
-
-    private static Method findNoArgMethodReturning(Class<?> owner, String returnTypeName, boolean requireStatic,
-                                                   String requiredName) throws NoSuchMethodException {
-        for (Method method : owner.getMethods()) {
-            boolean staticMatches = !requireStatic || Modifier.isStatic(method.getModifiers());
-            boolean nameMatches = requiredName == null || requiredName.equals(method.getName());
-            if (method.getParameterCount() == 0 && staticMatches && nameMatches
-                    && method.getReturnType().getName().equals(returnTypeName)) {
-                return method;
-            }
-        }
-        throw new NoSuchMethodException(owner.getName() + " has no no-arg method returning " + returnTypeName);
-    }
-
-    private static Method findStringBooleanMethod(Class<?> owner, String requiredName) throws NoSuchMethodException {
-        for (Method method : owner.getMethods()) {
-            Class<?>[] parameters = method.getParameterTypes();
-            if (method.getName().equals(requiredName) && method.getReturnType() == boolean.class
-                    && parameters.length == 1 && parameters[0] == String.class) {
-                return method;
-            }
-        }
-        throw new NoSuchMethodException(owner.getName() + " has no String -> boolean command method");
-    }
-
-    private static Object invoke(Class<?> owner, Object receiver, String method, Class<?>[] parameterTypes,
-                                 Object... arguments)
-            throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
-        Method reflectedMethod = owner.getMethod(method, parameterTypes);
-        return reflectedMethod.invoke(receiver, arguments);
-    }
-
-    private static BlockPos findStandaloneDestination(BlockPos target, int radius) {
-        Minecraft minecraft = Minecraft.getInstance();
-        ClientLevel level = minecraft.level;
-        if (level == null || minecraft.player == null) {
-            return target;
-        }
-        BlockPos best = null;
-        double bestDistance = Double.MAX_VALUE;
-        for (BlockPos candidate : BlockPos.betweenClosed(
-                target.offset(-radius, -1, -radius),
-                target.offset(radius, 1, radius)
-        )) {
-            BlockPos immutable = candidate.immutable();
-            if (!isStandable(level, immutable)) {
-                continue;
-            }
-            double distance = minecraft.player.distanceToSqr(
-                    immutable.getX() + 0.5D, immutable.getY(), immutable.getZ() + 0.5D
-            );
-            if (distance < bestDistance) {
-                best = immutable;
-                bestDistance = distance;
-            }
-        }
-        return best == null ? target : best;
-    }
-
-    private static boolean isStandable(ClientLevel level, BlockPos feet) {
-        BlockState feetState = level.getBlockState(feet);
-        BlockState headState = level.getBlockState(feet.above());
-        BlockPos floor = feet.below();
-        return feetState.getCollisionShape(level, feet).isEmpty()
-                && headState.getCollisionShape(level, feet.above()).isEmpty()
-                && feetState.getFluidState().isEmpty()
-                && level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP);
-    }
-
-    private void reset() {
-        baritone = null;
-        commandManager = null;
-        pathingBehavior = null;
-        executeMethod = null;
-        isPathingMethod = null;
-        cancelMethod = null;
-        mode = null;
-    }
-
-    private static BaritoneException invocationFailure(String message, InvocationTargetException failure) {
-        Throwable cause = failure.getCause() == null ? failure : failure.getCause();
-        return new BaritoneException(message + ": " + cause.getClass().getSimpleName() + ": " + cause.getMessage(),
-                cause);
-    }
-
-    private enum BridgeMode {
-        PUBLIC_API,
-        STANDALONE_1_10_1
-    }
-
-    public static final class BaritoneException extends Exception {
-        public BaritoneException(String message) {
-            super(message);
-        }
-
-        public BaritoneException(String message, Throwable cause) {
-            super(message, cause);
+            cancel();
+        } finally {
+            while (!undo.isEmpty()) undo.pop().run();
         }
     }
 }

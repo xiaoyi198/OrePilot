@@ -1,152 +1,164 @@
 package com.example.orepilot.client;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.level.block.Block;
 import net.minecraftforge.registries.ForgeRegistries;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Locale;
+import java.util.*;
 
-public final class OrePilotBlockPickerScreen extends Screen {
-    private final Screen parent;
-    private final boolean blacklist;
-    private final List<String> allValues = new ArrayList<>();
-    private final List<Button> resultButtons = new ArrayList<>();
+final class OrePilotBlockPickerScreen extends Screen {
+    private record Choice(String id, String label, String search) {
+        Choice(String id, String label) {
+            this(id, label, (id + " " + label).toLowerCase(Locale.ROOT));
+        }
+    }
+
+    private final OrePilotMiningProfileScreen parent;
+    private final List<Choice> entries = new ArrayList<>();
+    private List<Choice> matches;
+    private final List<Button> rows = new ArrayList<>();
+    private int x, y, w, page;
+    private Button prev, next;
     private EditBox search;
-    private Button previousPage;
-    private Button nextPage;
-    private int page;
+    private static final int SIZE = 7;
 
-    public OrePilotBlockPickerScreen(Screen parent, boolean blacklist) {
-        super(Component.translatable(blacklist
-                ? "screen.orepilot.picker.blacklist_title"
-                : "screen.orepilot.picker.target_title"));
+    OrePilotBlockPickerScreen(OrePilotMiningProfileScreen parent, boolean blacklist) {
+        super(
+                Component.translatable(
+                        "screen.orepilot.picker."
+                                + (blacklist ? "blacklist_title" : "target_title")));
         this.parent = parent;
-        this.blacklist = blacklist;
+        ForgeRegistries.BLOCKS
+                .tags()
+                .getTagNames()
+                .forEach(
+                        key -> {
+                            String id = "#" + key.location();
+                            entries.add(new Choice(id, id));
+                        });
+        ForgeRegistries.BLOCKS
+                .getEntries()
+                .forEach(
+                        entry -> {
+                            var block = entry.getValue();
+                            var state = block.defaultBlockState();
+                            if (!state.isAir()
+                                    && !state.hasBlockEntity()
+                                    && state.getFluidState().isEmpty()) {
+                                String id = entry.getKey().location().toString();
+                                entries.add(
+                                        new Choice(id, block.getName().getString() + "   " + id));
+                            }
+                        });
+        entries.sort(Comparator.comparing(Choice::id));
+        matches = entries;
     }
 
     @Override
     protected void init() {
-        int left = width / 2 - 175;
-        int top = Math.max(20, height / 2 - 130);
-        collectValues();
-
-        search = new EditBox(font, left, top, 260, 20, Component.empty());
+        x = Math.max(10, (width - 390) / 2);
+        w = width - 2 * x;
+        y = (height - 222) / 2;
+        String query = search == null ? "" : search.getValue();
+        rows.clear();
+        search =
+                addRenderableWidget(
+                        new EditBox(font, x + 1, y + 16, w - 63, 18, Component.empty()));
+        search.setMaxLength(256);
         search.setHint(Component.translatable("screen.orepilot.picker.search_hint"));
-        search.setResponder(value -> {
-            page = 0;
-            refreshResults();
-        });
-        addRenderableWidget(search);
-
-        previousPage = Button.builder(Component.literal("<"), button -> {
-                    page = Math.max(0, page - 1);
-                    refreshResults();
-                })
-                .bounds(left + 266, top, 38, 20).build();
-        nextPage = Button.builder(Component.literal(">"), button -> {
-                    page++;
-                    refreshResults();
-                })
-                .bounds(left + 308, top, 38, 20).build();
-        addRenderableWidget(previousPage);
-        addRenderableWidget(nextPage);
-
-        for (int index = 0; index < 10; index++) {
-            Button result = Button.builder(Component.empty(),
-                            button -> chooseValue(resultButtons.indexOf(button)))
-                    .bounds(left, top + 28 + index * 22, 346, 20).build();
-            resultButtons.add(result);
-            addRenderableWidget(result);
+        search.setValue(query);
+        prev =
+                addRenderableWidget(
+                        Button.builder(
+                                        Component.literal("<"),
+                                        b -> {
+                                            page--;
+                                            refresh();
+                                        })
+                                .bounds(x + w - 58, y + 15, 28, 20)
+                                .build());
+        next =
+                addRenderableWidget(
+                        Button.builder(
+                                        Component.literal(">"),
+                                        b -> {
+                                            page++;
+                                            refresh();
+                                        })
+                                .bounds(x + w - 28, y + 15, 28, 20)
+                                .build());
+        for (int i = 0; i < SIZE; i++) {
+            int row = i;
+            rows.add(
+                    addRenderableWidget(
+                            Button.builder(
+                                            Component.empty(),
+                                            b -> {
+                                                parent.addTarget(
+                                                        matches.get(page * SIZE + row).id());
+                                                onClose();
+                                            })
+                                    .bounds(x, y + 39 + i * 22, w, 20)
+                                    .build()));
         }
-
-        addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> onClose())
-                .bounds(left + 113, top + 258, 120, 20).build());
-        refreshResults();
+        addRenderableWidget(
+                Button.builder(CommonComponents.GUI_CANCEL, b -> onClose())
+                        .bounds(x + w - 105, y + 200, 105, 20)
+                        .build());
+        search.setResponder(
+                text -> {
+                    String term = text.trim().toLowerCase(Locale.ROOT);
+                    matches =
+                            term.isEmpty()
+                                    ? entries
+                                    : entries.stream()
+                                            .filter(v -> v.search().contains(term))
+                                            .toList();
+                    page = 0;
+                    refresh();
+                });
+        refresh();
+        setInitialFocus(search);
     }
 
-    private void collectValues() {
-        ForgeRegistries.BLOCKS.getEntries().stream()
-                .map(entry -> entry.getKey().toString())
-                .forEach(allValues::add);
-        ForgeRegistries.BLOCKS.tags().getTagNames()
-                .map(TagKey::location)
-                .map(location -> "#" + location)
-                .forEach(allValues::add);
-        allValues.sort(Comparator.naturalOrder());
-    }
-
-    private void refreshResults() {
-        if (search == null) {
-            return;
-        }
-        String query = search.getValue().trim().toLowerCase(Locale.ROOT);
-        List<String> filtered = allValues.stream()
-                .filter(value -> query.isEmpty() || value.toLowerCase(Locale.ROOT).contains(query))
-                .toList();
-        int maxPage = Math.max(0, (filtered.size() - 1) / 10);
-        page = Math.min(page, maxPage);
-        int start = page * 10;
-        for (int index = 0; index < resultButtons.size(); index++) {
-            Button button = resultButtons.get(index);
-            int valueIndex = start + index;
-            if (valueIndex < filtered.size()) {
-                button.setMessage(Component.literal(filtered.get(valueIndex)));
-                button.visible = true;
-                button.active = true;
-            } else {
-                button.setMessage(Component.empty());
-                button.visible = false;
-                button.active = false;
+    private void refresh() {
+        prev.active = page > 0;
+        next.active = (page + 1) * SIZE < matches.size();
+        for (int i = 0; i < rows.size(); i++) {
+            int index = page * SIZE + i;
+            Button b = rows.get(i);
+            b.visible = b.active = index < matches.size();
+            if (b.visible) {
+                var choice = matches.get(index);
+                b.setMessage(Component.literal(font.plainSubstrByWidth(choice.label(), w - 18)));
+                b.setTooltip(Tooltip.create(Component.literal(choice.id())));
             }
         }
-        previousPage.active = page > 0;
-        nextPage.active = page < maxPage;
-    }
-
-    private void chooseValue(int visibleIndex) {
-        String query = search.getValue().trim().toLowerCase(Locale.ROOT);
-        List<String> filtered = allValues.stream()
-                .filter(value -> query.isEmpty() || value.toLowerCase(Locale.ROOT).contains(query))
-                .toList();
-        int valueIndex = page * 10 + visibleIndex;
-        if (valueIndex < 0 || valueIndex >= filtered.size()) {
-            return;
-        }
-        if (blacklist) {
-            AutomationController.INSTANCE.addBlacklist(filtered.get(valueIndex));
-        } else {
-            AutomationController.INSTANCE.addOre(filtered.get(valueIndex));
-        }
-        if (parent instanceof OrePilotMiningProfileScreen profileScreen) {
-            profileScreen.refreshProfileWidgets();
-        }
-        onClose();
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics);
-        super.render(graphics, mouseX, mouseY, partialTick);
-        int left = width / 2 - 175;
-        int top = Math.max(20, height / 2 - 130);
-        graphics.drawCenteredString(font, title, width / 2, top - 14, 0xFFFFFF);
-        graphics.drawString(font, Component.translatable("screen.orepilot.picker.page",
-                page + 1), left, top + 252, 0xAAAAAA);
+    public void render(GuiGraphics g, int mx, int my, float partial) {
+        renderBackground(g);
+        g.fill(x - 5, y - 5, x + w + 5, y + 225, 0xEF101922);
+        g.drawCenteredString(font, title, width / 2, y + 1, 0xFF69E3C1);
+        g.drawString(
+                font,
+                Component.translatable(
+                        "screen.orepilot.profile.page",
+                        page + 1,
+                        Math.max(1, (matches.size() + SIZE - 1) / SIZE),
+                        matches.size()),
+                x,
+                y + 206,
+                0xFFDBE6EC);
+        super.render(g, mx, my, partial);
     }
 
     @Override
     public void onClose() {
-        if (minecraft != null) {
-            minecraft.setScreen(parent);
-        }
+        minecraft.setScreen(parent);
     }
 }

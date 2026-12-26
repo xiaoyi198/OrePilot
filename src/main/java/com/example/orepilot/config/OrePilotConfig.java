@@ -3,6 +3,7 @@ package com.example.orepilot.config;
 import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 import com.electronwill.nightconfig.core.io.ParsingException;
 import com.electronwill.nightconfig.core.io.WritingException;
+
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.fml.loading.FMLPaths;
 
@@ -43,60 +44,95 @@ public final class OrePilotConfig {
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
-        builder.comment("Mining targets. The three deepslate variants are always rejected for safety.")
+        builder.comment("Mining targets. Protected entries take precedence over target tags.")
                 .push("mining");
-        ORE_BLOCKS = builder.defineList("oreBlocks", List.of(
-                        "minecraft:copper_ore",
-                        "minecraft:iron_ore",
-                        "minecraft:gold_ore"
-                ), OrePilotConfig::isTargetString);
-        ORE_BLACKLIST = builder.defineList("oreBlacklist", List.of(), OrePilotConfig::isTargetString);
+        ORE_BLOCKS =
+                builder.defineList(
+                        "oreBlocks",
+                        List.of("#forge:ores/copper", "#forge:ores/iron", "#forge:ores/gold"),
+                        OrePilotConfig::isTargetString);
+        ORE_BLACKLIST =
+                builder.defineList("oreBlacklist", List.of(), OrePilotConfig::isTargetString);
         MINING_MIN_Y = builder.defineInRange("minY", -64, -64, 320);
         MINING_MAX_Y = builder.defineInRange("maxY", 320, -64, 320);
-        INVENTORY_FULL_THRESHOLD = builder.comment("Occupied inventory slot ratio that triggers depositing.")
-                .defineInRange("inventoryFullThreshold", 0.80D, 0.10D, 1.00D);
-        MAX_RETRIES = builder.comment("Maximum retries before OrePilot enters ERROR instead of looping forever.")
-                .defineInRange("maxRetries", 3, 1, 20);
+        INVENTORY_FULL_THRESHOLD =
+                builder.comment("Occupied inventory slot ratio that triggers depositing.")
+                        .defineInRange("inventoryFullThreshold", 0.80D, 0.10D, 1.00D);
+        MAX_RETRIES =
+                builder.comment(
+                                "Maximum retries before OrePilot enters ERROR instead of looping"
+                                        + " forever.")
+                        .defineInRange("maxRetries", 3, 1, 20);
         builder.pop();
 
         builder.comment("Threat detection and recovery behavior.").push("safety");
-        MINIMUM_HEALTH = builder.comment("Retreat immediately at or below this many health points (20 = ten hearts).")
-                .defineInRange("minimumHealth", 8.0D, 1.0D, 20.0D);
-        HOSTILE_RADIUS = builder.defineInRange("hostileDetectionRadius", 8.0D, 1.0D, 32.0D);
-        COMBAT_STRATEGY = builder.comment("COMBAT, RETREAT, or IGNORE. Low health always overrides this setting.")
-                .defineEnum("combatStrategy", CombatStrategy.RETREAT);
+        MINIMUM_HEALTH =
+                builder.comment(
+                                "Retreat immediately at or below this many health points (20 = ten"
+                                        + " hearts).")
+                        .defineInRange("minimumHealth", 8.0D, 1.0D, 20.0D);
+        HOSTILE_RADIUS = builder.defineInRange("hostileDetectionRadius", 12.0D, 1.0D, 32.0D);
+        COMBAT_STRATEGY =
+                builder.comment(
+                                "COMBAT, RETREAT, or IGNORE. Low health always overrides this"
+                                        + " setting.")
+                        .defineEnum("combatStrategy", CombatStrategy.COMBAT);
         AUTO_EAT = builder.define("autoEat", true);
-        AUTO_REVIVE = builder.comment("Automatically respawn after death and return home before resuming.")
-                .define("autoRevive", true);
+        AUTO_REVIVE =
+                builder.comment(
+                                "Automatically respawn after death and return home before"
+                                        + " resuming.")
+                        .define("autoRevive", true);
         EAT_AT_HUNGER = builder.defineInRange("eatAtHunger", 16, 1, 19);
         COMBAT_TIMEOUT_SECONDS = builder.defineInRange("combatTimeoutSeconds", 20, 5, 120);
         PATH_TIMEOUT_SECONDS = builder.defineInRange("pathTimeoutSeconds", 120, 15, 900);
         builder.pop();
 
         builder.comment("Warehouse and crafting behavior.").push("storage");
-        HOME_POSITION = builder.comment("dimension@x,y,z; set with /orepilot sethome")
-                .define("homePosition", "", OrePilotConfig::isPositionString);
-        CHEST_POSITION = builder.comment("dimension@x,y,z; set with /orepilot setchest")
-                .define("chestPosition", "", OrePilotConfig::isPositionString);
-        CRAFTING_POSITION = builder.comment("dimension@x,y,z; set with /orepilot setcrafting")
-                .define("craftingPosition", "", OrePilotConfig::isPositionString);
-        STORAGE_SCAN_RADIUS = builder.comment("Horizontal/vertical radius around chestPosition used for warehouse scanning.")
-                .defineInRange("storageScanRadius", 8, 2, 32);
-        AUTO_CRAFT_CHEST = builder.comment("Use an existing configured crafting table and normal recipe packets.")
-                .define("autoCraftChest", true);
-        AUTO_PLACE_CHEST = builder.comment("Place a crafted chest in the first safe replaceable position near the warehouse.")
-                .define("autoPlaceChest", true);
-        HUD_ENABLED = builder.comment("Show the OrePilot status line above the hotbar.")
-                .define("hudEnabled", true);
-        PROTECTED_ITEMS = builder.comment("Extra item ids that must never be deposited.")
-                .defineList("protectedItems", List.of(), OrePilotConfig::isResourceLocationString);
+        HOME_POSITION =
+                builder.comment("dimension@x,y,z; set with /orepilot sethome")
+                        .define("homePosition", "", OrePilotConfig::isPositionString);
+        CHEST_POSITION =
+                builder.comment("dimension@x,y,z; set with /orepilot setchest")
+                        .define("chestPosition", "", OrePilotConfig::isPositionString);
+        CRAFTING_POSITION =
+                builder.comment("dimension@x,y,z; set with /orepilot setcrafting")
+                        .define("craftingPosition", "", OrePilotConfig::isPositionString);
+        STORAGE_SCAN_RADIUS =
+                builder.comment(
+                                "Horizontal workbench search radius around home. Storage must be"
+                                    + " registered.")
+                        .defineInRange("storageScanRadius", 8, 2, 32);
+        AUTO_CRAFT_CHEST =
+                builder.comment(
+                                "Craft needed chests using available materials and a real"
+                                    + " workbench.")
+                        .define("autoCraftChest", true);
+        AUTO_PLACE_CHEST =
+                builder.comment(
+                                "Expand only inside the active warehouse plan when usable storage"
+                                    + " runs out.")
+                        .define("autoPlaceChest", true);
+        HUD_ENABLED =
+                builder.comment("Show the OrePilot status line above the hotbar.")
+                        .define("hudEnabled", true);
+        PROTECTED_ITEMS =
+                builder.comment("Extra item ids that must never be deposited.")
+                        .defineList(
+                                "protectedItems",
+                                List.of(),
+                                OrePilotConfig::isResourceLocationString);
         builder.pop();
 
-        builder.comment("Where automation is allowed. SINGLEPLAYER_ONLY is the safe default.")
+        builder.comment("Servers show a disclaimer. ALLOWLIST also limits accepted addresses.")
                 .push("permissions");
-        EXECUTION_POLICY = builder.defineEnum("executionPolicy", ExecutionPolicy.SINGLEPLAYER_ONLY);
-        ALLOWED_SERVERS = builder.comment("Server addresses used when executionPolicy is ALLOWLIST.")
-                .defineList("allowedServers", List.of("localhost"), value -> value instanceof String s && !s.isBlank());
+        EXECUTION_POLICY = builder.defineEnum("executionPolicy", ExecutionPolicy.ASK_ON_JOIN);
+        ALLOWED_SERVERS =
+                builder.comment("Server addresses used when executionPolicy is ALLOWLIST.")
+                        .defineList(
+                                "allowedServers",
+                                List.of("localhost"),
+                                value -> value instanceof String s && !s.isBlank());
         builder.pop();
 
         SPEC = builder.build();
@@ -121,7 +157,8 @@ public final class OrePilotConfig {
             ORE_BLACKLIST.set(stringList(file, "mining.oreBlacklist"));
             MINING_MIN_Y.set(number(file, "mining.minY").intValue());
             MINING_MAX_Y.set(number(file, "mining.maxY").intValue());
-            INVENTORY_FULL_THRESHOLD.set(number(file, "mining.inventoryFullThreshold").doubleValue());
+            INVENTORY_FULL_THRESHOLD.set(
+                    number(file, "mining.inventoryFullThreshold").doubleValue());
             MAX_RETRIES.set(number(file, "mining.maxRetries").intValue());
 
             MINIMUM_HEALTH.set(number(file, "safety.minimumHealth").doubleValue());
@@ -142,12 +179,17 @@ public final class OrePilotConfig {
             HUD_ENABLED.set(file.get("storage.hudEnabled"));
             PROTECTED_ITEMS.set(stringList(file, "storage.protectedItems"));
 
-            EXECUTION_POLICY.set(enumValue(file, "permissions.executionPolicy", ExecutionPolicy.class));
+            EXECUTION_POLICY.set(
+                    enumValue(file, "permissions.executionPolicy", ExecutionPolicy.class));
             ALLOWED_SERVERS.set(stringList(file, "permissions.allowedServers"));
             SPEC.save();
-        } catch (ParsingException | WritingException | UncheckedIOException | ClassCastException
-                 | IllegalArgumentException failure) {
-            throw new ConfigReloadException("Could not reload " + path + ": " + failure.getMessage(), failure);
+        } catch (ParsingException
+                | WritingException
+                | UncheckedIOException
+                | ClassCastException
+                | IllegalArgumentException failure) {
+            throw new ConfigReloadException(
+                    "Could not reload " + path + ": " + failure.getMessage(), failure);
         }
     }
 
@@ -174,7 +216,8 @@ public final class OrePilotConfig {
         return result;
     }
 
-    private static <T extends Enum<T>> T enumValue(CommentedFileConfig file, String path, Class<T> type) {
+    private static <T extends Enum<T>> T enumValue(
+            CommentedFileConfig file, String path, Class<T> type) {
         Object value = file.get(path);
         if (type.isInstance(value)) {
             return type.cast(value);
@@ -190,7 +233,9 @@ public final class OrePilotConfig {
             return false;
         }
         String[] parts = text.split(":", -1);
-        return parts.length == 2 && !parts[0].isBlank() && !parts[1].isBlank()
+        return parts.length == 2
+                && !parts[0].isBlank()
+                && !parts[1].isBlank()
                 && text.equals(text.toLowerCase(java.util.Locale.ROOT));
     }
 
@@ -212,7 +257,8 @@ public final class OrePilotConfig {
             return true;
         }
         String[] dimensionAndPosition = text.split("@", -1);
-        if (dimensionAndPosition.length != 2 || !isResourceLocationString(dimensionAndPosition[0])) {
+        if (dimensionAndPosition.length != 2
+                || !isResourceLocationString(dimensionAndPosition[0])) {
             return false;
         }
         String[] coordinates = dimensionAndPosition[1].split(",", -1);
@@ -229,8 +275,7 @@ public final class OrePilotConfig {
         }
     }
 
-    private OrePilotConfig() {
-    }
+    private OrePilotConfig() {}
 
     public static final class ConfigReloadException extends Exception {
         public ConfigReloadException(String message, Throwable cause) {

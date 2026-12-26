@@ -1,3 +1,5 @@
+import java.security.MessageDigest
+
 plugins {
     id 'eclipse'
     id 'idea'
@@ -40,13 +42,26 @@ minecraft {
 
 repositories {
     mavenCentral()
+    ivy {
+        name = 'BaritoneReleases'
+        url = 'https://github.com/cabaletta/baritone/releases/download/'
+        patternLayout { artifact 'v[revision]/[artifact]-[revision].[ext]' }
+        metadataSources { artifact() }
+        content { includeGroup 'cabaletta' }
+    }
 }
 
+configurations { baritoneApi }
 dependencies {
+    baritoneApi 'cabaletta:baritone-api-forge:1.10.5@jar'
+    compileOnly files(configurations.baritoneApi)
+
+    testImplementation 'junit:junit:4.13.2'
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 }
 
 tasks.named('processResources', ProcessResources).configure {
+    filteringCharset = 'UTF-8'
     def replaceProperties = [
             minecraft_version: minecraft_version,
             minecraft_version_range: minecraft_version_range,
@@ -67,6 +82,9 @@ tasks.named('processResources', ProcessResources).configure {
 }
 
 tasks.named('jar', Jar).configure {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    from('LICENSE')
     manifest {
         attributes([
                 'Specification-Title': mod_id,
@@ -74,9 +92,7 @@ tasks.named('jar', Jar).configure {
                 'Specification-Version': '1',
                 'Implementation-Title': project.name,
                 'Implementation-Version': project.jar.archiveVersion,
-                'Implementation-Vendor': mod_authors,
-                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
-                'MixinConfigs': 'orepilot.mixins.json'
+                'Implementation-Vendor': mod_authors
         ])
     }
     finalizedBy 'reobfJar'
@@ -85,4 +101,55 @@ tasks.named('jar', Jar).configure {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 17
+}
+
+// Keep Baritone separate. Use its public Forge API, never package it in OrePilot.
+tasks.register('verifyBaritone') {
+    inputs.files(configurations.baritoneApi)
+    doLast {
+        def api = configurations.baritoneApi.singleFile
+        def sha = MessageDigest.getInstance('SHA-256').digest(api.bytes).encodeHex().toString()
+        if (sha != '6767478e2dd51c6ef278dcf76aabc78f238bc545e8806f82db718b9225ced45e') {
+            throw new GradleException("Unexpected SHA-256 for ${api.name}")
+        }
+    }
+}
+compileJava.dependsOn verifyBaritone
+
+// The player kit contains only the reobfuscated client mod and its documentation.
+// Baritone is downloaded separately from its official release.
+def playerKit = tasks.register('playerKit', Zip) {
+    group = 'distribution'
+    description = 'Package the tested Forge mod with its offline guides and warehouse demo.'
+    dependsOn 'check', 'reobfJar'
+    archiveFileName = "OrePilot-${mod_version}-Forge-${minecraft_version}.zip"
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    into('mods') { from(tasks.named('jar', Jar).flatMap { it.archiveFile }) }
+    from('LICENSE', 'README.md', 'NOTICE.md', 'CHANGELOG.md')
+    into('docs') {
+        from('docs')
+        include '*.md', 'images/*.png', 'evidence/*.csv', 'evidence/*.html'
+    }
+}
+
+tasks.register('releaseKit') {
+    group = 'distribution'
+    description = 'Build the client JAR, player ZIP and SHA-256 manifest.'
+    dependsOn playerKit
+    def modFile = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    def kitFile = playerKit.flatMap { it.archiveFile }
+    def checksums = layout.buildDirectory.file('distributions/SHA256SUMS.txt')
+    inputs.files(modFile, kitFile)
+    outputs.file(checksums)
+    doLast {
+        def lines = [modFile, kitFile].collect { artifact ->
+            def file = artifact.get().asFile
+            def hash = MessageDigest.getInstance('SHA-256').digest(file.bytes).encodeHex()
+            "${hash}  ${file.name}"
+        }
+        checksums.get().asFile.setText(lines.join('\n') + '\n', 'UTF-8')
+    }
 }

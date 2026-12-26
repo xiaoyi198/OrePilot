@@ -1,88 +1,115 @@
 package com.example.orepilot.client;
 
 import com.example.orepilot.OrePilot;
-import com.example.orepilot.config.MiningProfile;
 import com.example.orepilot.config.OrePilotConfig;
+
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.RegisterClientCommandsEvent;
+import net.minecraftforge.client.event.*;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = OrePilot.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
+import java.util.List;
+
+@Mod.EventBusSubscriber(
+        modid = OrePilot.MOD_ID,
+        value = Dist.CLIENT,
+        bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class ClientForgeEvents {
-    private static StorageManager.StorageSummary hudStorageSummary =
-            new StorageManager.StorageSummary(0, 0);
-    private static int hudRefreshTicks;
+    private static final AutomationController CONTROL = AutomationController.INSTANCE;
+    private static List<String> lines = List.of();
+    private static int next;
 
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
-        AutomationController.INSTANCE.onClientTick(event);
-        if (event.phase == TickEvent.Phase.END) {
-            Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft.player != null && minecraft.level != null && ++hudRefreshTicks >= 10) {
-                hudStorageSummary = AutomationController.INSTANCE.getStorageSummary(minecraft);
-                hudRefreshTicks = 0;
-            }
-            if (OrePilotKeyMappings.OPEN_DASHBOARD.consumeClick()
-                    && minecraft.player != null && minecraft.screen == null) {
-                minecraft.setScreen(new OrePilotDashboardScreen(null));
-            }
-        }
+        if (event.phase != TickEvent.Phase.END) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) LootIndex.prepare();
+        CONTROL.onClientTick();
+        CatalogExporter.tick(mc);
+        OrePilotKeyMappings.poll(mc);
+        if (mc.player == null || !OrePilotConfig.HUD_ENABLED.get() || --next > 0) return;
+        next = 5;
+        var p = mc.player;
+        var profile = CONTROL.currentProfile();
+        int tool = InventoryManager.highestPickaxeDurabilityPercent(p);
+        lines =
+                List.of(
+                        "OrePilot  /  " + CONTROL.stateText().getString() + "  ·  " + profile.name,
+                        Component.translatable(
+                                        "hud.orepilot.inventory",
+                                        Math.round(InventoryManager.occupiedRatio(p) * 100),
+                                        tool < 0 ? "—" : tool + "%",
+                                        InventoryManager.countFood(p))
+                                .getString(),
+                        CONTROL.stats().getString(),
+                        CONTROL.getState() == AutomationState.IDLE
+                                ? Component.translatable("hud.orepilot.ready").getString()
+                                : CONTROL.getActivityMessage());
     }
 
     @SubscribeEvent
     public static void onHud(RenderGuiOverlayEvent.Post event) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null
+                || mc.options.hideGui
                 || !OrePilotConfig.HUD_ENABLED.get()
-                || event.getOverlay() != VanillaGuiOverlay.HOTBAR.type()) {
-            return;
+                || event.getOverlay() != VanillaGuiOverlay.HOTBAR.type()
+                || mc.screen != null) return;
+        var g = event.getGuiGraphics();
+        int w = mc.getWindow().getGuiScaledWidth();
+        int width =
+                Math.min(
+                        Math.min(208, w - 24),
+                        lines.stream().mapToInt(mc.font::width).max().orElse(80));
+        int x = w - width - 10;
+        int y = mc.getWindow().getGuiScaledHeight() - 103;
+        int tint =
+                !CONTROL.getLastError().isEmpty()
+                        ? 0xFFFF9A7B
+                        : CONTROL.running() ? 0xFF69E3C1 : 0xFF9FB8C9;
+        g.fill(x - 5, y - 5, w - 5, y + 45, 0xCB101922);
+        g.fill(x - 6, y - 5, x - 4, y + 45, tint);
+        for (int i = 0; i < lines.size(); i++) {
+            g.drawString(
+                    mc.font,
+                    mc.font.plainSubstrByWidth(lines.get(i), width),
+                    x,
+                    y + 11 * i,
+                    i == 0 || i == 3 ? tint : 0xFFDBE6EC,
+                    false);
         }
-        AutomationController controller = AutomationController.INSTANCE;
-        MiningProfile profile = controller.currentProfile();
-        String state = Component.translatable("state.orepilot."
-                + controller.getState().name().toLowerCase(java.util.Locale.ROOT)).getString();
-        String inventory = String.format(java.util.Locale.ROOT, "%.0f%%",
-                InventoryManager.occupiedRatio(minecraft.player) * 100.0D);
-        String task = profile.name == null ? "default" : profile.name;
-        int toolDurability = InventoryManager.highestPickaxeDurabilityPercent(minecraft.player);
-        String tool = toolDurability < 0
-                ? Component.translatable("hud.orepilot.tool_missing").getString()
-                : Component.translatable("hud.orepilot.tool_percent", toolDurability).getString();
-        String line1 = Component.translatable("hud.orepilot.status", state).getString();
-        String line2 = Component.translatable("hud.orepilot.task", task, inventory).getString();
-        String line3 = Component.translatable("hud.orepilot.storage",
-                hudStorageSummary.chestCount(), hudStorageSummary.usableChestCount(), tool,
-                InventoryManager.countFood(minecraft.player), profile.minimumFoodCount).getString();
-        String detail = !controller.getLastError().isBlank()
-                ? Component.translatable("hud.orepilot.detail", controller.getLastError()).getString()
-                : controller.getActivityMessage().isBlank()
-                ? Component.translatable("hud.orepilot.ready").getString()
-                : controller.getActivityMessage();
-        GuiGraphics graphics = event.getGuiGraphics();
-        int width = minecraft.getWindow().getGuiScaledWidth();
-        int height = minecraft.getWindow().getGuiScaledHeight();
-        int textWidth = Math.max(Math.max(minecraft.font.width(line1), minecraft.font.width(line2)),
-                Math.max(minecraft.font.width(line3), minecraft.font.width(detail)));
-        int left = width - textWidth - 8;
-        int top = height - 70;
-        graphics.fill(left - 4, top - 3, width - 4, top + 52, 0x90000000);
-        graphics.drawString(minecraft.font, line1, left, top, 0xFFFFFF);
-        graphics.drawString(minecraft.font, line2, left, top + 12, 0xD0D0D0);
-        graphics.drawString(minecraft.font, line3, left, top + 24, 0xD0D0D0);
-        graphics.drawString(minecraft.font, detail, left, top + 36, 0xD0D0D0);
+    }
+
+    @SubscribeEvent
+    public static void onKey(ScreenEvent.KeyPressed.Pre event) {
+        if (CONTROL.ownsMenu()
+                && event.getScreen()
+                        instanceof
+                        net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>
+                && OrePilotKeyMappings.interrupt(event.getKeyCode(), event.getScanCode()))
+            event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void protectShelves(
+            net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock event) {
+        if (!event.getLevel().isClientSide()
+                || !CONTROL.hasSession()
+                || !event.isCancelable()
+                || event.getEntity() != Minecraft.getInstance().player) return;
+        if (DepotBook.protectedBlock(event.getPos())) event.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
-        AutomationController.INSTANCE.onLogout(event);
+        CONTROL.onLogout();
+        CatalogExporter.cancel();
+        lines = List.of();
+        next = 0;
     }
 
     @SubscribeEvent
@@ -90,6 +117,5 @@ public final class ClientForgeEvents {
         OrePilotCommands.register(event);
     }
 
-    private ClientForgeEvents() {
-    }
+    private ClientForgeEvents() {}
 }

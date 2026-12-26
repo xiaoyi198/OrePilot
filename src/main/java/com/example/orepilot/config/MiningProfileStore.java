@@ -8,18 +8,22 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.google.gson.reflect.TypeToken;
+
 import net.minecraftforge.fml.loading.FMLPaths;
 
 import java.io.IOException;
 import java.io.Reader;
-import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 public final class MiningProfileStore {
     public static final String FILE_NAME = "orepilot-profiles.json";
@@ -31,10 +35,46 @@ public final class MiningProfileStore {
     private static final Map<String, MiningProfile> PROFILES = new LinkedHashMap<>();
     private static final Map<String, String> ACTIVE_NAMES = new LinkedHashMap<>();
     private static boolean loaded;
+    private static boolean unreadable;
+    private static Path path;
+    private static Path legacy;
+    private static int revision;
+    private static String failure = "";
+
+    public static int revision() {
+        return revision;
+    }
+
+    public static String failure() {
+        return failure;
+    }
+
+    public static void bind(String worldId) {
+        bind(FMLPaths.CONFIGDIR.get(), worldId);
+    }
+
+    static synchronized void bind(Path directory, String worldId) {
+        UUID id = UUID.nameUUIDFromBytes(worldId.getBytes(StandardCharsets.UTF_8));
+        Path next = directory.resolve("orepilot").resolve(id + ".json");
+        if (next.equals(path)) return;
+        clear();
+        path = next;
+        legacy = directory.resolve(FILE_NAME);
+    }
+
+    public static synchronized void clear() {
+        PROFILES.clear();
+        ACTIVE_NAMES.clear();
+        loaded = unreadable = false;
+        path = legacy = null;
+        failure = "";
+        revision++;
+    }
 
     public static synchronized MiningProfile get(String dimension) {
         load();
-        String activeName = ACTIVE_NAMES.getOrDefault(dimension, "default");
+        String activeName = ACTIVE_NAMES.get(dimension);
+        if (activeName == null || activeName.isBlank()) activeName = "default";
         MiningProfile profile = PROFILES.get(key(dimension, activeName));
         if (profile == null) {
             profile = createDefault(dimension);
@@ -50,7 +90,9 @@ public final class MiningProfileStore {
         get(dimension);
         return PROFILES.values().stream()
                 .filter(profile -> dimension.equals(profile.dimension))
-                .sorted(Comparator.comparing(profile -> profile.name, String.CASE_INSENSITIVE_ORDER))
+                .sorted(
+                        Comparator.comparing(
+                                profile -> profile.name, String.CASE_INSENSITIVE_ORDER))
                 .toList();
     }
 
@@ -89,11 +131,12 @@ public final class MiningProfileStore {
         }
         PROFILES.remove(key(dimension, name));
         if (name.equals(ACTIVE_NAMES.get(dimension))) {
-            String replacement = profiles.stream()
-                    .filter(profile -> !name.equals(profile.name))
-                    .findFirst()
-                    .map(profile -> profile.name)
-                    .orElse("default");
+            String replacement =
+                    profiles.stream()
+                            .filter(profile -> !name.equals(profile.name))
+                            .findFirst()
+                            .map(profile -> profile.name)
+                            .orElse("default");
             ACTIVE_NAMES.put(dimension, replacement);
         }
         save();
@@ -102,68 +145,99 @@ public final class MiningProfileStore {
 
     public static synchronized void save() {
         load();
-        Path path = FMLPaths.CONFIGDIR.get().resolve(FILE_NAME);
+        revision++;
+        if (unreadable || path == null) return;
         try {
             Files.createDirectories(path.getParent());
             JsonObject root = new JsonObject();
             root.add(PROFILES_FIELD, GSON.toJsonTree(PROFILES));
             root.add(ACTIVE_FIELD, GSON.toJsonTree(ACTIVE_NAMES));
-            try (Writer writer = Files.newBufferedWriter(path)) {
-                GSON.toJson(root, writer);
+            Path temp = Files.createTempFile(path.getParent(), "profiles-", ".tmp");
+            try {
+                Files.writeString(temp, GSON.toJson(root));
+                try {
+                    Files.move(
+                            temp,
+                            path,
+                            StandardCopyOption.ATOMIC_MOVE,
+                            StandardCopyOption.REPLACE_EXISTING);
+                } catch (AtomicMoveNotSupportedException unsupported) {
+                    Files.move(temp, path, StandardCopyOption.REPLACE_EXISTING);
+                }
+            } finally {
+                Files.deleteIfExists(temp);
             }
-        } catch (IOException failure) {
-            OrePilot.LOGGER.error("Could not save mining profiles to {}", path, failure);
+            failure = "";
+        } catch (IOException problem) {
+            failure = path.getFileName().toString();
+            OrePilot.LOGGER.error("Could not save mining profiles to {}", path, problem);
         }
     }
 
     private static void load() {
-        if (loaded) {
-            return;
-        }
+        if (loaded || path == null) return;
         loaded = true;
-        Path path = FMLPaths.CONFIGDIR.get().resolve(FILE_NAME);
-        if (!Files.exists(path)) {
-            return;
-        }
-        try (Reader reader = Files.newBufferedReader(path)) {
+        boolean migration = !Files.exists(path);
+        Path source = migration ? legacy : path;
+        if (!Files.exists(source)) return;
+        try (Reader reader = Files.newBufferedReader(source)) {
             JsonElement root = JsonParser.parseReader(reader);
-            if (!root.isJsonObject()) {
-                return;
-            }
+            if (!root.isJsonObject()) throw new JsonParseException("Expected a profile object");
             JsonObject object = root.getAsJsonObject();
             if (object.has(PROFILES_FIELD)) {
-                Map<String, MiningProfile> parsed = GSON.fromJson(
-                        object.get(PROFILES_FIELD),
-                        new TypeToken<Map<String, MiningProfile>>() { }.getType()
-                );
+                if (!object.get(PROFILES_FIELD).isJsonObject())
+                    throw new JsonParseException("Invalid profiles");
+                Map<String, MiningProfile> parsed =
+                        GSON.fromJson(
+                                object.get(PROFILES_FIELD),
+                                new TypeToken<Map<String, MiningProfile>>() {}.getType());
                 if (parsed != null) {
                     parsed.values().forEach(MiningProfileStore::putLoaded);
                 }
-                Map<String, String> active = GSON.fromJson(
-                        object.get(ACTIVE_FIELD),
-                        new TypeToken<Map<String, String>>() { }.getType()
-                );
+                Map<String, String> active =
+                        GSON.fromJson(
+                                object.get(ACTIVE_FIELD),
+                                new TypeToken<Map<String, String>>() {}.getType());
                 if (active != null) {
                     ACTIVE_NAMES.putAll(active);
                 }
             } else {
-                Map<String, MiningProfile> legacy = GSON.fromJson(
-                        object, new TypeToken<Map<String, MiningProfile>>() { }.getType()
-                );
+                Map<String, MiningProfile> legacy =
+                        GSON.fromJson(
+                                object, new TypeToken<Map<String, MiningProfile>>() {}.getType());
                 if (legacy != null) {
-                    legacy.forEach((dimension, profile) -> {
-                        if (profile != null) {
-                            profile.dimension = dimension;
-                            profile.name = "default";
-                            normalize(profile);
-                            PROFILES.put(key(dimension, "default"), profile);
-                            ACTIVE_NAMES.put(dimension, "default");
-                        }
-                    });
+                    legacy.forEach(
+                            (dimension, profile) -> {
+                                if (profile != null) {
+                                    profile.dimension = dimension;
+                                    profile.name = "default";
+                                    normalize(profile);
+                                    PROFILES.put(key(dimension, "default"), profile);
+                                    ACTIVE_NAMES.put(dimension, "default");
+                                }
+                            });
                 }
             }
-        } catch (IOException | JsonParseException | IllegalStateException failure) {
-            OrePilot.LOGGER.warn("Could not load mining profiles from {}; using defaults", path, failure);
+            // A legacy file identifies a dimension but cannot identify the world that owns its
+            // stations.
+            if (migration)
+                PROFILES.values()
+                        .forEach(
+                                p -> {
+                                    p.registeredChest = false;
+                                    p.depotOrigin = "";
+                                    p.homePosition =
+                                            p.chestPosition =
+                                                    p.craftingPosition =
+                                                            p.supplyPosition =
+                                                                    p.furnacePosition = "";
+                                });
+        } catch (IOException | JsonParseException | IllegalStateException problem) {
+            PROFILES.clear();
+            ACTIVE_NAMES.clear();
+            unreadable = true;
+            failure = source.getFileName().toString();
+            OrePilot.LOGGER.error("Refusing to overwrite unreadable profiles {}", source, problem);
         }
     }
 
@@ -191,15 +265,23 @@ public final class MiningProfileStore {
         if (profile.homePosition == null) {
             profile.homePosition = "";
         }
-        if (profile.chestPosition == null) {
+        if (profile.depotOrigin == null) profile.depotOrigin = "";
+        if (profile.chestPosition == null || !profile.registeredChest) {
             profile.chestPosition = "";
         }
         if (profile.craftingPosition == null) {
             profile.craftingPosition = "";
         }
-        profile.minimumTorchCount = Math.max(0, Math.min(256, profile.minimumTorchCount));
+        if (profile.harvestMode == null) profile.harvestMode = "AUTO";
+        if (profile.furnacePosition == null) profile.furnacePosition = "";
+        if (profile.supplyPosition == null) profile.supplyPosition = "";
+        profile.oreTargets.removeIf(java.util.Objects::isNull);
+        profile.oreBlacklist.removeIf(java.util.Objects::isNull);
+        profile.customSupplyItems.removeIf(java.util.Objects::isNull);
+        profile.durationMinutes = Math.max(0, Math.min(1440, profile.durationMinutes));
         profile.minimumFoodCount = Math.max(0, Math.min(256, profile.minimumFoodCount));
-        profile.minimumCustomSupplyCount = Math.max(1, Math.min(256, profile.minimumCustomSupplyCount));
+        profile.minimumCustomSupplyCount =
+                Math.max(1, Math.min(256, profile.minimumCustomSupplyCount));
     }
 
     private static MiningProfile createDefault(String dimension) {
@@ -209,18 +291,7 @@ public final class MiningProfileStore {
         profile.oreBlacklist = new ArrayList<>(OrePilotConfig.ORE_BLACKLIST.get());
         profile.minY = OrePilotConfig.MINING_MIN_Y.get();
         profile.maxY = OrePilotConfig.MINING_MAX_Y.get();
-        profile.homePosition = legacyPositionForDimension(OrePilotConfig.HOME_POSITION.get(), dimension);
-        profile.chestPosition = legacyPositionForDimension(OrePilotConfig.CHEST_POSITION.get(), dimension);
-        profile.craftingPosition = legacyPositionForDimension(OrePilotConfig.CRAFTING_POSITION.get(), dimension);
         return profile;
-    }
-
-    private static String legacyPositionForDimension(String value, String dimension) {
-        if (value == null || value.isBlank()) {
-            return "";
-        }
-        int separator = value.indexOf('@');
-        return separator > 0 && value.substring(0, separator).equals(dimension) ? value : "";
     }
 
     private static String key(String dimension, String name) {
@@ -234,6 +305,5 @@ public final class MiningProfileStore {
         return value.trim().replace(KEY_SEPARATOR, "").replaceAll("\\s+", "_");
     }
 
-    private MiningProfileStore() {
-    }
+    private MiningProfileStore() {}
 }

@@ -12,19 +12,21 @@ public final class MiningProfile {
     public int maxY = 320;
     public boolean stopWhenTargetsExhausted;
     public boolean autoResupplyTools = true;
-    public boolean autoResupplyTorches = true;
     public boolean autoResupplyFood;
-    public boolean autoResupplyWater;
-    public int minimumTorchCount = 32;
     public int minimumFoodCount = 16;
     public List<String> customSupplyItems = new ArrayList<>();
     public int minimumCustomSupplyCount = 1;
+    public String harvestMode = "AUTO";
+    public int durationMinutes;
+    public String supplyPosition = "";
+    public String furnacePosition = "";
     public String homePosition = "";
     public String chestPosition = "";
+    public String depotOrigin = "";
+    public boolean registeredChest;
     public String craftingPosition = "";
 
-    public MiningProfile() {
-    }
+    public MiningProfile() {}
 
     public MiningProfile(String dimension) {
         this.dimension = dimension;
@@ -39,14 +41,18 @@ public final class MiningProfile {
         copy.maxY = maxY;
         copy.stopWhenTargetsExhausted = stopWhenTargetsExhausted;
         copy.autoResupplyTools = autoResupplyTools;
-        copy.autoResupplyTorches = autoResupplyTorches;
         copy.autoResupplyFood = autoResupplyFood;
-        copy.autoResupplyWater = autoResupplyWater;
-        copy.minimumTorchCount = minimumTorchCount;
         copy.minimumFoodCount = minimumFoodCount;
-        copy.customSupplyItems = new ArrayList<>(customSupplyItems == null ? List.of() : customSupplyItems);
+        copy.customSupplyItems =
+                new ArrayList<>(customSupplyItems == null ? List.of() : customSupplyItems);
         copy.minimumCustomSupplyCount = minimumCustomSupplyCount;
+        copy.harvestMode = harvestMode;
+        copy.durationMinutes = durationMinutes;
+        copy.supplyPosition = supplyPosition;
+        copy.furnacePosition = furnacePosition;
         copy.homePosition = homePosition == null ? "" : homePosition;
+        copy.depotOrigin = depotOrigin == null ? "" : depotOrigin;
+        copy.registeredChest = registeredChest;
         copy.chestPosition = chestPosition == null ? "" : chestPosition;
         copy.craftingPosition = craftingPosition == null ? "" : craftingPosition;
         return copy;
