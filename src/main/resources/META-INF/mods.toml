@@ -1,14 +1,19 @@
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
+issueTrackerURL="https://github.com/xiaoyi198/OrePilot/issues"
 
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
+displayURL="https://github.com/xiaoyi198/OrePilot"
+logoFile="orepilot.png"
 authors="${mod_authors}"
 displayTest="IGNORE_SERVER_VERSION"
-description='''${mod_description}'''
+description='''按 O 打开面板。输入物品清单，按配方备料，沿矿脉采集，回家补给、整理和扩建仓库。寻路需安装 Baritone API Forge 1.10.5。
+
+${mod_description}'''
 
 [[dependencies.${mod_id}]]
 modId="forge"

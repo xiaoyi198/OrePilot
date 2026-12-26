@@ -10,8 +10,15 @@ import java.util.Optional;
 public final class PositionCodec {
     public static String encode(Level level, BlockPos position) {
         ResourceLocation dimension = level.dimension().location();
-        return dimension.getNamespace() + ":" + dimension.getPath() + "@"
-                + position.getX() + "," + position.getY() + "," + position.getZ();
+        return dimension.getNamespace()
+                + ":"
+                + dimension.getPath()
+                + "@"
+                + position.getX()
+                + ","
+                + position.getY()
+                + ","
+                + position.getZ();
     }
 
     public static Optional<WorldPosition> decode(String value) {
@@ -28,18 +35,19 @@ public final class PositionCodec {
             return Optional.empty();
         }
         try {
-            ResourceLocation dimension = new ResourceLocation(resource[0], resource[1]);
-            BlockPos position = new BlockPos(
-                    Integer.parseInt(coordinates[0]),
-                    Integer.parseInt(coordinates[1]),
-                    Integer.parseInt(coordinates[2])
-            );
+            ResourceLocation dimension = ResourceLocation.tryParse(dimensionAndPosition[0]);
+            if (dimension == null || resource[0].isEmpty() || resource[1].isEmpty())
+                return Optional.empty();
+            BlockPos position =
+                    new BlockPos(
+                            Integer.parseInt(coordinates[0]),
+                            Integer.parseInt(coordinates[1]),
+                            Integer.parseInt(coordinates[2]));
             return Optional.of(new WorldPosition(dimension, position));
         } catch (NumberFormatException | ResourceLocationException invalidValue) {
             return Optional.empty();
         }
     }
 
-    private PositionCodec() {
-    }
+    private PositionCodec() {}
 }

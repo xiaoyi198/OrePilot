@@ -11,3 +11,7 @@ run-data/
 .project
 .settings/
 bin/
+/logs/
+
+# Machine-local builds, game captures and world backups.
+/outputs/

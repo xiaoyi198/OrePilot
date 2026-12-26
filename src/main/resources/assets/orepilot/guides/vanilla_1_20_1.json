@@ -1,0 +1,3350 @@
+[
+  {
+    "items": [
+      "moss_block"
+    ],
+    "type": "wild",
+    "zh": "在繁茂洞穴的地面和顶棚找苔藓块。徒手可采，锄最快。地表杜鹃树下的缠根泥土是线索。",
+    "en": "Look for moss on lush cave floors and ceilings. A hoe is fastest. Rooted dirt under azalea trees is a clue.",
+    "url": "https://minecraft.wiki/w/Moss_Block"
+  },
+  {
+    "items": [
+      "moss_block"
+    ],
+    "type": "grow",
+    "zh": "保留一块苔藓作种，四周铺好石头或泥土，上方留空。给种块用骨粉后只收新苔藓，避开建筑地面。",
+    "en": "Keep one seed block. Apply bone meal near exposed stone or dirt. Harvest the new moss away from builds.",
+    "url": "https://minecraft.wiki/w/Moss_Block"
+  },
+  {
+    "items": [
+      "moss_block"
+    ],
+    "type": "loot",
+    "zh": "没有种块时可搜沉船的补给箱，有机会找到 1 至 4 块。",
+    "en": "Shipwreck supply chests can yield 1 to 4 starter blocks.",
+    "url": "https://minecraft.wiki/w/Moss_Block"
+  },
+  {
+    "items": [
+      "moss_block"
+    ],
+    "type": "trade",
+    "zh": "查看流浪商人的货单，有时 1 颗绿宝石能换 2 块苔藓。",
+    "en": "A wandering trader may offer two blocks for one emerald.",
+    "url": "https://minecraft.wiki/w/Moss_Block"
+  },
+  {
+    "items": [
+      "azalea",
+      "flowering_azalea"
+    ],
+    "type": "grow",
+    "zh": "对苔藓块用骨粉，有机会长出杜鹃花丛。采下花丛，或再用骨粉让它长成树。",
+    "en": "Bone meal on moss can grow azaleas. Harvest the bush or fertilize it again to grow a tree.",
+    "url": "https://minecraft.wiki/w/Azalea"
+  },
+  {
+    "items": [
+      "azalea_leaves",
+      "flowering_azalea_leaves"
+    ],
+    "type": "tool",
+    "zh": "杜鹃树有两种树叶。用剪刀或精准采集保留叶块，普通采集有机会掉花丛。",
+    "en": "Shear the two leaf variants on azalea trees or use Silk Touch. Breaking them normally may yield bushes.",
+    "url": "https://minecraft.wiki/w/Azalea_Leaves"
+  },
+  {
+    "items": [
+      "rooted_dirt"
+    ],
+    "type": "grow",
+    "zh": "沿杜鹃树下方找缠根泥土，或在泥土上种杜鹃树。用锄会把它变回泥土。",
+    "en": "Look below azalea trees or grow one on dirt. Hoeing converts rooted dirt back to dirt.",
+    "url": "https://minecraft.wiki/w/Rooted_Dirt"
+  },
+  {
+    "items": [
+      "hanging_roots"
+    ],
+    "type": "grow",
+    "zh": "缠根泥土下方留空，给它用骨粉，再用剪刀剪下垂根。",
+    "en": "Leave air below rooted dirt, apply bone meal to the block and shear the roots underneath.",
+    "url": "https://minecraft.wiki/w/Rooted_Dirt"
+  },
+  {
+    "items": [
+      "small_dripleaf"
+    ],
+    "type": "tool",
+    "zh": "在繁茂洞穴水池边用剪刀采小型垂滴叶。骨粉会把它变成大型，不能复制小型。",
+    "en": "Shear small dripleaves near lush cave pools. Bone meal converts them to big dripleaves instead of duplicating them.",
+    "url": "https://minecraft.wiki/w/Small_Dripleaf"
+  },
+  {
+    "items": [
+      "big_dripleaf"
+    ],
+    "type": "grow",
+    "zh": "在繁茂洞穴寻找，或给小型垂滴叶施骨粉。大型垂滴叶可继续催高，斧头采得快。",
+    "en": "Find it in lush caves or fertilize a small dripleaf. Grow a taller stem with bone meal and cut it with an axe.",
+    "url": "https://minecraft.wiki/w/Small_Dripleaf"
+  },
+  {
+    "items": [
+      "spore_blossom"
+    ],
+    "type": "wild",
+    "zh": "在繁茂洞穴的顶棚找孢子花，可徒手采下，原版没有骨粉复制途径。",
+    "en": "Pick spore blossoms from lush cave ceilings. Bone meal cannot multiply them.",
+    "url": "https://minecraft.wiki/w/Spore_Blossom"
+  },
+  {
+    "items": [
+      "glow_berries"
+    ],
+    "type": "grow",
+    "zh": "对挂果的洞穴藤蔓右键即可摘果。把浆果种在方块底面，可用骨粉催果。",
+    "en": "Use a fruiting cave vine to pick berries. Plant one beneath a block and use bone meal for more fruit.",
+    "url": "https://minecraft.wiki/w/Glow_Berries"
+  },
+  {
+    "items": [
+      "glow_berries"
+    ],
+    "type": "loot",
+    "zh": "废弃矿井的运输矿车和远古城市的箱子里也可能有发光浆果。",
+    "en": "Mineshaft chest minecarts and ancient city chests can also supply berries.",
+    "url": "https://minecraft.wiki/w/Glow_Berries"
+  },
+  {
+    "items": [
+      "glow_lichen"
+    ],
+    "type": "tool",
+    "zh": "用剪刀采洞穴里的发光地衣，保留一片后用骨粉向旁边扩散。",
+    "en": "Use shears on glow lichen in caves. Keep a patch and spread it with bone meal.",
+    "url": "https://minecraft.wiki/w/Glow_lichen"
+  },
+  {
+    "items": [
+      "allay_spawn_egg",
+      "axolotl_spawn_egg",
+      "bat_spawn_egg",
+      "bee_spawn_egg",
+      "blaze_spawn_egg",
+      "camel_spawn_egg",
+      "cat_spawn_egg",
+      "cave_spider_spawn_egg",
+      "chicken_spawn_egg",
+      "cod_spawn_egg",
+      "cow_spawn_egg",
+      "creeper_spawn_egg",
+      "dolphin_spawn_egg",
+      "donkey_spawn_egg",
+      "drowned_spawn_egg",
+      "elder_guardian_spawn_egg",
+      "ender_dragon_spawn_egg",
+      "enderman_spawn_egg",
+      "endermite_spawn_egg",
+      "evoker_spawn_egg",
+      "fox_spawn_egg",
+      "frog_spawn_egg",
+      "ghast_spawn_egg",
+      "glow_squid_spawn_egg",
+      "goat_spawn_egg",
+      "guardian_spawn_egg",
+      "hoglin_spawn_egg",
+      "horse_spawn_egg",
+      "husk_spawn_egg",
+      "iron_golem_spawn_egg",
+      "llama_spawn_egg",
+      "magma_cube_spawn_egg",
+      "mooshroom_spawn_egg",
+      "mule_spawn_egg",
+      "ocelot_spawn_egg",
+      "panda_spawn_egg",
+      "parrot_spawn_egg",
+      "phantom_spawn_egg",
+      "pig_spawn_egg",
+      "piglin_brute_spawn_egg",
+      "piglin_spawn_egg",
+      "pillager_spawn_egg",
+      "polar_bear_spawn_egg",
+      "pufferfish_spawn_egg",
+      "rabbit_spawn_egg",
+      "ravager_spawn_egg",
+      "salmon_spawn_egg",
+      "sheep_spawn_egg",
+      "shulker_spawn_egg",
+      "silverfish_spawn_egg",
+      "skeleton_horse_spawn_egg",
+      "skeleton_spawn_egg",
+      "slime_spawn_egg",
+      "sniffer_spawn_egg",
+      "snow_golem_spawn_egg",
+      "spider_spawn_egg",
+      "squid_spawn_egg",
+      "stray_spawn_egg",
+      "strider_spawn_egg",
+      "tadpole_spawn_egg",
+      "trader_llama_spawn_egg",
+      "tropical_fish_spawn_egg",
+      "turtle_spawn_egg",
+      "vex_spawn_egg",
+      "villager_spawn_egg",
+      "vindicator_spawn_egg",
+      "wandering_trader_spawn_egg",
+      "warden_spawn_egg",
+      "witch_spawn_egg",
+      "wither_skeleton_spawn_egg",
+      "wither_spawn_egg",
+      "wolf_spawn_egg",
+      "zoglin_spawn_egg",
+      "zombie_horse_spawn_egg",
+      "zombie_spawn_egg",
+      "zombie_villager_spawn_egg",
+      "zombified_piglin_spawn_egg"
+    ],
+    "type": "unavailable",
+    "zh": "原版生存无法取得刷怪蛋。如需生物产物，应寻找自然生成的生物，或饲养可繁殖的种类。",
+    "en": "Spawn eggs are unavailable in vanilla survival. Find naturally spawned mobs or breed them where possible.",
+    "url": "https://minecraft.wiki/w/Unobtainable_resource"
+  },
+  {
+    "items": [
+      "air"
+    ],
+    "type": "unavailable",
+    "zh": "空气是空位，不能放入背包。",
+    "en": "Air is an empty space, not a collectible stack.",
+    "url": "https://minecraft.wiki/w/Unobtainable_resource"
+  },
+  {
+    "items": [
+      "barrier",
+      "light",
+      "command_block",
+      "chain_command_block",
+      "repeating_command_block",
+      "command_block_minecart",
+      "structure_block",
+      "structure_void",
+      "jigsaw"
+    ],
+    "type": "unavailable",
+    "zh": "管理或结构编辑物品，原版生存没有合法采集或合成途径。",
+    "en": "Administrative and structure editing items have no normal vanilla survival source.",
+    "url": "https://minecraft.wiki/w/Unobtainable_resource"
+  },
+  {
+    "items": [
+      "debug_stick"
+    ],
+    "type": "unavailable",
+    "zh": "调试棒是地图编辑工具，原版生存没有获取配方。",
+    "en": "The debug stick is a map editing tool with no survival source.",
+    "url": "https://minecraft.wiki/w/Debug_Stick"
+  },
+  {
+    "items": [
+      "knowledge_book"
+    ],
+    "type": "unavailable",
+    "zh": "知识之书是地图与指令使用的特殊物品，生存不能制作。",
+    "en": "Knowledge books are map utilities with no survival recipe.",
+    "url": "https://minecraft.wiki/w/Knowledge_Book"
+  },
+  {
+    "items": [
+      "bedrock",
+      "end_portal_frame",
+      "reinforced_deepslate"
+    ],
+    "type": "unavailable",
+    "zh": "这种方块会在世界中生成，但原版生存无法收进背包，精准采集也无效。",
+    "en": "These blocks generate in the world but cannot be collected in survival, even with Silk Touch.",
+    "url": "https://minecraft.wiki/w/Unobtainable_resource"
+  },
+  {
+    "items": [
+      "spawner"
+    ],
+    "type": "unavailable",
+    "zh": "刷怪笼挖掉后无法带走。要利用它刷取掉落物，请留在原处。",
+    "en": "A spawner cannot be collected. Leave it in place if you plan to farm its mobs.",
+    "url": "https://minecraft.wiki/w/Unobtainable_resource"
+  },
+  {
+    "items": [
+      "player_head",
+      "petrified_oak_slab"
+    ],
+    "type": "unavailable",
+    "zh": "Java 1.20.1 原版生存没有这种物品的常规获取途径。",
+    "en": "This item has no normal vanilla survival source in Java 1.20.1.",
+    "url": "https://minecraft.wiki/w/Unobtainable_resource"
+  },
+  {
+    "items": [
+      "bundle"
+    ],
+    "type": "unavailable",
+    "zh": "Java 1.20.1 默认生存未开放收纳袋配方。实验性数据包或模组可能另有配方。",
+    "en": "Default Java 1.20.1 survival has no bundle recipe. Experimental data packs or mods may add one.",
+    "url": "https://minecraft.wiki/w/Bundle"
+  },
+  {
+    "items": [
+      "infested_chiseled_stone_bricks",
+      "infested_cobblestone",
+      "infested_cracked_stone_bricks",
+      "infested_deepslate",
+      "infested_mossy_stone_bricks",
+      "infested_stone",
+      "infested_stone_bricks"
+    ],
+    "type": "unavailable",
+    "zh": "虫蚀方块不能作为虫蚀物品收集。精准采集只保留普通石材，直接挖掘可能放出蠹虫。",
+    "en": "Infested blocks cannot be collected as infested items. Silk Touch yields clean stone. Ordinary mining can release silverfish.",
+    "url": "https://minecraft.wiki/w/Infested_Block"
+  },
+  {
+    "items": [
+      "suspicious_sand",
+      "suspicious_gravel"
+    ],
+    "type": "unavailable",
+    "zh": "用刷子就地清理可疑的沙子或沙砾。正常挖掘不能取得原块，挖掉或使它掉落还会损失藏品。",
+    "en": "Brush suspicious sand or gravel where it lies. Ordinary mining cannot collect the block and can destroy the buried loot.",
+    "url": "https://minecraft.wiki/w/Suspicious_Sand"
+  },
+  {
+    "items": [
+      "budding_amethyst"
+    ],
+    "type": "unavailable",
+    "zh": "紫水晶母岩无法带走。保留在晶洞中，让相邻的紫晶芽继续长大。",
+    "en": "Budding amethyst cannot be picked up. Leave it in the geode to keep growing clusters.",
+    "url": "https://minecraft.wiki/w/Budding_Amethyst"
+  },
+  {
+    "items": [
+      "farmland"
+    ],
+    "type": "unavailable",
+    "zh": "耕地不能装进背包。带上锄，在目的地把泥土锄成耕地。",
+    "en": "Farmland cannot be carried. Hoe dirt where the field is needed.",
+    "url": "https://minecraft.wiki/w/Unobtainable_resource"
+  },
+  {
+    "items": [
+      "dirt_path"
+    ],
+    "type": "unavailable",
+    "zh": "土径挖下只得泥土。要铺土径，可拿锹对上方留空的草方块或泥土使用。",
+    "en": "Dirt paths drop dirt. Use a shovel on exposed dirt or grass blocks at the destination.",
+    "url": "https://minecraft.wiki/w/Dirt_Path"
+  },
+  {
+    "items": [
+      "frogspawn"
+    ],
+    "type": "unavailable",
+    "zh": "青蛙卵不能采下。给两只成年青蛙喂黏液球，留一片水面产卵，再用水桶接蝌蚪。",
+    "en": "Frogspawn cannot be collected. Breed adult frogs with slimeballs near water, then bucket the tadpoles.",
+    "url": "https://minecraft.wiki/w/Frogspawn"
+  },
+  {
+    "items": [
+      "chorus_plant"
+    ],
+    "type": "unavailable",
+    "zh": "紫颂植株不能作为物品采下。先单独采紫颂花作种，再破坏植株收果。",
+    "en": "Collect individual flowers to replant before breaking the chorus plant for fruit. The stem itself cannot be collected.",
+    "url": "https://minecraft.wiki/w/Chorus_plant"
+  },
+  {
+    "items": [
+      "coal_ore",
+      "deepslate_coal_ore",
+      "nether_gold_ore",
+      "nether_quartz_ore"
+    ],
+    "type": "tool",
+    "zh": "要完整矿石方块，用精准采集镐，木镐级别即可。非精准采集镐会得到矿物。",
+    "en": "Use a Silk Touch pickaxe of any tier for the ore block. An ordinary pick yields its mineral.",
+    "url": "https://minecraft.wiki/w/Silk_Touch"
+  },
+  {
+    "items": [
+      "copper_ore",
+      "deepslate_copper_ore",
+      "deepslate_iron_ore",
+      "deepslate_lapis_ore",
+      "iron_ore",
+      "lapis_ore"
+    ],
+    "type": "tool",
+    "zh": "取矿石本体需精准采集，至少石镐级别。金镐等级不足。",
+    "en": "Use Silk Touch with a stone, iron, diamond or netherite pickaxe to keep the ore block. Gold is insufficient.",
+    "url": "https://minecraft.wiki/w/Ores"
+  },
+  {
+    "items": [
+      "deepslate_diamond_ore",
+      "deepslate_emerald_ore",
+      "deepslate_gold_ore",
+      "deepslate_redstone_ore",
+      "diamond_ore",
+      "emerald_ore",
+      "gold_ore",
+      "redstone_ore"
+    ],
+    "type": "tool",
+    "zh": "取矿石本体需精准采集的铁镐、钻石镐或下界合金镐。",
+    "en": "Use an iron, diamond or netherite pickaxe with Silk Touch to collect the intact ore.",
+    "url": "https://minecraft.wiki/w/Ores"
+  },
+  {
+    "items": [
+      "coal"
+    ],
+    "type": "wild",
+    "zh": "在主世界 Y=96 附近或高山找煤矿。任意镐可采煤，时运增产，精准采集会留下矿石。",
+    "en": "Seek coal near Y=96 or in high mountains. Any pickaxe works. Fortune boosts coal drops while Silk Touch keeps the ore.",
+    "url": "https://minecraft.wiki/w/Coal_Ore"
+  },
+  {
+    "items": [
+      "raw_iron"
+    ],
+    "type": "wild",
+    "zh": "主世界 Y=16 附近或高山找铁矿，深层凝灰岩附近也可能有大矿脉。至少用石镐，时运增产。",
+    "en": "Look near Y=16, in high mountains or in deep tuff veins. Use stone tier or better with Fortune for more raw iron.",
+    "url": "https://minecraft.wiki/w/Tutorial%3AMining"
+  },
+  {
+    "items": [
+      "raw_copper"
+    ],
+    "type": "wild",
+    "zh": "在 Y=48 附近找铜矿，溶洞里的铜矿团通常更大。至少用石镐，时运增产。",
+    "en": "Search around Y=48. Dripstone caves have larger copper deposits. Use stone tier or better with Fortune.",
+    "url": "https://minecraft.wiki/w/Copper_Ore"
+  },
+  {
+    "items": [
+      "raw_gold"
+    ],
+    "type": "wild",
+    "zh": "至少用铁镐。在主世界 Y=-16 附近找，恶地在 Y=32 至 256 也有金矿。下界金矿石掉金粒。",
+    "en": "Use iron tier or better near Y=-16. Badlands also have gold at Y=32 to 256. Nether gold ore drops nuggets.",
+    "url": "https://minecraft.wiki/w/Gold_Ore"
+  },
+  {
+    "items": [
+      "lapis_lazuli"
+    ],
+    "type": "wild",
+    "zh": "在 Y=0 附近开矿道找青金石矿。至少用石镐，优先时运。埋在石头里的矿也值得找。",
+    "en": "Search around Y=0, including buried veins. Use a stone tier or better Fortune pickaxe for lapis.",
+    "url": "https://minecraft.wiki/w/Lapis_Lazuli_Ore"
+  },
+  {
+    "items": [
+      "diamond"
+    ],
+    "type": "wild",
+    "zh": "主世界深层可在 Y=-58 附近找钻石矿，避开熔岩。铁镐以上才能收钻石，时运增产。",
+    "en": "Try deep Overworld stone near Y=-58 and watch for lava. Use iron tier or better with Fortune.",
+    "url": "https://minecraft.wiki/w/Diamond_Ore"
+  },
+  {
+    "items": [
+      "redstone"
+    ],
+    "type": "wild",
+    "zh": "越往深层红石矿越多。至少用铁镐，基础产量 4 至 5 份红石粉，时运增产。",
+    "en": "Search deep layers. An iron tier or better pickaxe yields 4 to 5 dust before Fortune bonuses.",
+    "url": "https://minecraft.wiki/w/Redstone_Ore"
+  },
+  {
+    "items": [
+      "emerald"
+    ],
+    "type": "wild",
+    "zh": "山地和风袭丘陵才有绿宝石矿，至少用铁镐。需求量大时可改做村民交易。",
+    "en": "Search mountain and windswept hill biomes with an iron tier or better pickaxe. Trading can supply larger quantities.",
+    "url": "https://minecraft.wiki/w/Emerald_Ore"
+  },
+  {
+    "items": [
+      "emerald"
+    ],
+    "type": "trade",
+    "zh": "和村民交易可持续获得绿宝石。例如卖给农民成熟作物，或卖给制箭师木棍，先看实际报价。",
+    "en": "Sell crops to farmers or sticks to fletchers when offered. Check the actual trades before gathering in bulk.",
+    "url": "https://minecraft.wiki/w/Trading"
+  },
+  {
+    "items": [
+      "quartz"
+    ],
+    "type": "wild",
+    "zh": "在下界用任意非精准采集镐挖下界石英矿石，时运能增加石英掉落。",
+    "en": "Mine Nether quartz ore with any non-Silk pickaxe. Fortune can increase the quartz yield.",
+    "url": "https://minecraft.wiki/w/Nether_Quartz_Ore"
+  },
+  {
+    "items": [
+      "gold_nugget"
+    ],
+    "type": "wild",
+    "zh": "在下界直接挖下界金矿石可掉 2 至 6 个金粒，时运有加成。也可精准采集后熔炼为金锭。",
+    "en": "Nether gold ore yields 2 to 6 nuggets before Fortune. Smelting a Silk Touch ore block yields an ingot instead.",
+    "url": "https://minecraft.wiki/w/Nether_Gold_Ore"
+  },
+  {
+    "items": [
+      "ancient_debris"
+    ],
+    "type": "wild",
+    "zh": "下界 Y=15 至 16 附近可找远古残骸。必须用钻石镐或下界合金镐，时运不增产。",
+    "en": "Search near Y=15 or 16 in the Nether. Mine with diamond or netherite. Fortune does not increase the drop.",
+    "url": "https://minecraft.wiki/w/Ancient_Debris"
+  },
+  {
+    "items": [
+      "gilded_blackstone"
+    ],
+    "type": "tool",
+    "zh": "在堡垒遗迹找镶金黑石。用精准采集镐保住整块，时运提高掉金粒的概率。",
+    "en": "Find it in bastion remnants. A Silk Touch pickaxe preserves the block. Fortune favors gold nuggets instead.",
+    "url": "https://minecraft.wiki/w/Drops"
+  },
+  {
+    "items": [
+      "obsidian"
+    ],
+    "type": "wild",
+    "zh": "用水浇熔岩源可得黑曜石，需钻石镐或下界合金镐。开采前先检查下方熔岩。",
+    "en": "Water touching a lava source produces obsidian. Check for lava underneath and use diamond or netherite.",
+    "url": "https://minecraft.wiki/w/Obsidian"
+  },
+  {
+    "items": [
+      "crying_obsidian"
+    ],
+    "type": "wild",
+    "zh": "在废弃传送门和堡垒遗迹找哭泣的黑曜石。用钻石镐或下界合金镐采，不能用普通黑曜石直接合成。",
+    "en": "Search ruined portals and bastions. Use diamond or netherite. Ordinary obsidian has no direct conversion.",
+    "url": "https://minecraft.wiki/w/Crying_Obsidian"
+  },
+  {
+    "items": [
+      "amethyst_shard"
+    ],
+    "type": "grow",
+    "zh": "等紫晶芽长成完整的紫水晶簇，再用不带精准采集的镐挖，基础产量 4 片，时运增产。留下母岩。",
+    "en": "Wait for a full cluster, then use a non-Silk pickaxe for 4 shards before Fortune. Leave the budding block intact.",
+    "url": "https://minecraft.wiki/w/Amethyst_Bud"
+  },
+  {
+    "items": [
+      "small_amethyst_bud",
+      "medium_amethyst_bud",
+      "large_amethyst_bud",
+      "amethyst_cluster"
+    ],
+    "type": "tool",
+    "zh": "用精准采集镐保留当前大小的紫晶芽或紫水晶簇。要碎片则等长成簇，换不带精准采集的镐。",
+    "en": "Silk Touch keeps the current bud or cluster intact. For shards, wait for a full cluster and switch picks.",
+    "url": "https://minecraft.wiki/w/Amethyst_Bud"
+  },
+  {
+    "items": [
+      "sculk",
+      "sculk_sensor",
+      "sculk_catalyst",
+      "sculk_vein",
+      "sculk_shrieker"
+    ],
+    "type": "tool",
+    "zh": "在深暗之域用精准采集收取幽匿方块，锄最快。附近尖啸体和感测体可能触发危险。",
+    "en": "Use Silk Touch on sculk in the deep dark. Hoes are fastest. Nearby sensors and shriekers can react.",
+    "url": "https://minecraft.wiki/w/Sculk_Vein"
+  },
+  {
+    "items": [
+      "sculk_shrieker"
+    ],
+    "type": "special",
+    "zh": "重新放置的幽匿尖啸体无法召唤监守者，精准采集也不会保留这种能力。",
+    "en": "A placed shrieker cannot summon a warden, even if gathered with Silk Touch.",
+    "url": "https://minecraft.wiki/w/Sculk_Shrieker"
+  },
+  {
+    "items": [
+      "sculk"
+    ],
+    "type": "grow",
+    "zh": "附近有幽匿催发体时，会掉经验的生物死亡可使适合的地面转为幽匿块。",
+    "en": "Mobs that normally drop experience can spread sculk through nearby catalysts onto suitable blocks.",
+    "url": "https://minecraft.wiki/w/Sculk_Catalyst"
+  },
+  {
+    "items": [
+      "stone"
+    ],
+    "type": "tool",
+    "zh": "用精准采集镐采石头，或先挖圆石再熔炼。普通镐直接挖会得到圆石。",
+    "en": "Use a Silk Touch pickaxe for stone, or smelt cobblestone mined with an ordinary pick.",
+    "url": "https://minecraft.wiki/w/Silk_Touch"
+  },
+  {
+    "items": [
+      "cobblestone"
+    ],
+    "type": "wild",
+    "zh": "用非精准采集镐挖石头。也可让流动的熔岩与水相遇，反复采集生成的圆石。",
+    "en": "Mine stone without Silk Touch. A generator where flowing lava meets water provides renewable cobblestone.",
+    "url": "https://minecraft.wiki/w/Tutorial%3ACobblestone_farming"
+  },
+  {
+    "items": [
+      "deepslate"
+    ],
+    "type": "tool",
+    "zh": "深板岩本体需要精准采集镐，也可熔炼深板岩圆石。",
+    "en": "Mine with a Silk Touch pickaxe, or smelt cobbled deepslate.",
+    "url": "https://minecraft.wiki/w/Deepslate"
+  },
+  {
+    "items": [
+      "cobbled_deepslate"
+    ],
+    "type": "wild",
+    "zh": "主世界深层用非精准采集镐挖深板岩。不要把原块和圆石混作同一种原料。",
+    "en": "Mine deep Overworld deepslate with a non-Silk pickaxe. Cobbled and intact blocks are different ingredients.",
+    "url": "https://minecraft.wiki/w/Cobbled_Deepslate"
+  },
+  {
+    "items": [
+      "tuff"
+    ],
+    "type": "wild",
+    "zh": "在主世界地下深层用镐挖凝灰岩。大型铁矿脉周围也能找到。",
+    "en": "Mine with a pickaxe deep underground. Large iron veins are another place to look.",
+    "url": "https://minecraft.wiki/w/Tuff"
+  },
+  {
+    "items": [
+      "calcite"
+    ],
+    "type": "wild",
+    "zh": "用镐采紫水晶洞中间的白色方解石层，或去裸岩山峰找白色条带。",
+    "en": "Mine the white middle shell of an amethyst geode or the white bands on stony peaks with a pickaxe.",
+    "url": "https://minecraft.wiki/w/Calcite"
+  },
+  {
+    "items": [
+      "granite",
+      "diorite",
+      "andesite"
+    ],
+    "type": "wild",
+    "zh": "主世界地下石层和裸露岩壁常有成片岩石，用镐可直接采集。",
+    "en": "Mine patches in exposed cliffs and underground stone with a pickaxe.",
+    "url": "https://minecraft.wiki/w/Tutorial%3AMining"
+  },
+  {
+    "items": [
+      "dirt"
+    ],
+    "type": "wild",
+    "zh": "用锹挖泥土最快。用普通工具挖草方块、灰化土或菌丝也会得到泥土。",
+    "en": "Use a shovel on dirt, or break grass blocks, podzol or mycelium without Silk Touch.",
+    "url": "https://minecraft.wiki/w/Dirt"
+  },
+  {
+    "items": [
+      "grass_block",
+      "mycelium",
+      "podzol"
+    ],
+    "type": "tool",
+    "zh": "需要精准采集工具才能保留地表层，普通挖掘只得泥土。草方块和菌丝可向附近泥土扩散。",
+    "en": "Use Silk Touch to preserve the surface block. Ordinary digging yields dirt. Grass and mycelium can spread onto nearby dirt.",
+    "url": "https://minecraft.wiki/w/Grass_block"
+  },
+  {
+    "items": [
+      "mud"
+    ],
+    "type": "process",
+    "zh": "红树林沼泽有泥巴。也可拿水瓶对泥土、砂土或缠根泥土使用。",
+    "en": "Find mud in mangrove swamps or use a water bottle on dirt, coarse dirt or rooted dirt.",
+    "url": "https://minecraft.wiki/w/Mud"
+  },
+  {
+    "items": [
+      "clay"
+    ],
+    "type": "wild",
+    "zh": "河床、浅水或繁茂洞穴有黏土块。精准采集能保留整块，也能用 4 个黏土球合回一块。",
+    "en": "Look in riverbeds, shallows and lush caves. Use Silk Touch or combine four clay balls.",
+    "url": "https://minecraft.wiki/w/Clay"
+  },
+  {
+    "items": [
+      "clay_ball"
+    ],
+    "type": "wild",
+    "zh": "不用精准采集挖黏土块，每块掉 4 个黏土球，时运没有额外收益。",
+    "en": "Break clay without Silk Touch for four balls per block. Fortune gives no bonus.",
+    "url": "https://minecraft.wiki/w/Clay_Ball"
+  },
+  {
+    "items": [
+      "clay",
+      "clay_ball"
+    ],
+    "type": "grow",
+    "zh": "把泥巴放在支撑方块上，支撑方块下挂滴水石锥，等待泥巴变为黏土。",
+    "en": "Set mud on a support block with a pointed dripstone hanging beneath. Wait for the mud to become clay.",
+    "url": "https://minecraft.wiki/w/Tutorial%3AMud_and_clay_farming"
+  },
+  {
+    "items": [
+      "sand"
+    ],
+    "type": "wild",
+    "zh": "在沙漠和沙滩找沙子，用锹更快。先确认挖掉后不会引发上方塌落。",
+    "en": "Look in deserts or on beaches. Use a shovel and check for unsupported sand above.",
+    "url": "https://minecraft.wiki/w/Sand"
+  },
+  {
+    "items": [
+      "red_sand"
+    ],
+    "type": "wild",
+    "zh": "在恶地地表寻找红沙，用锹挖。普通沙子不能染成红沙。",
+    "en": "Look on the surface of badlands. Use a shovel. Regular sand cannot be dyed into red sand.",
+    "url": "https://minecraft.wiki/w/Red_Sand"
+  },
+  {
+    "items": [
+      "gravel"
+    ],
+    "type": "tool",
+    "zh": "想留沙砾就用精准采集。缺少精准采集时用普通锹，避开时运 III，否则会全变成燧石。",
+    "en": "Use Silk Touch for gravel. If unavailable, use a plain shovel. Fortune III converts every drop to flint.",
+    "url": "https://minecraft.wiki/w/Gravel"
+  },
+  {
+    "items": [
+      "flint"
+    ],
+    "type": "tool",
+    "zh": "用非精准采集工具挖沙砾，时运 III 必出燧石。未出燧石的沙砾可放下再挖。",
+    "en": "Break gravel without Silk Touch. Fortune III guarantees flint. Place and retry any gravel that remains.",
+    "url": "https://minecraft.wiki/w/Flint"
+  },
+  {
+    "items": [
+      "pointed_dripstone"
+    ],
+    "type": "grow",
+    "zh": "溶洞中可直接采到。把水源放在滴水石块上，方块下悬挂滴水石锥并留空，等待缓慢生长。",
+    "en": "Collect it in dripstone caves. For regrowth, hang a tip below a dripstone block with a water source on top and space below.",
+    "url": "https://minecraft.wiki/w/Pointed_Dripstone"
+  },
+  {
+    "items": [
+      "ice",
+      "packed_ice",
+      "blue_ice"
+    ],
+    "type": "tool",
+    "zh": "用精准采集保留冰块。普通冰可在寒冷地区冻结露天水源获得，冰霜行者生成的霜冰不能收集。",
+    "en": "Use Silk Touch. Exposed water freezes in cold biomes. Frost Walker ice cannot be harvested.",
+    "url": "https://minecraft.wiki/w/Packed_Ice"
+  },
+  {
+    "items": [
+      "snowball"
+    ],
+    "type": "tool",
+    "zh": "用没有精准采集的锹挖积雪或雪块。也可在适宜的寒冷地区收集雪傀儡留下的雪。",
+    "en": "Shovel snow layers or blocks without Silk Touch. Snow golem trails are renewable in suitable cold areas.",
+    "url": "https://minecraft.wiki/w/Snowball"
+  },
+  {
+    "items": [
+      "snow",
+      "snow_block"
+    ],
+    "type": "tool",
+    "zh": "用精准采集锹保留雪层或雪块。普通锹会铲出雪球。",
+    "en": "Use a Silk Touch shovel for snow layers or snow blocks. A plain shovel yields snowballs.",
+    "url": "https://minecraft.wiki/w/Snow_Block"
+  },
+  {
+    "items": [
+      "black_concrete",
+      "blue_concrete",
+      "brown_concrete",
+      "cyan_concrete",
+      "gray_concrete",
+      "green_concrete",
+      "light_blue_concrete",
+      "light_gray_concrete",
+      "lime_concrete",
+      "magenta_concrete",
+      "orange_concrete",
+      "pink_concrete",
+      "purple_concrete",
+      "red_concrete",
+      "white_concrete",
+      "yellow_concrete"
+    ],
+    "type": "process",
+    "zh": "先制作相同颜色的混凝土粉末，让它接触水后凝固，再用镐采集。下雨不会使粉末凝固。",
+    "en": "Craft matching concrete powder, let it touch water and mine the hardened block with a pickaxe. Rain will not harden it.",
+    "url": "https://minecraft.wiki/w/Concrete_Powder"
+  },
+  {
+    "items": [
+      "exposed_copper",
+      "weathered_copper",
+      "oxidized_copper"
+    ],
+    "type": "process",
+    "zh": "将未涂蜡的铜块放好，等它逐级氧化。用斧刮掉一层氧化，或用蜜脾固定当前颜色。",
+    "en": "Let unwaxed copper oxidize over time. Scrape one stage back with an axe, or apply honeycomb to preserve it.",
+    "url": "https://minecraft.wiki/w/Copper"
+  },
+  {
+    "items": [
+      "chipped_anvil",
+      "damaged_anvil"
+    ],
+    "type": "process",
+    "zh": "铁砧在使用或掉落时可能损坏。用镐收取所需损耗程度的铁砧，继续使用可能彻底损毁。",
+    "en": "Anvils may wear from use or falling. Mine the required stage with a pickaxe before it breaks completely.",
+    "url": "https://minecraft.wiki/w/Anvil_mechanics"
+  },
+  {
+    "items": [
+      "netherrack"
+    ],
+    "type": "wild",
+    "zh": "在下界用任意镐采集下界岩。先检查周边熔岩，岩层很容易被快速挖穿。",
+    "en": "Use any pickaxe in the Nether. Check for lava first because netherrack breaks very quickly.",
+    "url": "https://minecraft.wiki/w/Tutorial%3ANether_survival"
+  },
+  {
+    "items": [
+      "blackstone"
+    ],
+    "type": "wild",
+    "zh": "玄武岩三角洲常见黑石，用任意镐采集。也可以和猪灵以物易物。",
+    "en": "Mine blackstone in basalt deltas with any pickaxe, or barter with adult piglins.",
+    "url": "https://minecraft.wiki/w/Blackstone"
+  },
+  {
+    "items": [
+      "basalt"
+    ],
+    "type": "grow",
+    "zh": "下界玄武岩三角洲能找到玄武岩。让熔岩流过灵魂土，并在旁边放蓝冰，也能生成。",
+    "en": "Find basalt in basalt deltas, or make it with flowing lava over soul soil next to blue ice.",
+    "url": "https://minecraft.wiki/w/Basalt"
+  },
+  {
+    "items": [
+      "soul_sand",
+      "soul_soil"
+    ],
+    "type": "wild",
+    "zh": "在下界灵魂沙峡谷寻找，用锹更快。种下界疣要灵魂沙，生成玄武岩要灵魂土。",
+    "en": "Look in soul sand valleys. A shovel is fastest. Nether wart needs soul sand, while basalt generators need soul soil.",
+    "url": "https://minecraft.wiki/w/Soul_Soil"
+  },
+  {
+    "items": [
+      "end_stone"
+    ],
+    "type": "wild",
+    "zh": "进入末地后可在岛上用镐直接采集。远离虚空边缘。",
+    "en": "Mine end stone on End islands with a pickaxe, away from the void.",
+    "url": "https://minecraft.wiki/w/End_Stone"
+  },
+  {
+    "items": [
+      "oak_log",
+      "birch_log"
+    ],
+    "type": "wild",
+    "zh": "平原和森林常有橡树，桦木森林有成片白桦。用斧砍原木，留树苗补种。",
+    "en": "Look for oaks on plains or in forests and birch in birch forests. Chop with an axe and replant saplings.",
+    "url": "https://minecraft.wiki/w/Tree"
+  },
+  {
+    "items": [
+      "spruce_log"
+    ],
+    "type": "wild",
+    "zh": "在针叶林寻找云杉。四棵云杉树苗摆成 2×2，留足净空，可长成巨型云杉。",
+    "en": "Find spruce in taigas. Four saplings in a 2×2 square with ample clearance can grow a giant spruce.",
+    "url": "https://minecraft.wiki/w/Sapling"
+  },
+  {
+    "items": [
+      "jungle_log"
+    ],
+    "type": "wild",
+    "zh": "在丛林找丛林树。可种单棵或 2×2 树苗，保留部分原木种可可。",
+    "en": "Find jungle trees in jungles. Grow single or 2×2 saplings and keep logs for cocoa pods.",
+    "url": "https://minecraft.wiki/w/Tree"
+  },
+  {
+    "items": [
+      "dark_oak_log",
+      "dark_oak_sapling"
+    ],
+    "type": "grow",
+    "zh": "黑森林里找深色橡树。补种时要把四棵深色橡树树苗摆成 2×2，单棵不会长大。",
+    "en": "Look in dark forests. Dark oaks require four saplings in a 2×2 square and cannot grow from one sapling.",
+    "url": "https://minecraft.wiki/w/Sapling"
+  },
+  {
+    "items": [
+      "acacia_log"
+    ],
+    "type": "wild",
+    "zh": "热带草原的金合欢树树干常弯曲。沿树冠下方找分枝，用斧采集。",
+    "en": "Find acacias in savannas. Follow the crooked branches under the canopy and harvest with an axe.",
+    "url": "https://minecraft.wiki/w/Tree"
+  },
+  {
+    "items": [
+      "cherry_log"
+    ],
+    "type": "wild",
+    "zh": "在樱花树林寻找粉色树冠，伐木后留樱花树苗补种。",
+    "en": "Look for the pink canopy in cherry groves. Keep cherry saplings to replant.",
+    "url": "https://minecraft.wiki/w/Tree"
+  },
+  {
+    "items": [
+      "mangrove_log",
+      "mangrove_roots"
+    ],
+    "type": "wild",
+    "zh": "在红树林沼泽找红树。原木常架在交错的红树根之上，二者掉落不同。",
+    "en": "Search mangrove swamps. Logs often sit above branching mangrove roots. Roots and logs are different drops.",
+    "url": "https://minecraft.wiki/w/Mangrove"
+  },
+  {
+    "items": [
+      "mangrove_propagule"
+    ],
+    "type": "grow",
+    "zh": "采下红树树叶下方成熟的红树胎生苗。向树叶施骨粉能催生新的胎生苗。",
+    "en": "Harvest mature propagules hanging from mangrove leaves. Bone meal on leaves can start new ones.",
+    "url": "https://minecraft.wiki/w/Mangrove_Propagule"
+  },
+  {
+    "items": [
+      "acacia_leaves",
+      "birch_leaves",
+      "cherry_leaves",
+      "dark_oak_leaves",
+      "jungle_leaves",
+      "mangrove_leaves",
+      "oak_leaves",
+      "spruce_leaves"
+    ],
+    "type": "tool",
+    "zh": "剪刀或精准采集可保留叶块。若想收树苗，改用无精准采集的工具。",
+    "en": "Use shears or Silk Touch to collect leaves. Switch tools when farming saplings.",
+    "url": "https://minecraft.wiki/w/Shears"
+  },
+  {
+    "items": [
+      "acacia_sapling",
+      "birch_sapling",
+      "cherry_sapling",
+      "dark_oak_sapling",
+      "jungle_sapling",
+      "oak_sapling",
+      "spruce_sapling"
+    ],
+    "type": "grow",
+    "zh": "让对应树叶自然消失，或用无精准采集的时运工具敲树叶。剪刀会直接收叶块。",
+    "en": "Allow matching leaves to decay, or break them with Fortune without Silk Touch. Shears collect the leaves instead.",
+    "url": "https://minecraft.wiki/w/Sapling"
+  },
+  {
+    "items": [
+      "apple"
+    ],
+    "type": "grow",
+    "zh": "橡树或深色橡树树叶自然消失或被破坏时可能掉苹果。用时运工具能提高概率。",
+    "en": "Oak and dark oak leaves can drop apples when broken or decaying. Fortune improves the odds.",
+    "url": "https://minecraft.wiki/w/Apple"
+  },
+  {
+    "items": [
+      "stripped_acacia_log",
+      "stripped_acacia_wood",
+      "stripped_bamboo_block",
+      "stripped_birch_log",
+      "stripped_birch_wood",
+      "stripped_cherry_log",
+      "stripped_cherry_wood",
+      "stripped_crimson_hyphae",
+      "stripped_crimson_stem",
+      "stripped_dark_oak_log",
+      "stripped_dark_oak_wood",
+      "stripped_jungle_log",
+      "stripped_jungle_wood",
+      "stripped_mangrove_log",
+      "stripped_mangrove_wood",
+      "stripped_oak_log",
+      "stripped_oak_wood",
+      "stripped_spruce_log",
+      "stripped_spruce_wood",
+      "stripped_warped_hyphae",
+      "stripped_warped_stem"
+    ],
+    "type": "process",
+    "zh": "先放下对应的原木、木头、菌柄、菌核或竹块，用斧右键去皮，再用斧采下。",
+    "en": "Place the corresponding log, wood, stem, hyphae or bamboo block. Use an axe to strip it before harvesting.",
+    "url": "https://minecraft.wiki/w/Stripped_Log"
+  },
+  {
+    "items": [
+      "bamboo"
+    ],
+    "type": "grow",
+    "zh": "丛林中寻找竹子。留底部一节，切断上一节收整列。骨粉能催长。",
+    "en": "Find bamboo in jungles. Leave the bottom segment, cut the one above it and use bone meal for regrowth.",
+    "url": "https://minecraft.wiki/w/Bamboo"
+  },
+  {
+    "items": [
+      "sugar_cane"
+    ],
+    "type": "grow",
+    "zh": "在水边找甘蔗。种在紧挨水的泥土或沙上，留根收上部。Java 版不能用骨粉催长。",
+    "en": "Plant sugar cane on dirt or sand beside water. Keep the base and harvest above it. Bone meal does not work in Java.",
+    "url": "https://minecraft.wiki/w/Sugar_Cane"
+  },
+  {
+    "items": [
+      "cactus"
+    ],
+    "type": "grow",
+    "zh": "在沙漠或恶地找仙人掌。种在沙上，四周不要紧贴实心方块。保留底节，及时捡起掉落。",
+    "en": "Find cactus in deserts or badlands. Plant on sand clear of solid neighbors. Keep the base and collect drops quickly.",
+    "url": "https://minecraft.wiki/w/Cactus"
+  },
+  {
+    "items": [
+      "grass",
+      "fern",
+      "dead_bush"
+    ],
+    "type": "tool",
+    "zh": "用剪刀采原物。剪高草丛和大型蕨会得到小型版本。徒手打枯萎的灌木可能只掉木棍。",
+    "en": "Collect with shears. Tall grass and large ferns yield smaller plants when sheared. Dead bushes can otherwise drop sticks.",
+    "url": "https://minecraft.wiki/w/Shears"
+  },
+  {
+    "items": [
+      "tall_grass"
+    ],
+    "type": "loot",
+    "zh": "两格高的草丛物品可在热带草原村庄住宅箱中找到。剪刀只能得到两份普通草。",
+    "en": "The two-block plant item is in savanna village house chests. Shears give two single grass plants instead.",
+    "url": "https://minecraft.wiki/w/Tall_Grass"
+  },
+  {
+    "items": [
+      "large_fern"
+    ],
+    "type": "loot",
+    "zh": "在针叶林村庄的住宅箱子里找大型蕨。用剪刀采野生植株只会得到普通蕨。",
+    "en": "Look in taiga village house chests. Shearing a large fern in the wild yields ordinary ferns.",
+    "url": "https://minecraft.wiki/w/Large_Fern"
+  },
+  {
+    "items": [
+      "vine"
+    ],
+    "type": "tool",
+    "zh": "在丛林或沼泽找垂下的藤蔓。Java 版要用剪刀才能保留藤蔓，精准采集不能代替剪刀。",
+    "en": "Look in jungles or swamps. Java requires shears to collect vines. Silk Touch alone is insufficient.",
+    "url": "https://minecraft.wiki/w/Vine"
+  },
+  {
+    "items": [
+      "cobweb"
+    ],
+    "type": "tool",
+    "zh": "在废弃矿井等结构用剪刀收蜘蛛网。用剑会得到线。",
+    "en": "Use shears in mineshafts or other structures to collect cobwebs. A sword yields string.",
+    "url": "https://minecraft.wiki/w/Shears"
+  },
+  {
+    "items": [
+      "string"
+    ],
+    "type": "tool",
+    "zh": "用剑破坏蜘蛛网可得线。剪刀会保留蜘蛛网。",
+    "en": "Cut cobwebs with a sword for string. Shears preserve the web.",
+    "url": "https://minecraft.wiki/w/Drops"
+  },
+  {
+    "items": [
+      "brown_mushroom",
+      "red_mushroom"
+    ],
+    "type": "grow",
+    "zh": "在阴暗处、蘑菇岛或下界找小蘑菇。在菌丝或灰化土上留足空间，用骨粉培育巨型蘑菇。",
+    "en": "Search dark places, mushroom fields or the Nether. Use bone meal on mycelium or podzol with enough space for a huge mushroom.",
+    "url": "https://minecraft.wiki/w/Tutorial%3AMushroom_farming"
+  },
+  {
+    "items": [
+      "brown_mushroom_block",
+      "red_mushroom_block",
+      "mushroom_stem"
+    ],
+    "type": "tool",
+    "zh": "在巨型蘑菇上用精准采集保留菌盖方块或蘑菇柄。普通采集菌盖只可能掉小蘑菇。",
+    "en": "Use Silk Touch on huge mushroom caps or stems. Ordinary harvesting can yield small mushrooms from the caps.",
+    "url": "https://minecraft.wiki/w/Brown_Mushroom_Block"
+  },
+  {
+    "items": [
+      "dandelion",
+      "poppy",
+      "cornflower",
+      "azure_bluet",
+      "oxeye_daisy",
+      "orange_tulip",
+      "pink_tulip",
+      "red_tulip",
+      "white_tulip"
+    ],
+    "type": "wild",
+    "zh": "在平原、繁花森林等地采花。草方块上使用骨粉可能催出花朵，品种随生物群系和位置而变。",
+    "en": "Search plains and flower forests. Bone meal on grass blocks may grow flowers depending on biome and location.",
+    "url": "https://minecraft.wiki/w/Flower"
+  },
+  {
+    "items": [
+      "allium"
+    ],
+    "type": "wild",
+    "zh": "在繁花森林或草甸找绒球葱。Java 版不能直接给单株小花施骨粉来复制它。",
+    "en": "Search flower forests and meadows. Java does not duplicate single small flowers by applying bone meal directly.",
+    "url": "https://minecraft.wiki/w/Flower"
+  },
+  {
+    "items": [
+      "blue_orchid"
+    ],
+    "type": "wild",
+    "zh": "去普通沼泽找兰花，可在当地草方块上施骨粉补种。",
+    "en": "Look for blue orchids in swamps. Bone meal on local grass blocks can grow more.",
+    "url": "https://minecraft.wiki/w/Blue_Orchid"
+  },
+  {
+    "items": [
+      "lily_of_the_valley"
+    ],
+    "type": "wild",
+    "zh": "在森林、桦木森林或繁花森林寻找铃兰。",
+    "en": "Look for lilies of the valley in forests, birch forests or flower forests.",
+    "url": "https://minecraft.wiki/w/Lily_of_the_Valley"
+  },
+  {
+    "items": [
+      "lilac",
+      "peony",
+      "rose_bush",
+      "sunflower"
+    ],
+    "type": "grow",
+    "zh": "对两格高的花使用骨粉可得到同种花。向日葵在向日葵平原找，其余可在繁花森林找。",
+    "en": "Bone meal on a two-block flower drops a copy. Look in sunflower plains for sunflowers and flower forests for the others.",
+    "url": "https://minecraft.wiki/w/Flower"
+  },
+  {
+    "items": [
+      "pink_petals"
+    ],
+    "type": "grow",
+    "zh": "在樱花树林采集粉红色花簇。对花簇用骨粉会增加花瓣，长满后可继续产出。",
+    "en": "Collect petals in cherry groves. Apply bone meal to increase the cluster and get extra petals once full.",
+    "url": "https://minecraft.wiki/w/Pink_Petals"
+  },
+  {
+    "items": [
+      "wither_rose"
+    ],
+    "type": "mob",
+    "zh": "凋灵杀死生物时会就地生成或掉落凋灵玫瑰。采集时避免踩进花丛。",
+    "en": "A mob killed by a wither creates or drops a wither rose. Avoid standing on it.",
+    "url": "https://minecraft.wiki/w/Wither_Rose"
+  },
+  {
+    "items": [
+      "wheat_seeds"
+    ],
+    "type": "wild",
+    "zh": "打草或蕨有机会得到小麦种子。用剪刀只会得到植株。成熟小麦也会产种子。",
+    "en": "Break grass or ferns without shears for a chance at seeds. Mature wheat is another source.",
+    "url": "https://minecraft.wiki/w/Wheat_Seeds"
+  },
+  {
+    "items": [
+      "wheat",
+      "wheat_seeds"
+    ],
+    "type": "grow",
+    "zh": "把小麦种子种在耕地上，等麦穗变黄再收。时运主要增加种子，别把额外种子算成小麦。",
+    "en": "Plant on farmland and harvest when golden. Fortune improves seed yield, not the number of wheat items.",
+    "url": "https://minecraft.wiki/w/Crops"
+  },
+  {
+    "items": [
+      "carrot",
+      "potato"
+    ],
+    "type": "grow",
+    "zh": "村庄农田常有。把胡萝卜或马铃薯本身种回耕地，成熟后用时运工具收获，留足补种数量。",
+    "en": "Look in village farms. Plant the vegetables themselves, harvest mature crops with Fortune and reserve some for replanting.",
+    "url": "https://minecraft.wiki/w/Carrot"
+  },
+  {
+    "items": [
+      "poisonous_potato"
+    ],
+    "type": "grow",
+    "zh": "收获成熟的马铃薯时有小概率额外掉落，不能当作种薯。",
+    "en": "A rare extra drop from mature potato crops. Poisonous potatoes cannot be planted.",
+    "url": "https://minecraft.wiki/w/Potato"
+  },
+  {
+    "items": [
+      "beetroot",
+      "beetroot_seeds"
+    ],
+    "type": "grow",
+    "zh": "在村庄农田找甜菜根，或从遗迹箱收集甜菜种子。收获成熟的甜菜根，留下种子补种。",
+    "en": "Look in village fields or find seeds in structure chests. Harvest mature beetroot and replant the seeds.",
+    "url": "https://minecraft.wiki/w/Beetroot_crops"
+  },
+  {
+    "items": [
+      "pumpkin",
+      "pumpkin_seeds"
+    ],
+    "type": "grow",
+    "zh": "在草地找完整南瓜，可合成种子。把种子种在耕地，旁边留出泥土，收果时保留南瓜茎。",
+    "en": "Look for whole pumpkins on grass. Craft seeds and plant on farmland next to open dirt. Keep the stem when harvesting.",
+    "url": "https://minecraft.wiki/w/Pumpkin"
+  },
+  {
+    "items": [
+      "carved_pumpkin",
+      "pumpkin_seeds"
+    ],
+    "type": "process",
+    "zh": "拿剪刀对完整南瓜使用，得到雕刻南瓜和南瓜种子。",
+    "en": "Use shears on a pumpkin to carve it and obtain seeds.",
+    "url": "https://minecraft.wiki/w/Carved_Pumpkin"
+  },
+  {
+    "items": [
+      "melon",
+      "melon_slice",
+      "melon_seeds"
+    ],
+    "type": "grow",
+    "zh": "丛林里有西瓜。非精准采集工具收片，时运增加产量。精准采集留整瓜，种瓜时留出结果位置。",
+    "en": "Look in jungles. Fortune improves slice yield, while Silk Touch keeps the melon whole. Leave room beside the stem for fruit.",
+    "url": "https://minecraft.wiki/w/Melon_slice"
+  },
+  {
+    "items": [
+      "cocoa_beans"
+    ],
+    "type": "grow",
+    "zh": "在丛林原木侧面找长成橙色的可可果。成熟时收 3 颗可可豆，留 1 颗种回原木侧面。",
+    "en": "Harvest orange cocoa pods on the sides of jungle logs. A mature pod gives three beans. Replant one on the log.",
+    "url": "https://minecraft.wiki/w/Cocoa_Beans"
+  },
+  {
+    "items": [
+      "sweet_berries"
+    ],
+    "type": "grow",
+    "zh": "在针叶林找甜浆果丛，结果后右键采摘可留植株。走进丛里会受伤。",
+    "en": "In taigas, use a fruiting sweet berry bush to pick it without uprooting it. Avoid walking through the bush.",
+    "url": "https://minecraft.wiki/w/Sweet_Berries"
+  },
+  {
+    "items": [
+      "torchflower_seeds",
+      "pitcher_pod"
+    ],
+    "type": "mob",
+    "zh": "成年嗅探兽会在合适的泥土或苔藓等地面挖出种子或荚果。成熟植株不会返还种源。",
+    "en": "Adult sniffers dig seeds and pods from suitable ground such as dirt or moss. Mature flowers do not return planting stock.",
+    "url": "https://minecraft.wiki/w/Sniffer"
+  },
+  {
+    "items": [
+      "torchflower"
+    ],
+    "type": "grow",
+    "zh": "把火把花种子种到耕地上，等长成花再采。需要补种时另留种子。",
+    "en": "Plant torchflower seeds on farmland and harvest the flower at maturity. Reserve extra seeds for later planting.",
+    "url": "https://minecraft.wiki/w/Torchflower_Crop"
+  },
+  {
+    "items": [
+      "pitcher_plant"
+    ],
+    "type": "grow",
+    "zh": "把瓶子草荚果种在耕地上，上方留空。完全成熟后再收整株，过早采收只会得到荚果。",
+    "en": "Plant a pitcher pod on farmland with room above. Harvest only at full maturity or the pod will drop instead.",
+    "url": "https://minecraft.wiki/w/Pitcher_Crop"
+  },
+  {
+    "items": [
+      "sniffer_egg"
+    ],
+    "type": "loot",
+    "zh": "在暖水海底废墟，用刷子清理可疑的沙子，有机会取得嗅探兽蛋。放在苔藓块上孵化更快。",
+    "en": "Brush suspicious sand in warm ocean ruins. A sniffer egg hatches faster on a moss block.",
+    "url": "https://minecraft.wiki/w/Sniffer_Egg"
+  },
+  {
+    "items": [
+      "sniffer_egg"
+    ],
+    "type": "grow",
+    "zh": "给两只成年嗅探兽喂火把花种子繁殖，捡起产下的蛋。",
+    "en": "Breed two adult sniffers with torchflower seeds and pick up the egg.",
+    "url": "https://minecraft.wiki/w/Sniffer_Egg"
+  },
+  {
+    "items": [
+      "bee_nest"
+    ],
+    "type": "grow",
+    "zh": "橡树或白桦树苗与花同高度并相距不超过 2 格，长大时可能带蜂巢。移动蜂巢要用精准采集。",
+    "en": "Grow oak or birch saplings within two blocks of a flower at the same height. A nest may appear. Move it with Silk Touch.",
+    "url": "https://minecraft.wiki/w/Bee_Nest"
+  },
+  {
+    "items": [
+      "bee_nest",
+      "beehive"
+    ],
+    "type": "tool",
+    "zh": "要连蜜蜂一起搬走，等它们回巢后用精准采集工具采下。不要徒手拆天然蜂巢。",
+    "en": "Wait until bees return, then use Silk Touch to move them inside their nest or hive.",
+    "url": "https://minecraft.wiki/w/Bee_Nest"
+  },
+  {
+    "items": [
+      "honeycomb"
+    ],
+    "type": "process",
+    "zh": "等蜂巢或蜂箱蜜量达到 5，先让下方营火的烟直达巢底，再用剪刀采 3 个蜜脾。",
+    "en": "At honey level 5, direct campfire smoke to the nest or hive, then use shears for three honeycombs.",
+    "url": "https://minecraft.wiki/w/Honeycomb"
+  },
+  {
+    "items": [
+      "honey_bottle"
+    ],
+    "type": "process",
+    "zh": "蜜量达到 5 时，用空玻璃瓶接蜂蜜。让营火烟雾从下方到达蜂巢，避免激怒蜜蜂。",
+    "en": "At honey level 5, use an empty glass bottle. Let smoke from a lit campfire reach the hive to avoid angering bees.",
+    "url": "https://minecraft.wiki/w/Honey_Bottle"
+  },
+  {
+    "items": [
+      "nether_wart"
+    ],
+    "type": "grow",
+    "zh": "在下界要塞楼梯旁或堡垒遗迹中找下界疣。只种在灵魂沙上，等成熟再用时运采，骨粉无效。",
+    "en": "Look near fortress stairs or in bastions. Plant on soul sand and harvest mature wart with Fortune. Bone meal has no effect.",
+    "url": "https://minecraft.wiki/w/Nether_wart"
+  },
+  {
+    "items": [
+      "crimson_nylium",
+      "warped_nylium"
+    ],
+    "type": "tool",
+    "zh": "从对应下界森林用精准采集镐挖菌岩。在紧邻菌岩的下界岩上用骨粉可扩展菌岩。",
+    "en": "Mine nylium in the matching Nether forest with Silk Touch. Bone meal spreads it onto adjacent netherrack.",
+    "url": "https://minecraft.wiki/w/Warped_Nylium"
+  },
+  {
+    "items": [
+      "warped_fungus",
+      "crimson_fungus",
+      "warped_roots",
+      "crimson_roots"
+    ],
+    "type": "grow",
+    "zh": "在下界两种森林采集，也可对菌岩施骨粉。对应的菌类能在同种菌岩上长成巨型菌类。",
+    "en": "Gather in Nether forests or fertilize nylium. A fungus on matching nylium can grow into a huge fungus.",
+    "url": "https://minecraft.wiki/w/Warped_Roots"
+  },
+  {
+    "items": [
+      "nether_sprouts"
+    ],
+    "type": "tool",
+    "zh": "诡异森林里的下界苗需要剪刀采集。给诡异菌岩用骨粉有机会长出更多。",
+    "en": "Use shears in warped forests. Bone meal on warped nylium can generate more sprouts.",
+    "url": "https://minecraft.wiki/w/Nether_Sprouts"
+  },
+  {
+    "items": [
+      "crimson_stem",
+      "warped_stem",
+      "shroomlight",
+      "warped_wart_block",
+      "nether_wart_block"
+    ],
+    "type": "grow",
+    "zh": "在对应菌岩上给菌类施骨粉。等它长大后，斧采菌柄，锄采疣块和菌光体。疣块无法拆成下界疣。",
+    "en": "Grow huge fungi on matching nylium with bone meal. Cut stems with an axe and harvest wart blocks and shroomlights with a hoe. Wart blocks cannot be unpacked.",
+    "url": "https://minecraft.wiki/w/Huge_Crimson_Fungus"
+  },
+  {
+    "items": [
+      "twisting_vines",
+      "weeping_vines"
+    ],
+    "type": "grow",
+    "zh": "诡异森林的缠怨藤向上长，绯红森林的垂泪藤向下长。用剪刀收取可避免随机损失，留一段再长。",
+    "en": "Twisting vines grow upward in warped forests. Weeping vines grow down in crimson forests. Shear for reliable drops and leave a base.",
+    "url": "https://minecraft.wiki/w/Shears"
+  },
+  {
+    "items": [
+      "glowstone_dust",
+      "glowstone"
+    ],
+    "type": "tool",
+    "zh": "下界顶棚常见荧石。用精准采集取整块，用时运取荧石粉，每块最多 4 份粉。",
+    "en": "Look on Nether ceilings. Silk Touch keeps the block. Fortune boosts dust drops up to four per block.",
+    "url": "https://minecraft.wiki/w/Glowstone_Dust"
+  },
+  {
+    "items": [
+      "chorus_fruit"
+    ],
+    "type": "grow",
+    "zh": "在末地外岛找紫颂植株，先取花作种，再破坏植株收果。紫颂花可种在末地石上。",
+    "en": "On outer End islands, collect flowers first, then break chorus plants for fruit. Replant flowers on end stone.",
+    "url": "https://minecraft.wiki/w/Chorus_Fruit"
+  },
+  {
+    "items": [
+      "chorus_flower"
+    ],
+    "type": "tool",
+    "zh": "直接破坏紫颂花本身，或用箭击落。先打断下方植株会损失上面的花。",
+    "en": "Break the flower itself or shoot it with an arrow. Removing its supporting plant first loses the flowers.",
+    "url": "https://minecraft.wiki/w/Chorus_Flower"
+  },
+  {
+    "items": [
+      "brain_coral_block",
+      "bubble_coral_block",
+      "fire_coral_block",
+      "horn_coral_block",
+      "tube_coral_block"
+    ],
+    "type": "tool",
+    "zh": "在暖水海洋找珊瑚礁。活珊瑚块要用精准采集镐，普通镐会使它变成失活珊瑚块。放置时紧邻水。",
+    "en": "Use a Silk Touch pickaxe on warm ocean reefs. A plain pick yields dead blocks. Place live coral blocks next to water.",
+    "url": "https://minecraft.wiki/w/Fire_Coral_Block"
+  },
+  {
+    "items": [
+      "brain_coral",
+      "brain_coral_fan",
+      "bubble_coral",
+      "bubble_coral_fan",
+      "fire_coral",
+      "fire_coral_fan",
+      "horn_coral",
+      "horn_coral_fan",
+      "tube_coral",
+      "tube_coral_fan"
+    ],
+    "type": "tool",
+    "zh": "在暖水海洋用精准采集镐收珊瑚和珊瑚扇，再放回水中防止失活。",
+    "en": "Use a Silk Touch pickaxe on coral and coral fans in warm oceans. Place them in water to keep them alive.",
+    "url": "https://minecraft.wiki/w/Coral_Fan"
+  },
+  {
+    "items": [
+      "dead_brain_coral_block",
+      "dead_bubble_coral_block",
+      "dead_fire_coral_block",
+      "dead_horn_coral_block",
+      "dead_tube_coral_block"
+    ],
+    "type": "tool",
+    "zh": "直接用普通镐挖对应的活珊瑚块，或让活珊瑚块离水失活后用镐采集。",
+    "en": "Use a non-Silk pickaxe on the matching live block, or dry it out and mine the dead block with a pickaxe.",
+    "url": "https://minecraft.wiki/w/Dead_Coral_Block"
+  },
+  {
+    "items": [
+      "dead_brain_coral",
+      "dead_brain_coral_fan",
+      "dead_bubble_coral",
+      "dead_bubble_coral_fan",
+      "dead_fire_coral",
+      "dead_fire_coral_fan",
+      "dead_horn_coral",
+      "dead_horn_coral_fan",
+      "dead_tube_coral",
+      "dead_tube_coral_fan"
+    ],
+    "type": "tool",
+    "zh": "把对应的珊瑚或珊瑚扇放在远离水的位置，等它失活后再用精准采集镐采下。",
+    "en": "Let the matching coral or fan die away from water, then harvest with a Silk Touch pickaxe.",
+    "url": "https://minecraft.wiki/w/Dead_Coral_Fan"
+  },
+  {
+    "items": [
+      "sea_pickle"
+    ],
+    "type": "grow",
+    "zh": "在暖水海洋的珊瑚礁找海泡菜。种在水下活珊瑚块上，再施骨粉扩繁。",
+    "en": "Find sea pickles on warm ocean reefs. Use bone meal on pickles planted on living coral blocks underwater.",
+    "url": "https://minecraft.wiki/w/Sea_Pickle"
+  },
+  {
+    "items": [
+      "kelp"
+    ],
+    "type": "grow",
+    "zh": "到海洋里找海带。保留底节，切断上一节并收集浮起的部分，可用骨粉催长。",
+    "en": "Look in oceans. Keep the base, cut one segment above it and collect the floating kelp. Bone meal speeds growth.",
+    "url": "https://minecraft.wiki/w/Kelp"
+  },
+  {
+    "items": [
+      "seagrass"
+    ],
+    "type": "tool",
+    "zh": "用剪刀剪水下海草。高海草可给两份，普通工具或单有精准采集都不行。",
+    "en": "Shear seagrass underwater. Tall seagrass yields two units. Silk Touch alone does not work.",
+    "url": "https://minecraft.wiki/w/Shears"
+  },
+  {
+    "items": [
+      "lily_pad"
+    ],
+    "type": "wild",
+    "zh": "在沼泽水面找睡莲，徒手可采。钓鱼也有机会钓到。",
+    "en": "Pick lily pads from swamp water by hand. Fishing can also yield them.",
+    "url": "https://minecraft.wiki/w/Lily_Pad"
+  },
+  {
+    "items": [
+      "cod",
+      "salmon",
+      "pufferfish",
+      "tropical_fish"
+    ],
+    "type": "fish",
+    "zh": "用钓鱼竿钓取，或击败对应的鱼收取掉落物。需要活鱼时改用水桶。",
+    "en": "Fish with a rod or collect matching fish drops. Use a water bucket instead when a live fish is required.",
+    "url": "https://minecraft.wiki/w/Fishing"
+  },
+  {
+    "items": [
+      "cod_bucket",
+      "salmon_bucket",
+      "pufferfish_bucket",
+      "tropical_fish_bucket",
+      "axolotl_bucket",
+      "tadpole_bucket"
+    ],
+    "type": "tool",
+    "zh": "拿水桶对活体使用。已掉落的鱼不能装桶，蝌蚪长成青蛙后也不能再装进桶。",
+    "en": "Use a water bucket on a live mob. Fish items cannot be bucketed and tadpoles must be caught before they mature.",
+    "url": "https://minecraft.wiki/w/Bucket"
+  },
+  {
+    "items": [
+      "axolotl_bucket"
+    ],
+    "type": "wild",
+    "zh": "在繁茂洞穴的黏土水池找美西螈，准备好水桶再靠近。",
+    "en": "Look for axolotls in lush cave pools with clay below. Bring a water bucket.",
+    "url": "https://minecraft.wiki/w/Lush_Caves"
+  },
+  {
+    "items": [
+      "tadpole_bucket"
+    ],
+    "type": "grow",
+    "zh": "用黏液球让青蛙在水边繁殖，等青蛙卵孵化再用水桶收蝌蚪。",
+    "en": "Breed frogs near water using slimeballs. Wait for frogspawn to hatch, then catch the tadpoles with a water bucket.",
+    "url": "https://minecraft.wiki/w/Frogspawn"
+  },
+  {
+    "items": [
+      "water_bucket",
+      "lava_bucket"
+    ],
+    "type": "tool",
+    "zh": "拿空桶收对应的水源或熔岩源，流动的液体不能直接装桶。",
+    "en": "Use an empty bucket on a source block. Flowing water and lava cannot be picked up directly.",
+    "url": "https://minecraft.wiki/w/Bucket"
+  },
+  {
+    "items": [
+      "powder_snow_bucket"
+    ],
+    "type": "tool",
+    "zh": "在积雪山坡或雪林用空桶收细雪，或在下雪时等露天炼药锅积满细雪。",
+    "en": "Use an empty bucket on powder snow in snowy slopes or groves, or collect it from a full cauldron after snowfall.",
+    "url": "https://minecraft.wiki/w/Powder_Snow"
+  },
+  {
+    "items": [
+      "milk_bucket"
+    ],
+    "type": "tool",
+    "zh": "拿空桶对牛、哞菇或山羊使用，可重复挤奶。",
+    "en": "Use an empty bucket on a cow, mooshroom or goat. Milking is repeatable.",
+    "url": "https://minecraft.wiki/w/Bucket"
+  },
+  {
+    "items": [
+      "turtle_egg"
+    ],
+    "type": "tool",
+    "zh": "给两只成年海龟喂海草，亲龟会回出生海滩产卵。用精准采集逐枚收取，避免踩碎。",
+    "en": "Breed adult turtles with seagrass. One returns to its home beach to lay eggs. Collect each with Silk Touch and avoid trampling.",
+    "url": "https://minecraft.wiki/w/Turtle_Egg"
+  },
+  {
+    "items": [
+      "scute"
+    ],
+    "type": "grow",
+    "zh": "小海龟长成成年海龟时掉 1 片鳞甲，可用海草加速生长。击杀成年海龟不会掉鳞甲。",
+    "en": "Each baby turtle drops one scute on reaching adulthood. Feed seagrass to speed growth. Killing adults does not yield scutes.",
+    "url": "https://minecraft.wiki/w/Turtle"
+  },
+  {
+    "items": [
+      "wet_sponge"
+    ],
+    "type": "loot",
+    "zh": "在海底神殿的海绵房收集湿海绵，锄最快。神殿不一定有海绵房。",
+    "en": "Search ocean monument sponge rooms. Use a hoe for speed. Some monuments lack these rooms.",
+    "url": "https://minecraft.wiki/w/Monument"
+  },
+  {
+    "items": [
+      "wet_sponge"
+    ],
+    "type": "mob",
+    "zh": "玩家击败远古守卫者会掉湿海绵。收取后可熔炼烘干。",
+    "en": "A player kill on an elder guardian yields a wet sponge. Smelt it to dry it.",
+    "url": "https://minecraft.wiki/w/Wet_Sponge"
+  },
+  {
+    "items": [
+      "sponge"
+    ],
+    "type": "process",
+    "zh": "将湿海绵放进熔炉烘干，或在下界放下湿海绵，再采回干海绵。",
+    "en": "Dry a wet sponge in a furnace, or place one in the Nether and harvest the dry sponge.",
+    "url": "https://minecraft.wiki/w/Sponge"
+  },
+  {
+    "items": [
+      "prismarine_shard",
+      "prismarine_crystals"
+    ],
+    "type": "mob",
+    "zh": "击败守卫者或远古守卫者有机会得到海晶碎片或海晶砂粒。下水前准备呼吸和照明。",
+    "en": "Guardians and elder guardians can drop prismarine shards and crystals. Plan for underwater breathing and visibility.",
+    "url": "https://minecraft.wiki/w/Prismarine_shard"
+  },
+  {
+    "items": [
+      "sea_lantern",
+      "prismarine_crystals"
+    ],
+    "type": "tool",
+    "zh": "精准采集保留海晶灯，普通工具挖会掉海晶砂粒，时运最多可得 5 份。",
+    "en": "Silk Touch preserves a sea lantern. Breaking it normally yields crystals, up to five with Fortune.",
+    "url": "https://minecraft.wiki/w/Prismarine_Crystals"
+  },
+  {
+    "items": [
+      "heart_of_the_sea"
+    ],
+    "type": "loot",
+    "zh": "找沉船或海底废墟的藏宝图，按图挖出埋藏的宝藏。宝藏箱里有 1 个海洋之心。",
+    "en": "Find a treasure map in a shipwreck or ocean ruin. Dig up the buried treasure chest for one heart of the sea.",
+    "url": "https://minecraft.wiki/w/Heart_of_the_Sea"
+  },
+  {
+    "items": [
+      "nautilus_shell"
+    ],
+    "type": "mob",
+    "zh": "击败副手拿鹦鹉螺壳的溺尸可得一个壳。流浪商人也可能出售。",
+    "en": "Look for drowned carrying a shell offhand. They drop it on death. Wandering traders may also sell shells.",
+    "url": "https://minecraft.wiki/w/Nautilus_shell"
+  },
+  {
+    "items": [
+      "trident"
+    ],
+    "type": "mob",
+    "zh": "在 Java 版寻找实际持三叉戟的溺尸，由玩家击败才有机会掉落，抢夺能提高概率。",
+    "en": "In Java, seek drowned actually wielding a trident. Player kills can drop one, with better odds from Looting.",
+    "url": "https://minecraft.wiki/w/Trident"
+  },
+  {
+    "items": [
+      "bone"
+    ],
+    "type": "mob",
+    "zh": "骷髅、流浪者和凋灵骷髅都可能掉骨头。做骨粉时每根骨头可制 3 份。",
+    "en": "Skeletons, strays and wither skeletons can drop bones. Each bone crafts into three bone meal.",
+    "url": "https://minecraft.wiki/w/Drops"
+  },
+  {
+    "items": [
+      "bone_meal"
+    ],
+    "type": "process",
+    "zh": "可将骨头分解，或往堆肥桶投放种子、植物和农作物。等堆肥熟成后收取骨粉。",
+    "en": "Craft from bones or compost excess seeds, plants and crops. Wait for a full composter to mature and collect bone meal.",
+    "url": "https://minecraft.wiki/w/Bone_Meal"
+  },
+  {
+    "items": [
+      "rotten_flesh"
+    ],
+    "type": "mob",
+    "zh": "击败僵尸、尸壳或溺尸后可捡腐肉。食用可能导致饥饿，不宜当常规口粮。",
+    "en": "Zombies, husks and drowned can drop rotten flesh. Eating it risks Hunger.",
+    "url": "https://minecraft.wiki/w/Rotten_Flesh"
+  },
+  {
+    "items": [
+      "string",
+      "spider_eye"
+    ],
+    "type": "mob",
+    "zh": "蜘蛛和洞穴蜘蛛会掉线。玩家击败它们还有机会获得蜘蛛眼，洞穴蜘蛛有毒。",
+    "en": "Spiders and cave spiders can drop string. Player kills can also yield spider eyes. Beware cave spider poison.",
+    "url": "https://minecraft.wiki/w/Spider_Eye"
+  },
+  {
+    "items": [
+      "gunpowder"
+    ],
+    "type": "mob",
+    "zh": "在苦力怕引爆前击败它可得火药，自爆不会留下正常掉落。恶魂和女巫也可能掉火药。",
+    "en": "Defeat creepers before they explode. Ghasts and witches can also drop gunpowder.",
+    "url": "https://minecraft.wiki/w/Gunpowder"
+  },
+  {
+    "items": [
+      "slime_ball"
+    ],
+    "type": "mob",
+    "zh": "小型史莱姆掉黏液球。满月夜在 Y=51 至 69 的昏暗沼泽找，或在 Y=40 以下的史莱姆区块找。",
+    "en": "Small slimes drop slimeballs. Search dim swamps at Y=51 to 69 near full moon, or slime chunks below Y=40.",
+    "url": "https://minecraft.wiki/w/Slime"
+  },
+  {
+    "items": [
+      "ender_pearl"
+    ],
+    "type": "mob",
+    "zh": "末影人有机会掉末影珍珠，抢夺能增加产量。猪灵以物易物也可能给珍珠。",
+    "en": "Endermen can drop pearls. Looting improves yield. Piglin bartering is an alternative.",
+    "url": "https://minecraft.wiki/w/Ender_Pearl"
+  },
+  {
+    "items": [
+      "ender_pearl"
+    ],
+    "type": "trade",
+    "zh": "专家级牧师可能出售末影珍珠，先核对实际交易栏。",
+    "en": "Expert clerics may offer ender pearls. Check the villager’s actual offers.",
+    "url": "https://minecraft.wiki/w/Trading"
+  },
+  {
+    "items": [
+      "blaze_rod"
+    ],
+    "type": "mob",
+    "zh": "在下界要塞找烈焰人，需由玩家或驯服的狼击败才有机会掉烈焰棒。保留一部分制作酿造台燃料。",
+    "en": "Find blazes in Nether fortresses. Player or tamed wolf kills can yield rods. Keep some for brewing fuel.",
+    "url": "https://minecraft.wiki/w/Blaze_Rod"
+  },
+  {
+    "items": [
+      "ghast_tear"
+    ],
+    "type": "mob",
+    "zh": "在下界击败恶魂，尽量在有实心地面的地方收取掉落，避免恶魂之泪落进熔岩。",
+    "en": "Defeat ghasts over solid ground in the Nether to keep possible tear drops out of lava.",
+    "url": "https://minecraft.wiki/w/Ghast"
+  },
+  {
+    "items": [
+      "magma_cream"
+    ],
+    "type": "mob",
+    "zh": "中型和大型岩浆怪可能掉岩浆膏。也可用烈焰粉和黏液球合成。",
+    "en": "Medium and large magma cubes can drop magma cream. Blaze powder and slimeballs also craft it.",
+    "url": "https://minecraft.wiki/w/Magma_Cube"
+  },
+  {
+    "items": [
+      "phantom_membrane"
+    ],
+    "type": "mob",
+    "zh": "由玩家击败幻翼有机会掉幻翼膜。睡觉后驯服的猫也可能送来。",
+    "en": "Player kills on phantoms can yield membranes. A tamed cat may bring one after sleep.",
+    "url": "https://minecraft.wiki/w/Phantom_membrane"
+  },
+  {
+    "items": [
+      "wither_skeleton_skull"
+    ],
+    "type": "mob",
+    "zh": "在下界要塞由玩家击败凋灵骷髅，基础掉头概率 2.5%，抢夺能提高概率。",
+    "en": "Defeat wither skeletons in Nether fortresses. Base skull chance is 2.5% on player kills and improves with Looting.",
+    "url": "https://minecraft.wiki/w/Wither_skeleton_skull"
+  },
+  {
+    "items": [
+      "nether_star"
+    ],
+    "type": "mob",
+    "zh": "击败凋灵掉落下界之星。召唤需要 4 块灵魂沙或灵魂土和 3 个凋灵骷髅头颅，远离基地。",
+    "en": "Defeating the wither yields a Nether star. Summoning needs four soul sand or soul soil and three wither skeleton skulls. Stay away from builds.",
+    "url": "https://minecraft.wiki/w/Wither"
+  },
+  {
+    "items": [
+      "creeper_head",
+      "zombie_head",
+      "skeleton_skull",
+      "wither_skeleton_skull",
+      "piglin_head"
+    ],
+    "type": "mob",
+    "zh": "让闪电苦力怕的爆炸击败对应生物。Java 版一次爆炸最多掉 1 个头，猪灵在主世界会转化。",
+    "en": "A charged creeper explosion must kill the matching mob. Java drops at most one head per explosion. Piglins convert in the Overworld.",
+    "url": "https://minecraft.wiki/w/Head"
+  },
+  {
+    "items": [
+      "totem_of_undying"
+    ],
+    "type": "mob",
+    "zh": "击败林地府邸或袭击中的唤魔者可得 1 个不死图腾。卫道士不会掉图腾。",
+    "en": "Defeat an evoker in a woodland mansion or raid to get one totem. Vindicators do not drop it.",
+    "url": "https://minecraft.wiki/w/Totem_of_Undying"
+  },
+  {
+    "items": [
+      "shulker_shell"
+    ],
+    "type": "mob",
+    "zh": "在末地城找潜影贝。Java 版基础掉壳概率 50%，抢夺可提高概率。制作一只潜影盒要两片壳。",
+    "en": "Find shulkers in End cities. Shell drop chance starts at 50% in Java and improves with Looting. A box needs two shells.",
+    "url": "https://minecraft.wiki/w/Shulker_Shell"
+  },
+  {
+    "items": [
+      "ink_sac"
+    ],
+    "type": "mob",
+    "zh": "河流或海洋中的鱿鱼掉普通墨囊。荧光墨囊要另找发光鱿鱼。",
+    "en": "Squid in rivers and oceans drop ink sacs. They differ from glow ink sacs.",
+    "url": "https://minecraft.wiki/w/Ink_Sac"
+  },
+  {
+    "items": [
+      "glow_ink_sac"
+    ],
+    "type": "mob",
+    "zh": "在主世界地下的黑暗水域找发光鱿鱼。普通鱿鱼只会掉普通墨囊。",
+    "en": "Look for glow squid in dark underground water in the Overworld. Ordinary squid drop normal ink sacs.",
+    "url": "https://minecraft.wiki/w/Glow_Squid"
+  },
+  {
+    "items": [
+      "ochre_froglight"
+    ],
+    "type": "mob",
+    "zh": "让温带的橙色青蛙吃掉最小型岩浆怪，收取赭黄蛙明灯。",
+    "en": "A temperate orange frog eating a tiny magma cube produces an ochre froglight.",
+    "url": "https://minecraft.wiki/w/Froglight"
+  },
+  {
+    "items": [
+      "verdant_froglight"
+    ],
+    "type": "mob",
+    "zh": "让寒带的绿色青蛙吃掉最小型岩浆怪，收取青翠蛙明灯。",
+    "en": "A cold green frog eating a tiny magma cube produces a verdant froglight.",
+    "url": "https://minecraft.wiki/w/Froglight"
+  },
+  {
+    "items": [
+      "pearlescent_froglight"
+    ],
+    "type": "mob",
+    "zh": "让暖带的白色青蛙吃掉最小型岩浆怪，收取珠光蛙明灯。",
+    "en": "A warm white frog eating a tiny magma cube produces a pearlescent froglight.",
+    "url": "https://minecraft.wiki/w/Froglight"
+  },
+  {
+    "items": [
+      "goat_horn"
+    ],
+    "type": "mob",
+    "zh": "成年山羊冲撞石头、浮冰或天然原木等方块时可能掉角。尖叫山羊有四种独有音色。",
+    "en": "Adult goats can shed horns by ramming stone, packed ice or natural logs. Screaming goats have four exclusive sounds.",
+    "url": "https://minecraft.wiki/w/Goat_horn"
+  },
+  {
+    "items": [
+      "goat_horn"
+    ],
+    "type": "loot",
+    "zh": "掠夺者前哨站的箱子也能找到普通山羊角。",
+    "en": "Pillager outpost chests can contain regular goat horns.",
+    "url": "https://minecraft.wiki/w/Goat_Horn"
+  },
+  {
+    "items": [
+      "leather"
+    ],
+    "type": "mob",
+    "zh": "成年牛、哞菇和疣猪兽可能掉皮革。也可把 4 张兔子皮合成 1 张皮革。",
+    "en": "Adult cows, mooshrooms and hoglins may drop leather. Four rabbit hides also make one leather.",
+    "url": "https://minecraft.wiki/w/Leather"
+  },
+  {
+    "items": [
+      "beef"
+    ],
+    "type": "mob",
+    "zh": "成年牛或哞菇会掉牛肉。可以喂小麦繁殖。要生牛肉时避免火焰伤害。",
+    "en": "Adult cows and mooshrooms yield beef. Breed them with wheat and avoid fire for raw drops.",
+    "url": "https://minecraft.wiki/w/Raw_Beef"
+  },
+  {
+    "items": [
+      "porkchop"
+    ],
+    "type": "mob",
+    "zh": "成年猪或疣猪兽可掉猪排。猪可用胡萝卜、马铃薯或甜菜根繁殖。要生猪排时避开火焰。",
+    "en": "Adult pigs or hoglins can drop pork. Breed pigs with carrots, potatoes or beetroot. Avoid fire for raw pork.",
+    "url": "https://minecraft.wiki/w/Raw_Porkchop"
+  },
+  {
+    "items": [
+      "mutton"
+    ],
+    "type": "mob",
+    "zh": "成年绵羊会掉羊肉。用小麦繁殖，若只需要羊毛，优先用剪刀。要生羊肉时避开火焰。",
+    "en": "Breed sheep with wheat. Adults drop mutton. Avoid fire for raw meat and use shears if only wool is needed.",
+    "url": "https://minecraft.wiki/w/Sheep"
+  },
+  {
+    "items": [
+      "black_wool",
+      "blue_wool",
+      "brown_wool",
+      "cyan_wool",
+      "gray_wool",
+      "green_wool",
+      "light_blue_wool",
+      "light_gray_wool",
+      "lime_wool",
+      "magenta_wool",
+      "orange_wool",
+      "pink_wool",
+      "purple_wool",
+      "red_wool",
+      "white_wool",
+      "yellow_wool"
+    ],
+    "type": "grow",
+    "zh": "用剪刀给对应颜色的成年绵羊剪毛。等它吃草长回羊毛再剪，可持续获取。",
+    "en": "Shear an adult sheep of the matching color. Let it graze to regrow wool and repeat.",
+    "url": "https://minecraft.wiki/w/Sheep"
+  },
+  {
+    "items": [
+      "chicken",
+      "feather"
+    ],
+    "type": "mob",
+    "zh": "成年鸡可掉鸡肉和羽毛，用种子繁殖。要生鸡肉时避免火焰。",
+    "en": "Adult chickens yield chicken and may drop feathers. Breed them with seeds and avoid fire for raw meat.",
+    "url": "https://minecraft.wiki/w/Chicken"
+  },
+  {
+    "items": [
+      "egg"
+    ],
+    "type": "grow",
+    "zh": "成年鸡通常每 5 至 10 分钟下一颗蛋。保持区块加载并及时拾取。",
+    "en": "An ordinary adult chicken lays an egg about every 5 to 10 minutes. Keep the area loaded and collect promptly.",
+    "url": "https://minecraft.wiki/w/Egg"
+  },
+  {
+    "items": [
+      "rabbit",
+      "rabbit_hide",
+      "rabbit_foot"
+    ],
+    "type": "mob",
+    "zh": "成年兔子可掉兔肉和兔子皮。玩家击败它还有机会获得兔子脚，抢夺能提高概率。",
+    "en": "Adult rabbits can drop meat and hide. Player kills may also yield a rabbit’s foot, with better odds from Looting.",
+    "url": "https://minecraft.wiki/w/Rabbit"
+  },
+  {
+    "items": [
+      "saddle"
+    ],
+    "type": "trade",
+    "zh": "在 Java 1.20.1 不能直接做鞍。可向大师级皮匠购买，也可钓宝藏或从劫掠兽处取得。",
+    "en": "Saddles have no recipe in Java 1.20.1. Buy from a master leatherworker, fish for treasure or defeat a ravager.",
+    "url": "https://minecraft.wiki/w/Saddle"
+  },
+  {
+    "items": [
+      "saddle"
+    ],
+    "type": "loot",
+    "zh": "地牢、下界要塞、沙漠神殿和末地城的箱子里可能有鞍。",
+    "en": "Saddles can appear in dungeon, Nether fortress, desert pyramid and End city chests.",
+    "url": "https://minecraft.wiki/w/Saddle"
+  },
+  {
+    "items": [
+      "name_tag"
+    ],
+    "type": "trade",
+    "zh": "Java 1.20.1 可向大师级图书管理员买命名牌，也可搜矿井运输矿车、地牢箱或钓鱼宝藏。",
+    "en": "In Java 1.20.1, buy from a master librarian or look in mineshaft minecarts, dungeon chests or fishing treasure.",
+    "url": "https://minecraft.wiki/w/Name_Tag"
+  },
+  {
+    "items": [
+      "enchanted_book"
+    ],
+    "type": "trade",
+    "zh": "向图书管理员查看附魔书交易，预备书和绿宝石。普通书也可以在附魔台附魔，但经验修补等宝藏附魔例外。",
+    "en": "Check librarian trades with a book and emeralds. An enchanting table can enchant books but cannot provide treasure enchantments such as Mending.",
+    "url": "https://minecraft.wiki/w/Enchanted_Book"
+  },
+  {
+    "items": [
+      "experience_bottle"
+    ],
+    "type": "trade",
+    "zh": "向大师级牧师购买附魔之瓶，或搜掠夺者前哨站、沉船宝藏箱和远古城市。",
+    "en": "Buy from a master cleric or search pillager outposts, shipwreck treasure chests and ancient cities.",
+    "url": "https://minecraft.wiki/w/Bottle_o%27_Enchanting"
+  },
+  {
+    "items": [
+      "chainmail_helmet",
+      "chainmail_chestplate",
+      "chainmail_leggings",
+      "chainmail_boots"
+    ],
+    "type": "trade",
+    "zh": "锁链盔甲没有工作台配方。查看盔甲匠的交易，穿戴锁链盔甲的生物也有机会掉落。",
+    "en": "Chainmail has no crafting recipe. Check armorer trades or collect possible equipment drops from mobs wearing it.",
+    "url": "https://minecraft.wiki/w/Chainmail_Armor"
+  },
+  {
+    "items": [
+      "iron_horse_armor",
+      "golden_horse_armor",
+      "diamond_horse_armor"
+    ],
+    "type": "loot",
+    "zh": "可搜沙漠神殿、丛林神庙、下界要塞或末地城宝箱。Java 1.20.1 只有皮革马铠能合成。",
+    "en": "Search desert and jungle temples, Nether fortresses or End cities. Only leather horse armor is craftable in Java 1.20.1.",
+    "url": "https://minecraft.wiki/w/Horse_armor"
+  },
+  {
+    "items": [
+      "bell"
+    ],
+    "type": "trade",
+    "zh": "盔甲匠、工具匠或武器匠可能出售钟，也可搜废弃传送门箱。取走已有钟须用镐。",
+    "en": "Check armorer, toolsmith or weaponsmith trades, or ruined portal chests. A pickaxe is required to harvest a bell.",
+    "url": "https://minecraft.wiki/w/Bell"
+  },
+  {
+    "items": [
+      "globe_banner_pattern"
+    ],
+    "type": "trade",
+    "zh": "向大师级制图师购买地球旗帜图案，再放入织布机使用。",
+    "en": "Buy the globe pattern from a master cartographer and use it at a loom.",
+    "url": "https://minecraft.wiki/w/Globe_Banner_Pattern"
+  },
+  {
+    "items": [
+      "piglin_banner_pattern"
+    ],
+    "type": "loot",
+    "zh": "在下界堡垒遗迹的普通箱子里找猪鼻旗帜图案。它和同名的盔甲纹饰模板是两件物品。",
+    "en": "Look in generic bastion remnant chests. The banner pattern and the snout armor trim are separate items.",
+    "url": "https://minecraft.wiki/w/Piglin_Banner_Pattern"
+  },
+  {
+    "items": [
+      "enchanted_golden_apple"
+    ],
+    "type": "loot",
+    "zh": "附魔金苹果没有合成配方。可搜远古城市、沙漠神殿、堡垒遗迹藏宝室和废弃传送门等宝箱。",
+    "en": "No crafting recipe. Look in ancient cities, desert pyramids, bastion treasure rooms or ruined portal chests.",
+    "url": "https://minecraft.wiki/w/Enchanted_Golden_Apple"
+  },
+  {
+    "items": [
+      "echo_shard",
+      "disc_fragment_5"
+    ],
+    "type": "loot",
+    "zh": "在远古城市宝箱里找，注意幽匿感测体和尖啸体。回响碎片和唱片残片不能互换。",
+    "en": "Search ancient city chests. Beware sculk sensors and shriekers. Echo shards and disc fragments are different materials.",
+    "url": "https://minecraft.wiki/w/Ancient_City"
+  },
+  {
+    "items": [
+      "elytra"
+    ],
+    "type": "loot",
+    "zh": "到有末地船的末地城，船内宝藏室物品展示框中有鞘翅。部分末地城没有船。",
+    "en": "Search an End ship’s treasure room for elytra in an item frame. Some End cities have no ship.",
+    "url": "https://minecraft.wiki/w/Elytra"
+  },
+  {
+    "items": [
+      "dragon_head"
+    ],
+    "type": "loot",
+    "zh": "在末地船的船首采集龙首。先搭好安全的接物平台，避免掉入虚空。",
+    "en": "Find the head at the bow of an End ship. Secure a landing area before breaking it so the drop does not fall into the void.",
+    "url": "https://minecraft.wiki/w/Dragon_Head"
+  },
+  {
+    "items": [
+      "dragon_egg"
+    ],
+    "type": "special",
+    "zh": "Java 版首次击败末影龙后，龙蛋会出现在返回传送门上。直接点击会传送，可在安全位置用活塞取下。",
+    "en": "Appears on the exit portal after the first dragon kill in Java. It teleports when clicked. Use a piston at a safe location.",
+    "url": "https://minecraft.wiki/w/Dragon_Egg"
+  },
+  {
+    "items": [
+      "dragon_breath"
+    ],
+    "type": "special",
+    "zh": "末影龙喷出紫色区域效果云时，拿空玻璃瓶对云使用。站在边缘避免持续伤害。",
+    "en": "Use empty glass bottles on the dragon’s purple area effect cloud. Stay at its edge to limit damage.",
+    "url": "https://minecraft.wiki/w/Dragon%27s_Breath"
+  },
+  {
+    "items": [
+      "potion"
+    ],
+    "type": "process",
+    "zh": "空玻璃瓶装水得到水瓶。用烈焰粉给酿造台供能，多数药水先用下界疣酿粗制的药水，再加效果原料。",
+    "en": "Fill glass bottles with water. Fuel a brewing stand with blaze powder. Most effects start with Nether wart, then an effect ingredient.",
+    "url": "https://minecraft.wiki/w/Brewing"
+  },
+  {
+    "items": [
+      "splash_potion"
+    ],
+    "type": "process",
+    "zh": "在酿造台中给相应药水加入火药，转为喷溅药水。一次可处理最多 3 瓶。",
+    "en": "Brew the matching potion with gunpowder in a brewing stand. One batch can process up to three bottles.",
+    "url": "https://minecraft.wiki/w/Brewing"
+  },
+  {
+    "items": [
+      "lingering_potion"
+    ],
+    "type": "process",
+    "zh": "用酿造台给对应的喷溅药水加龙息，得到滞留药水。",
+    "en": "Brew the matching splash potion with dragon’s breath for a lingering potion.",
+    "url": "https://minecraft.wiki/w/Brewing"
+  },
+  {
+    "items": [
+      "tipped_arrow"
+    ],
+    "type": "process",
+    "zh": "工作台中央放对应的滞留药水，周围放 8 支箭，产出 8 支相同效果的药箭。",
+    "en": "Surround a matching lingering potion with eight arrows in a crafting table to make eight tipped arrows.",
+    "url": "https://minecraft.wiki/w/Tipped_Arrow"
+  },
+  {
+    "items": [
+      "filled_map"
+    ],
+    "type": "process",
+    "zh": "在目标地区使用空地图得到已填写的地图。要复制同一张地图，用制图台配空地图。",
+    "en": "Use an empty map in the target area. To duplicate a specific map, combine it with an empty map at a cartography table.",
+    "url": "https://minecraft.wiki/w/Map"
+  },
+  {
+    "items": [
+      "written_book"
+    ],
+    "type": "process",
+    "zh": "在书与笔中写入内容，再签名成书。签名后无法继续编辑，复制时需要原书。",
+    "en": "Write in a book and quill and sign it. Signed books cannot be edited, and copying requires a source book.",
+    "url": "https://minecraft.wiki/w/Written_book"
+  },
+  {
+    "items": [
+      "firework_star"
+    ],
+    "type": "process",
+    "zh": "火药配至少一种染料制作烟火之星。特殊形状、闪烁与踪迹另需对应材料。",
+    "en": "Combine gunpowder with at least one dye. Specific shapes, twinkle and trails require additional ingredients.",
+    "url": "https://minecraft.wiki/w/Firework_Star"
+  },
+  {
+    "items": [
+      "suspicious_stew"
+    ],
+    "type": "process",
+    "zh": "用碗、红蘑菇、棕蘑菇和一朵可用小花合成。不同花的效果不同，也可能有负面效果。",
+    "en": "Combine a bowl, both mushrooms and a suitable small flower. The flower determines the effect, which can be harmful.",
+    "url": "https://minecraft.wiki/w/Suspicious_stew"
+  },
+  {
+    "items": [
+      "black_shulker_box",
+      "blue_shulker_box",
+      "brown_shulker_box",
+      "cyan_shulker_box",
+      "gray_shulker_box",
+      "green_shulker_box",
+      "light_blue_shulker_box",
+      "light_gray_shulker_box",
+      "lime_shulker_box",
+      "magenta_shulker_box",
+      "orange_shulker_box",
+      "pink_shulker_box",
+      "purple_shulker_box",
+      "red_shulker_box",
+      "white_shulker_box",
+      "yellow_shulker_box"
+    ],
+    "type": "process",
+    "zh": "把潜影盒与对应染料一起合成，或给已有颜色的盒子重新染色。先确认盒中物品。",
+    "en": "Craft a shulker box with the matching dye. A colored box can be dyed again. Check its contents first.",
+    "url": "https://minecraft.wiki/w/Shulker_Box"
+  },
+  {
+    "items": [
+      "archer_pottery_sherd",
+      "miner_pottery_sherd",
+      "prize_pottery_sherd",
+      "skull_pottery_sherd"
+    ],
+    "type": "loot",
+    "zh": "在沙漠神殿的隐藏房间用刷子清理可疑的沙子。先处理陷阱，别让沙子下落。",
+    "en": "Brush suspicious sand in the hidden desert pyramid room. Secure the trap first and keep the sand supported.",
+    "url": "https://minecraft.wiki/w/Pottery_sherd"
+  },
+  {
+    "items": [
+      "arms_up_pottery_sherd",
+      "brewer_pottery_sherd"
+    ],
+    "type": "loot",
+    "zh": "在沙漠水井底部寻找可疑的沙子，用刷子挖掘，别用锹挖掉。",
+    "en": "Brush suspicious sand at the bottom of desert wells. Do not shovel it away.",
+    "url": "https://minecraft.wiki/w/Pottery_sherd"
+  },
+  {
+    "items": [
+      "blade_pottery_sherd",
+      "explorer_pottery_sherd",
+      "mourner_pottery_sherd",
+      "plenty_pottery_sherd"
+    ],
+    "type": "loot",
+    "zh": "到冷水海底废墟，在水下用刷子清理可疑的沙砾。暖水废墟的陶片种类不同。",
+    "en": "Brush suspicious gravel in cold ocean ruins. Warm ruins have a different set of sherds.",
+    "url": "https://minecraft.wiki/w/Pottery_sherd"
+  },
+  {
+    "items": [
+      "angler_pottery_sherd",
+      "shelter_pottery_sherd",
+      "snort_pottery_sherd"
+    ],
+    "type": "loot",
+    "zh": "到暖水海底废墟，在水下用刷子清理可疑的沙子。冷水废墟的陶片种类不同。",
+    "en": "Brush suspicious sand in warm ocean ruins. Cold ruins have a different set of sherds.",
+    "url": "https://minecraft.wiki/w/Pottery_sherd"
+  },
+  {
+    "items": [
+      "burn_pottery_sherd",
+      "danger_pottery_sherd",
+      "friend_pottery_sherd",
+      "heart_pottery_sherd",
+      "heartbreak_pottery_sherd",
+      "howl_pottery_sherd",
+      "sheaf_pottery_sherd"
+    ],
+    "type": "loot",
+    "zh": "在古迹废墟刷取可疑的沙砾。此类陶片来自稀有考古掉落，未必每次都能找到。",
+    "en": "Brush suspicious gravel in trail ruins. These sherds belong to the rare archaeology loot pool.",
+    "url": "https://minecraft.wiki/w/Trail_Ruins"
+  },
+  {
+    "items": [
+      "music_disc_11",
+      "music_disc_13",
+      "music_disc_blocks",
+      "music_disc_cat",
+      "music_disc_chirp",
+      "music_disc_far",
+      "music_disc_mall",
+      "music_disc_mellohi",
+      "music_disc_stal",
+      "music_disc_strad",
+      "music_disc_wait",
+      "music_disc_ward"
+    ],
+    "type": "mob",
+    "zh": "让骷髅或流浪者射杀苦力怕，有机会得到这张唱片。掉落从 12 种中随机选取。",
+    "en": "A skeleton or stray killing a creeper produces one of twelve possible discs at random.",
+    "url": "https://minecraft.wiki/w/Music_Disc"
+  },
+  {
+    "items": [
+      "music_disc_13",
+      "music_disc_cat"
+    ],
+    "type": "loot",
+    "zh": "可搜地牢、林地府邸和远古城市的宝箱。",
+    "en": "Look in dungeon, woodland mansion and ancient city chests.",
+    "url": "https://minecraft.wiki/w/Music_Disc"
+  },
+  {
+    "items": [
+      "music_disc_otherside"
+    ],
+    "type": "loot",
+    "zh": "在地牢、要塞走廊或远古城市的箱子中寻找。",
+    "en": "Search dungeon, stronghold corridor and ancient city chests.",
+    "url": "https://minecraft.wiki/w/Music_Disc"
+  },
+  {
+    "items": [
+      "music_disc_pigstep"
+    ],
+    "type": "loot",
+    "zh": "在下界堡垒遗迹的普通箱子里寻找，击败苦力怕不会掉这张唱片。",
+    "en": "Look in generic bastion remnant chests. Creepers cannot drop this disc.",
+    "url": "https://minecraft.wiki/w/Music_Disc"
+  },
+  {
+    "items": [
+      "music_disc_relic"
+    ],
+    "type": "loot",
+    "zh": "在古迹废墟用刷子清理可疑的沙砾，稀有考古物里可能有这张唱片。",
+    "en": "Brush suspicious gravel in trail ruins for a chance at this rare archaeology find.",
+    "url": "https://minecraft.wiki/w/Music_Disc"
+  },
+  {
+    "items": [
+      "music_disc_5"
+    ],
+    "type": "process",
+    "zh": "去远古城市收集 9 个同种唱片残片，在工作台合成。",
+    "en": "Collect nine matching disc fragments in ancient cities and combine them at a crafting table.",
+    "url": "https://minecraft.wiki/w/Music_Disc"
+  },
+  {
+    "items": [
+      "netherite_upgrade_smithing_template"
+    ],
+    "type": "loot",
+    "zh": "去堡垒遗迹找首张，优先搜藏宝室。原模板、7 颗钻石和 1 块下界岩可复制出 2 张。",
+    "en": "Find the first in a bastion, preferably a treasure room. Combine a template, seven diamonds and netherrack to make two.",
+    "url": "https://minecraft.wiki/w/Netherite_Upgrade_Smithing_Template"
+  },
+  {
+    "items": [
+      "tide_armor_trim_smithing_template"
+    ],
+    "type": "mob",
+    "zh": "远古守卫者有 20% 概率掉落潮汐模板，抢夺不提高概率。复制需原模板、7 颗钻石和海晶石。",
+    "en": "Elder guardians have a 20% chance to drop Tide, unaffected by Looting. Copy with the original, seven diamonds and prismarine.",
+    "url": "https://minecraft.wiki/w/Tide_Armor_Trim"
+  },
+  {
+    "items": [
+      "silence_armor_trim_smithing_template",
+      "ward_armor_trim_smithing_template"
+    ],
+    "type": "loot",
+    "zh": "在远古城市箱子里找首张。复制需要同款模板、7 颗钻石和深板岩圆石。",
+    "en": "Search ancient city chests. Copy with a matching template, seven diamonds and cobbled deepslate.",
+    "url": "https://minecraft.wiki/w/Ward_Armor_Trim"
+  },
+  {
+    "items": [
+      "host_armor_trim_smithing_template",
+      "raiser_armor_trim_smithing_template",
+      "shaper_armor_trim_smithing_template",
+      "wayfinder_armor_trim_smithing_template"
+    ],
+    "type": "loot",
+    "zh": "在古迹废墟用刷子清理可疑的沙砾。得到首张后，可用原模板、7 颗钻石和陶瓦复制。",
+    "en": "Brush suspicious gravel in trail ruins. Copy the first template with seven diamonds and terracotta.",
+    "url": "https://minecraft.wiki/w/Wayfinder_Armor_Trim"
+  },
+  {
+    "items": [
+      "coast_armor_trim_smithing_template"
+    ],
+    "type": "loot",
+    "zh": "海岸模板在沉船箱里。复制需要原模板、7 颗钻石和圆石。",
+    "en": "Look in shipwreck chests. Copy Coast with the original, seven diamonds and cobblestone.",
+    "url": "https://minecraft.wiki/w/Coast_Armor_Trim"
+  },
+  {
+    "items": [
+      "dune_armor_trim_smithing_template"
+    ],
+    "type": "loot",
+    "zh": "沙丘模板在沙漠神殿宝箱里。复制需要原模板、7 颗钻石和砂岩。",
+    "en": "Look in desert pyramid chests. Copy Dune with the original, seven diamonds and sandstone.",
+    "url": "https://minecraft.wiki/w/Smithing_Template"
+  },
+  {
+    "items": [
+      "eye_armor_trim_smithing_template"
+    ],
+    "type": "loot",
+    "zh": "眼眸模板在要塞图书馆或走廊箱里。复制需要原模板、7 颗钻石和末地石。",
+    "en": "Look in stronghold libraries and corridors. Copy Eye with the original, seven diamonds and end stone.",
+    "url": "https://minecraft.wiki/w/Eye_Armor_Trim"
+  },
+  {
+    "items": [
+      "rib_armor_trim_smithing_template"
+    ],
+    "type": "loot",
+    "zh": "肋骨模板在下界要塞箱里。复制需要原模板、7 颗钻石和下界岩。",
+    "en": "Look in Nether fortress chests. Copy Rib with the original, seven diamonds and netherrack.",
+    "url": "https://minecraft.wiki/w/Smithing_Template"
+  },
+  {
+    "items": [
+      "sentry_armor_trim_smithing_template"
+    ],
+    "type": "loot",
+    "zh": "哨兵模板在掠夺者前哨站箱里。复制需要原模板、7 颗钻石和圆石。",
+    "en": "Look in pillager outposts. Copy Sentry with the original, seven diamonds and cobblestone.",
+    "url": "https://minecraft.wiki/w/Smithing_Template"
+  },
+  {
+    "items": [
+      "snout_armor_trim_smithing_template"
+    ],
+    "type": "loot",
+    "zh": "猪鼻模板在堡垒遗迹箱里。复制需要原模板、7 颗钻石和黑石。",
+    "en": "Look in bastion remnant chests. Copy Snout with the original, seven diamonds and blackstone.",
+    "url": "https://minecraft.wiki/w/Smithing_Template"
+  },
+  {
+    "items": [
+      "spire_armor_trim_smithing_template"
+    ],
+    "type": "loot",
+    "zh": "尖塔模板在末地城宝箱里。复制需要原模板、7 颗钻石和紫珀块。",
+    "en": "Look in End city chests. Copy Spire with the original, seven diamonds and a purpur block.",
+    "url": "https://minecraft.wiki/w/Smithing_Template"
+  },
+  {
+    "items": [
+      "vex_armor_trim_smithing_template"
+    ],
+    "type": "loot",
+    "zh": "恼鬼模板在林地府邸箱里。复制需要原模板、7 颗钻石和圆石。",
+    "en": "Look in woodland mansions. Copy Vex with the original, seven diamonds and cobblestone.",
+    "url": "https://minecraft.wiki/w/Vex_Armor_Trim"
+  },
+  {
+    "items": [
+      "wild_armor_trim_smithing_template"
+    ],
+    "type": "loot",
+    "zh": "荒野模板在丛林神庙箱里。复制需要原模板、7 颗钻石和苔石。",
+    "en": "Look in jungle temples. Copy Wild with the original, seven diamonds and mossy cobblestone.",
+    "url": "https://minecraft.wiki/w/Smithing_Template"
+  },
+  {
+    "items": [
+      "netherite_axe",
+      "netherite_boots",
+      "netherite_chestplate",
+      "netherite_helmet",
+      "netherite_hoe",
+      "netherite_leggings",
+      "netherite_pickaxe",
+      "netherite_shovel",
+      "netherite_sword"
+    ],
+    "type": "process",
+    "zh": "锻造台依次放入下界合金升级模板、对应的钻石装备和 1 个下界合金锭。每升级一件消耗 1 张模板。",
+    "en": "Use a smithing table with a Netherite Upgrade template, the matching diamond item and one netherite ingot. Each upgrade consumes a template.",
+    "url": "https://minecraft.wiki/w/Smithing_Table"
+  },
+  {
+    "items": [
+      "raw_copper_block"
+    ],
+    "type": "wild",
+    "zh": "主世界的铜矿脉常伴随花岗岩，其中可能夹有整块粗铜。至少用石镐，每块可拆回 9 个粗铜。",
+    "en": "Look for granite-rich copper veins. Mine raw copper blocks with at least stone tier and unpack each into nine raw copper.",
+    "url": "https://minecraft.wiki/w/Block_of_Raw_Copper"
+  },
+  {
+    "items": [
+      "raw_iron_block"
+    ],
+    "type": "wild",
+    "zh": "主世界深层铁矿脉常伴随凝灰岩，其中可能夹有整块粗铁。至少用石镐，每块可拆出 9 个粗铁。",
+    "en": "Deep iron veins with tuff can contain raw iron blocks. Use at least stone tier. Each block unpacks into nine raw iron.",
+    "url": "https://minecraft.wiki/w/Block_of_Raw_Iron"
+  },
+  {
+    "items": [
+      "iron_ingot"
+    ],
+    "type": "process",
+    "zh": "通常先用时运镐收粗铁，再用熔炉或高炉冶炼。有现成的铁粒或铁块时，可先在工作台换算。",
+    "en": "Smelt raw iron in a furnace or blast furnace. Check for spare nuggets and blocks before mining more.",
+    "url": "https://minecraft.wiki/w/Iron_Ingot"
+  },
+  {
+    "items": [
+      "copper_ingot"
+    ],
+    "type": "process",
+    "zh": "用时运镐收粗铜，再在熔炉或高炉中冶炼。库存中的铜块也可拆成铜锭。",
+    "en": "Use Fortune to gather raw copper, then smelt it in a furnace or blast furnace. Existing copper blocks can be unpacked.",
+    "url": "https://minecraft.wiki/w/Copper_Ore"
+  },
+  {
+    "items": [
+      "gold_ingot"
+    ],
+    "type": "process",
+    "zh": "主世界熔炼粗金。在下界有精准采集时可整块挖下界金矿石，熔炼 1 块得 1 个金锭。",
+    "en": "Smelt raw gold in the Overworld. Each Nether gold ore block collected with Silk Touch also smelts into one ingot.",
+    "url": "https://minecraft.wiki/w/Nether_Gold_Ore"
+  },
+  {
+    "items": [
+      "netherite_scrap"
+    ],
+    "type": "process",
+    "zh": "远古残骸放熔炉或高炉，1 块熔出 1 份下界合金碎片。",
+    "en": "Smelt one ancient debris in a furnace or blast furnace for one netherite scrap.",
+    "url": "https://minecraft.wiki/w/Ancient_Debris"
+  },
+  {
+    "items": [
+      "netherite_ingot"
+    ],
+    "type": "process",
+    "zh": "4 份下界合金碎片配 4 个金锭合成 1 个下界合金锭。升级装备还需要单独的升级模板。",
+    "en": "Combine four scraps with four gold ingots for one netherite ingot. Upgrading equipment also consumes a separate template.",
+    "url": "https://minecraft.wiki/w/Netherite_Ingot"
+  },
+  {
+    "items": [
+      "redstone"
+    ],
+    "type": "trade",
+    "zh": "牧师可出售红石粉。附近没有矿或尚未有铁镐时，可以先查看村庄交易。",
+    "en": "Clerics can sell redstone dust. Check village offers if ore or an iron pickaxe is unavailable.",
+    "url": "https://minecraft.wiki/w/Cleric"
+  },
+  {
+    "items": [
+      "dripstone_block"
+    ],
+    "type": "wild",
+    "zh": "用镐采溶洞中的滴水石块。也可用 4 个滴水石锥合成一块，整块不能拆回石锥。",
+    "en": "Mine dripstone blocks in dripstone caves or craft one from four tips. The block cannot be unpacked into tips.",
+    "url": "https://minecraft.wiki/w/Dripstone_Block"
+  },
+  {
+    "items": [
+      "amethyst_block",
+      "calcite",
+      "smooth_basalt"
+    ],
+    "type": "wild",
+    "zh": "紫水晶洞从外到内依次是平滑玄武岩、方解石和紫水晶块。用镐采，避开有裂纹的紫水晶母岩。",
+    "en": "Geodes have smooth basalt outside, calcite in the middle and amethyst inside. Mine with a pickaxe, preserving cracked budding blocks.",
+    "url": "https://minecraft.wiki/w/Amethyst_Geode"
+  },
+  {
+    "items": [
+      "moss_carpet"
+    ],
+    "type": "grow",
+    "zh": "用骨粉扩繁苔藓块时，表面可能长出覆地苔藓。2 个苔藓块也可合成 3 个覆地苔藓。",
+    "en": "Bone meal on moss can produce a carpet on top. Two moss blocks also craft into three carpets.",
+    "url": "https://minecraft.wiki/w/Moss_Block"
+  },
+  {
+    "items": [
+      "mossy_cobblestone",
+      "mossy_stone_bricks"
+    ],
+    "type": "process",
+    "zh": "普通圆石或石砖配苔藓块就能加工，也可用藤蔓替代苔藓。采藤蔓需剪刀。",
+    "en": "Combine the base material with moss or a vine. Bring shears if collecting vines.",
+    "url": "https://minecraft.wiki/w/Mossy_Cobblestone"
+  },
+  {
+    "items": [
+      "soul_soil"
+    ],
+    "type": "process",
+    "zh": "有灵魂沙但缺灵魂土时，可用灵魂沙做灵魂营火，再用不带精准采集的工具拆掉得到灵魂土。",
+    "en": "If you have soul sand, craft a soul campfire with it and break the campfire without Silk Touch for soul soil.",
+    "url": "https://minecraft.wiki/w/Soul_Campfire"
+  },
+  {
+    "items": [
+      "magma_block"
+    ],
+    "type": "wild",
+    "zh": "在下界或水下向下的气泡柱底部找岩浆块，用镐采。小心烫伤和向下的水流。",
+    "en": "Look in the Nether or under downward bubble columns. Use a pickaxe and avoid standing on magma or being pulled under.",
+    "url": "https://minecraft.wiki/w/Magma_Block"
+  },
+  {
+    "items": [
+      "prismarine",
+      "dark_prismarine",
+      "prismarine_bricks"
+    ],
+    "type": "wild",
+    "zh": "海底神殿有这些海晶石墙体，需用镐。先考虑远古守卫者的挖掘疲劳和水下呼吸。",
+    "en": "Mine ocean monument walls with a pickaxe. Prepare for elder guardian Mining Fatigue and underwater breathing.",
+    "url": "https://minecraft.wiki/w/Prismarine"
+  },
+  {
+    "items": [
+      "sandstone",
+      "red_sandstone"
+    ],
+    "type": "process",
+    "zh": "4 份对应颜色的沙子可合成 1 块砂岩。沙漠里也能直接用镐采浅色砂岩。",
+    "en": "Craft one block from four matching sand or red sand. Ordinary sandstone can also be mined under desert sand.",
+    "url": "https://minecraft.wiki/w/Sandstone"
+  },
+  {
+    "items": [
+      "terracotta",
+      "white_terracotta",
+      "yellow_terracotta",
+      "orange_terracotta",
+      "red_terracotta",
+      "brown_terracotta",
+      "light_gray_terracotta"
+    ],
+    "type": "wild",
+    "zh": "恶地的层状岩壁里可直接采到这些陶瓦，需用镐。也可先熔炼黏土块获得原色陶瓦，再染色。",
+    "en": "Mine exposed bands in badlands with a pickaxe. Another option is to smelt clay blocks and dye the terracotta.",
+    "url": "https://minecraft.wiki/w/Terracotta"
+  },
+  {
+    "items": [
+      "black_glazed_terracotta",
+      "blue_glazed_terracotta",
+      "brown_glazed_terracotta",
+      "cyan_glazed_terracotta",
+      "gray_glazed_terracotta",
+      "green_glazed_terracotta",
+      "light_blue_glazed_terracotta",
+      "light_gray_glazed_terracotta",
+      "lime_glazed_terracotta",
+      "magenta_glazed_terracotta",
+      "orange_glazed_terracotta",
+      "pink_glazed_terracotta",
+      "purple_glazed_terracotta",
+      "red_glazed_terracotta",
+      "white_glazed_terracotta",
+      "yellow_glazed_terracotta"
+    ],
+    "type": "process",
+    "zh": "先制作或采集对应颜色的陶瓦，再放熔炉烧制。已有的带釉陶瓦要用镐采。",
+    "en": "Get terracotta in the matching color, then smelt it in a furnace. Use a pickaxe to collect glazed blocks.",
+    "url": "https://minecraft.wiki/w/Terracotta"
+  },
+  {
+    "items": [
+      "black_concrete_powder",
+      "blue_concrete_powder",
+      "brown_concrete_powder",
+      "cyan_concrete_powder",
+      "gray_concrete_powder",
+      "green_concrete_powder",
+      "light_blue_concrete_powder",
+      "light_gray_concrete_powder",
+      "lime_concrete_powder",
+      "magenta_concrete_powder",
+      "orange_concrete_powder",
+      "pink_concrete_powder",
+      "purple_concrete_powder",
+      "red_concrete_powder",
+      "white_concrete_powder",
+      "yellow_concrete_powder"
+    ],
+    "type": "process",
+    "zh": "4 份沙子、4 份沙砾和 1 份对应染料合出 8 份粉末。红沙不能替代沙子，粉末接触水就会凝固。",
+    "en": "Use four sand, four gravel and one dye for eight powder. Red sand cannot substitute. Keep the powder away from water.",
+    "url": "https://minecraft.wiki/w/Concrete_Powder"
+  },
+  {
+    "items": [
+      "waxed_copper_block",
+      "waxed_cut_copper",
+      "waxed_cut_copper_slab",
+      "waxed_cut_copper_stairs",
+      "waxed_exposed_copper",
+      "waxed_exposed_cut_copper",
+      "waxed_exposed_cut_copper_slab",
+      "waxed_exposed_cut_copper_stairs",
+      "waxed_oxidized_copper",
+      "waxed_oxidized_cut_copper",
+      "waxed_oxidized_cut_copper_slab",
+      "waxed_oxidized_cut_copper_stairs",
+      "waxed_weathered_copper",
+      "waxed_weathered_cut_copper",
+      "waxed_weathered_cut_copper_slab",
+      "waxed_weathered_cut_copper_stairs"
+    ],
+    "type": "process",
+    "zh": "等铜材达到目标氧化程度，再用蜜脾打蜡固定颜色。拿斧右键可先去蜡，再逐级刮除氧化层。",
+    "en": "Wax copper at the desired oxidation stage using honeycomb. An axe removes wax first, then one oxidation stage per use.",
+    "url": "https://minecraft.wiki/w/Copper"
+  },
+  {
+    "items": [
+      "black_stained_glass",
+      "black_stained_glass_pane",
+      "blue_stained_glass",
+      "blue_stained_glass_pane",
+      "brown_stained_glass",
+      "brown_stained_glass_pane",
+      "cyan_stained_glass",
+      "cyan_stained_glass_pane",
+      "glass",
+      "glass_pane",
+      "gray_stained_glass",
+      "gray_stained_glass_pane",
+      "green_stained_glass",
+      "green_stained_glass_pane",
+      "light_blue_stained_glass",
+      "light_blue_stained_glass_pane",
+      "light_gray_stained_glass",
+      "light_gray_stained_glass_pane",
+      "lime_stained_glass",
+      "lime_stained_glass_pane",
+      "magenta_stained_glass",
+      "magenta_stained_glass_pane",
+      "orange_stained_glass",
+      "orange_stained_glass_pane",
+      "pink_stained_glass",
+      "pink_stained_glass_pane",
+      "purple_stained_glass",
+      "purple_stained_glass_pane",
+      "red_stained_glass",
+      "red_stained_glass_pane",
+      "white_stained_glass",
+      "white_stained_glass_pane",
+      "yellow_stained_glass",
+      "yellow_stained_glass_pane"
+    ],
+    "type": "tool",
+    "zh": "回收玻璃块或玻璃板需精准采集。缺工具时可熔炼沙子做普通玻璃，再加工或染色。",
+    "en": "Recover glass blocks and panes with Silk Touch. Without it, smelt sand to make glass, then shape or dye it.",
+    "url": "https://minecraft.wiki/w/Glass"
+  },
+  {
+    "items": [
+      "tinted_glass"
+    ],
+    "type": "tool",
+    "zh": "遮光玻璃可以直接采回，无需精准采集。新制时用普通玻璃配紫水晶碎片。",
+    "en": "Tinted glass drops intact without Silk Touch. Craft more from regular glass and amethyst shards.",
+    "url": "https://minecraft.wiki/w/Glass"
+  },
+  {
+    "items": [
+      "book",
+      "bookshelf"
+    ],
+    "type": "tool",
+    "zh": "普通书架用精准采集能保留书架，否则掉 3 本书。合成书要纸和皮革。",
+    "en": "Use Silk Touch to keep a regular bookshelf intact. Otherwise it drops three books. Craft books with paper and leather.",
+    "url": "https://minecraft.wiki/w/Bookshelf"
+  },
+  {
+    "items": [
+      "lodestone"
+    ],
+    "type": "loot",
+    "zh": "堡垒遗迹的桥梁箱子里有磁石。找到现成磁石可省下 1 个下界合金锭。",
+    "en": "Look in bastion bridge chests for a lodestone to save the netherite ingot required for crafting.",
+    "url": "https://minecraft.wiki/w/Lodestone"
+  },
+  {
+    "items": [
+      "rail"
+    ],
+    "type": "wild",
+    "zh": "废弃矿井中常有普通铁轨，用镐回收，先看下方是否悬空。",
+    "en": "Look for ordinary rails in mineshafts. Check for open shafts below before collecting with a pickaxe.",
+    "url": "https://minecraft.wiki/w/Mineshaft"
+  },
+  {
+    "items": [
+      "hay_block",
+      "wheat"
+    ],
+    "type": "process",
+    "zh": "村庄有时能找到干草捆，用锄收取后每捆可拆出 9 个小麦。",
+    "en": "Hay bales can be found in villages. Use a hoe and unpack each bale into nine wheat.",
+    "url": "https://minecraft.wiki/w/Hay_Bale"
+  },
+  {
+    "items": [
+      "charcoal",
+      "torch"
+    ],
+    "type": "process",
+    "zh": "把原木或木头放进熔炉烧成木炭，可替代煤炭做火把。1 份煤炭或木炭配 1 根木棍可做 4 支。",
+    "en": "Smelt logs or wood into charcoal. One charcoal or coal and a stick craft four torches.",
+    "url": "https://minecraft.wiki/w/Charcoal"
+  },
+  {
+    "items": [
+      "dried_kelp",
+      "dried_kelp_block"
+    ],
+    "type": "process",
+    "zh": "海带可放在营火、烟熏炉或熔炉加工。9 份干海带合成 1 块，作燃料最多可烧 20 件。",
+    "en": "Cook kelp on a campfire, in a smoker or in a furnace. Nine pieces make one block, enough fuel for 20 smelts.",
+    "url": "https://minecraft.wiki/w/Dried_Kelp_Block"
+  },
+  {
+    "items": [
+      "glass_bottle"
+    ],
+    "type": "process",
+    "zh": "装水、蜂蜜或龙息都要空玻璃瓶。3 块玻璃能做 3 个瓶，喝完多数药水还能收回空瓶。",
+    "en": "Use empty bottles for water, honey and dragon’s breath. Three glass blocks make three bottles. Drinking potions returns the bottle.",
+    "url": "https://minecraft.wiki/w/Glass_Bottle"
+  },
+  {
+    "items": [
+      "black_dye"
+    ],
+    "type": "process",
+    "zh": "普通墨囊或凋灵玫瑰都能制黑色染料。荧光墨囊不能替代普通墨囊。",
+    "en": "Use an ink sac or a wither rose. Glow ink sacs do not make black dye.",
+    "url": "https://minecraft.wiki/w/Black_Dye"
+  },
+  {
+    "items": [
+      "white_dye"
+    ],
+    "type": "process",
+    "zh": "骨粉或铃兰均可制作白色染料。缺骨头时可先用堆肥桶。",
+    "en": "Use bone meal or lily of the valley. Compost plants if bones are scarce.",
+    "url": "https://minecraft.wiki/w/Dye"
+  },
+  {
+    "items": [
+      "gray_dye"
+    ],
+    "type": "process",
+    "zh": "黑色和白色染料各 1 份，混成 2 份灰色染料。",
+    "en": "Mix one black and one white dye to make two gray dye.",
+    "url": "https://minecraft.wiki/w/Dye"
+  },
+  {
+    "items": [
+      "light_gray_dye"
+    ],
+    "type": "process",
+    "zh": "蓝花美耳草、滨菊或白色郁金香都能做淡灰色染料。灰色加白色染料也可以。",
+    "en": "Use azure bluet, oxeye daisy or white tulip. Gray plus white dye is another option.",
+    "url": "https://minecraft.wiki/w/Dye"
+  },
+  {
+    "items": [
+      "brown_dye"
+    ],
+    "type": "process",
+    "zh": "在丛林采成熟可可果。留 1 颗可可豆补种，其余每颗制 1 份棕色染料。",
+    "en": "Gather mature cocoa pods in jungles. Replant one bean and use each spare bean for one brown dye.",
+    "url": "https://minecraft.wiki/w/Brown_Dye"
+  },
+  {
+    "items": [
+      "blue_dye"
+    ],
+    "type": "process",
+    "zh": "矢车菊和青金石都能做蓝色染料。需要留青金石附魔时，优先找花。",
+    "en": "Use cornflowers or lapis lazuli. Prefer flowers when saving lapis for enchanting.",
+    "url": "https://minecraft.wiki/w/Dye"
+  },
+  {
+    "items": [
+      "light_blue_dye"
+    ],
+    "type": "process",
+    "zh": "可用沼泽里的兰花直接制作，或把白色和蓝色染料各 1 份混成 2 份淡蓝色染料。",
+    "en": "Use a blue orchid from a swamp, or mix blue and white dye for two light blue dye.",
+    "url": "https://minecraft.wiki/w/Blue_Orchid"
+  },
+  {
+    "items": [
+      "cyan_dye"
+    ],
+    "type": "process",
+    "zh": "蓝色和绿色染料可混成青色染料。1 株成熟瓶子草也能制 2 份。",
+    "en": "Mix blue and green dye, or use one mature pitcher plant for two cyan dye.",
+    "url": "https://minecraft.wiki/w/Cyan_Dye"
+  },
+  {
+    "items": [
+      "green_dye"
+    ],
+    "type": "process",
+    "zh": "将仙人掌放入熔炉烧制。Java 1.20.1 没有用蓝色和黄色混成绿色的原版配方。",
+    "en": "Smelt cactus in a furnace. Java 1.20.1 has no vanilla recipe mixing blue and yellow into green.",
+    "url": "https://minecraft.wiki/w/Green_Dye"
+  },
+  {
+    "items": [
+      "lime_dye"
+    ],
+    "type": "process",
+    "zh": "绿色与白色染料可混出黄绿色。也能把海泡菜放入熔炉烧制。",
+    "en": "Mix green and white dye, or smelt sea pickles for lime dye.",
+    "url": "https://minecraft.wiki/w/Lime_Dye"
+  },
+  {
+    "items": [
+      "red_dye"
+    ],
+    "type": "process",
+    "zh": "虞美人、红色郁金香或甜菜根各做 1 份，玫瑰丛可做 2 份。大量需要时用骨粉复制玫瑰丛。",
+    "en": "Use a poppy, red tulip or beetroot for one dye. A rose bush yields two and can be duplicated with bone meal.",
+    "url": "https://minecraft.wiki/w/Red_Dye"
+  },
+  {
+    "items": [
+      "orange_dye"
+    ],
+    "type": "process",
+    "zh": "红色与黄色染料可混出橙色。橙色郁金香和火把花也可以直接制成橙色染料。",
+    "en": "Mix red and yellow dye or use an orange tulip or torchflower directly.",
+    "url": "https://minecraft.wiki/w/Orange_Dye"
+  },
+  {
+    "items": [
+      "yellow_dye"
+    ],
+    "type": "process",
+    "zh": "蒲公英做 1 份，向日葵做 2 份。对向日葵施骨粉可持续取花。",
+    "en": "Use one dandelion for one dye or a sunflower for two. Bone meal can duplicate sunflowers.",
+    "url": "https://minecraft.wiki/w/Yellow_Dye"
+  },
+  {
+    "items": [
+      "pink_dye"
+    ],
+    "type": "process",
+    "zh": "粉红色花簇、粉红色郁金香或牡丹都能制粉红色染料，也可混合红色与白色。",
+    "en": "Use pink petals, pink tulips or peonies. Red plus white dye is another route.",
+    "url": "https://minecraft.wiki/w/Pink_Dye"
+  },
+  {
+    "items": [
+      "magenta_dye"
+    ],
+    "type": "process",
+    "zh": "绒球葱或丁香可直接制品红色染料。也可用紫色和粉红色染料混合。",
+    "en": "Use allium or lilac, or mix purple and pink dye.",
+    "url": "https://minecraft.wiki/w/Magenta_Dye"
+  },
+  {
+    "items": [
+      "purple_dye"
+    ],
+    "type": "process",
+    "zh": "红色和蓝色染料各 1 份制 2 份紫色染料，可先用虞美人和矢车菊分别制染料。",
+    "en": "Mix one red and one blue dye for two purple dye. Poppies and cornflowers supply both colors.",
+    "url": "https://minecraft.wiki/w/Purple_Dye"
+  },
+  {
+    "items": [
+      "black_banner",
+      "blue_banner",
+      "brown_banner",
+      "cyan_banner",
+      "gray_banner",
+      "green_banner",
+      "light_blue_banner",
+      "light_gray_banner",
+      "lime_banner",
+      "magenta_banner",
+      "orange_banner",
+      "pink_banner",
+      "purple_banner",
+      "red_banner",
+      "white_banner",
+      "yellow_banner"
+    ],
+    "type": "process",
+    "zh": "先用 6 块同色羊毛和 1 根木棍制作素色旗帜，再用织布机、染料和所需图案逐层装饰。",
+    "en": "Use six matching wool blocks and one stick for a plain banner. Add layers with a loom, dyes and the required patterns.",
+    "url": "https://minecraft.wiki/w/Loom"
+  },
+  {
+    "items": [
+      "black_bed",
+      "blue_bed",
+      "brown_bed",
+      "cyan_bed",
+      "gray_bed",
+      "green_bed",
+      "light_blue_bed",
+      "light_gray_bed",
+      "lime_bed",
+      "magenta_bed",
+      "orange_bed",
+      "pink_bed",
+      "purple_bed",
+      "red_bed",
+      "white_bed",
+      "yellow_bed"
+    ],
+    "type": "process",
+    "zh": "原版配方要 3 块同色羊毛和 3 块木板。只有白羊时，可先染羊再剪毛，或给成品床染色。",
+    "en": "Use three matching wool blocks and three planks. Dye a sheep before shearing, or dye an existing bed.",
+    "url": "https://minecraft.wiki/w/Dye"
+  },
+  {
+    "items": [
+      "crafting_table",
+      "chest"
+    ],
+    "type": "process",
+    "zh": "普通原木可制 4 块木板。背包中用 4 块木板做工作台，再用 8 块木板围一圈做箱子。不同木板可混用。",
+    "en": "A regular log makes four planks. Use four planks for a crafting table and eight in a ring for a chest. Different planks can mix.",
+    "url": "https://minecraft.wiki/w/Planks"
+  },
+  {
+    "items": [
+      "bamboo_block",
+      "bamboo_planks"
+    ],
+    "type": "process",
+    "zh": "9 根竹子可合 1 块竹块，1 块竹块只出 2 块竹板。竹块不能直接拆回竹子。",
+    "en": "Nine bamboo make one block, which yields only two planks. Bamboo blocks cannot be unpacked into bamboo.",
+    "url": "https://minecraft.wiki/w/Bamboo"
+  },
+  {
+    "items": [
+      "stick"
+    ],
+    "type": "process",
+    "zh": "竖放 2 块木板能做 4 根木棍，竖放 2 根竹子只能做 1 根。也可捡树叶掉落的木棍。",
+    "en": "Stack two planks for four sticks, or two bamboo for one. Leaves can also drop sticks.",
+    "url": "https://minecraft.wiki/w/Stick"
+  },
+  {
+    "items": [
+      "wooden_pickaxe"
+    ],
+    "type": "process",
+    "zh": "没有镐时先做工作台，顶排放 3 块任意木板，下方中间放 2 根木棍。先采石头，再换石镐。",
+    "en": "Start with a crafting table. Place three planks on top and two sticks down the center. Mine stone for a pickaxe upgrade.",
+    "url": "https://minecraft.wiki/w/Pickaxe"
+  },
+  {
+    "items": [
+      "stone_pickaxe",
+      "stone_axe",
+      "stone_shovel",
+      "stone_hoe",
+      "stone_sword",
+      "furnace"
+    ],
+    "type": "process",
+    "zh": "这些配方能混用圆石、深板岩圆石和黑石。普通石头和完整深板岩不能代替圆石。",
+    "en": "Mix cobblestone, cobbled deepslate and blackstone for these recipes. Intact stone and deepslate do not substitute.",
+    "url": "https://minecraft.wiki/w/Cobbled_Deepslate"
+  },
+  {
+    "items": [
+      "stonecutter"
+    ],
+    "type": "process",
+    "zh": "大量制作石质楼梯时优先试切石机。通常每块原料可出 1 个楼梯，普通工作台常需 6 块才出 4 个。",
+    "en": "For bulk stone stairs, check the stonecutter. It often yields one stair per block, versus four from six at a crafting table.",
+    "url": "https://minecraft.wiki/w/Stonecutter"
+  },
+  {
+    "items": [
+      "iron_pickaxe"
+    ],
+    "type": "special",
+    "zh": "铁镐可采钻石矿、金矿、红石矿和绿宝石矿。采黑曜石或远古残骸还需升到钻石级。",
+    "en": "Iron picks handle diamond, gold, redstone and emerald ores. Obsidian and ancient debris still need diamond tier.",
+    "url": "https://minecraft.wiki/w/Iron_Pickaxe"
+  },
+  {
+    "items": [
+      "iron_nugget",
+      "gold_nugget"
+    ],
+    "type": "process",
+    "zh": "可拆 1 个对应金属锭得到 9 粒。熔炼一件可回收的铁质或金质装备只有 1 粒，别误用主力装备。",
+    "en": "One ingot unpacks into nine nuggets. Smelting eligible iron or gold gear gives only one nugget, so avoid using equipment you need.",
+    "url": "https://minecraft.wiki/w/Smelting"
+  },
+  {
+    "items": [
+      "smoker"
+    ],
+    "type": "process",
+    "zh": "用 4 块原木围在熔炉四边制作烟熏炉。只处理食物，速度是普通熔炉的两倍。",
+    "en": "Surround a furnace with four logs at the sides. Smokers cook food twice as fast but cannot process ores.",
+    "url": "https://minecraft.wiki/w/Smoker"
+  },
+  {
+    "items": [
+      "blast_furnace"
+    ],
+    "type": "process",
+    "zh": "高炉需要熔炉、5 个铁锭和 3 块平滑石头。平滑石头要再烧一次石头。高炉加速冶炼但不负责烧石。",
+    "en": "Combine a furnace, five iron ingots and three smooth stone. Smelt stone again for smooth stone. Blast furnaces speed up ores, not stone.",
+    "url": "https://minecraft.wiki/w/Blast_Furnace"
+  },
+  {
+    "items": [
+      "lava_bucket"
+    ],
+    "type": "grow",
+    "zh": "在熔岩源下放实心支撑块，下挂滴水石锥，正下方放空炼药锅。装满后用空桶取熔岩。",
+    "en": "Place a solid support under a lava source, hang pointed dripstone below it and put an empty cauldron underneath. Bucket it when full.",
+    "url": "https://minecraft.wiki/w/Lava_Cauldron"
+  },
+  {
+    "items": [
+      "white_wool"
+    ],
+    "type": "process",
+    "zh": "没有绵羊时，4 根线可以合成 1 块白色羊毛。用线制羊毛后不能按原配方拆回。",
+    "en": "Four string craft one white wool. The recipe cannot be reversed.",
+    "url": "https://minecraft.wiki/w/White_Wool"
+  },
+  {
+    "items": [
+      "shulker_box"
+    ],
+    "type": "process",
+    "zh": "箱子上下各放 1 片潜影壳合成潜影盒。挖下后保留内部物品，不能将潜影盒互相套装。",
+    "en": "Place a shell above and below a chest. A shulker box keeps its contents when mined but cannot store other shulker boxes.",
+    "url": "https://minecraft.wiki/w/Shulker_Box"
+  },
+  {
+    "items": [
+      "ender_chest"
+    ],
+    "type": "tool",
+    "zh": "回收末影箱需精准采集镐。普通镐拆掉只得 8 块黑曜石，会损失末影之眼。",
+    "en": "Use a Silk Touch pickaxe to recover the chest itself. A plain pick drops eight obsidian and loses the eye of ender.",
+    "url": "https://minecraft.wiki/w/Ender_Chest"
+  },
+  {
+    "items": [
+      "anvil"
+    ],
+    "type": "process",
+    "zh": "做全新铁砧需 3 块铁块和 4 个铁锭，共计 31 个铁锭。铁粒要先换成锭。",
+    "en": "A new anvil needs three iron blocks and four iron ingots, totaling 31 ingots. Convert nuggets first.",
+    "url": "https://minecraft.wiki/w/Anvils"
+  },
+  {
+    "items": [
+      "beacon"
+    ],
+    "type": "special",
+    "zh": "激活信标还要另备底座。单信标 1 至 4 层分别需 9、34、83、164 块合格矿物块，可混用。",
+    "en": "Budget separately for a beacon pyramid. A single beacon needs 9, 34, 83 or 164 valid mineral blocks for one through four layers. Types may mix.",
+    "url": "https://minecraft.wiki/w/Beacon_beam"
+  },
+  {
+    "items": [
+      "conduit"
+    ],
+    "type": "special",
+    "zh": "8 个鹦鹉螺壳围住海洋之心可做潮涌核心。水下另建 16 至 42 块海晶石系列方块或海晶灯的框架才能激活。",
+    "en": "Surround a heart of the sea with eight shells. Activation also requires an underwater frame of 16 to 42 prismarine variants or sea lanterns.",
+    "url": "https://minecraft.wiki/w/Conduit_frame"
+  },
+  {
+    "items": [
+      "crying_obsidian",
+      "blackstone",
+      "obsidian",
+      "gravel",
+      "soul_sand",
+      "quartz",
+      "ender_pearl",
+      "string",
+      "leather",
+      "iron_nugget",
+      "spectral_arrow",
+      "fire_charge",
+      "nether_brick"
+    ],
+    "type": "trade",
+    "zh": "给成年猪灵 1 个金锭可随机换取物品。货物不固定，先确保附近安全。",
+    "en": "Adult piglins barter for gold ingots. The return is random, so secure the area first.",
+    "url": "https://minecraft.wiki/w/Bartering"
+  },
+  {
+    "items": [
+      "nautilus_shell",
+      "enchanted_book",
+      "name_tag",
+      "saddle",
+      "bow",
+      "fishing_rod"
+    ],
+    "type": "fish",
+    "zh": "Java 宝藏渔获需要开阔水域。浮漂周围留 5×5 范围，下方至少两层水，上方保持通畅。",
+    "en": "Treasure fishing requires open water in Java. Keep a 5×5 area around the bobber, two water layers deep and clear overhead.",
+    "url": "https://minecraft.wiki/w/Fishing"
+  },
+  {
+    "items": [
+      "lily_pad",
+      "ink_sac",
+      "leather",
+      "stick",
+      "bone",
+      "rotten_flesh",
+      "string"
+    ],
+    "type": "fish",
+    "zh": "也可能作为钓鱼杂物获得。目标是杂物时，不宜依赖海之眷顾。",
+    "en": "Also possible as fishing junk. Luck of the Sea reduces the chance of junk.",
+    "url": "https://minecraft.wiki/w/Fishing"
+  },
+  {
+    "items": [
+      "coal",
+      "charcoal",
+      "lava_bucket"
+    ],
+    "type": "special",
+    "zh": "连续熔炼时，1 份煤炭或木炭可烧 8 件，1 桶熔岩可烧 100 件。熔炉中断会浪费余热。",
+    "en": "One coal or charcoal smelts eight items. A lava bucket smelts 100. Keep the furnace supplied to avoid wasting burn time.",
+    "url": "https://minecraft.wiki/w/Fuel"
+  },
+  {
+    "items": [
+      "carrot",
+      "potato",
+      "iron_ingot"
+    ],
+    "type": "mob",
+    "zh": "玩家击败僵尸有小概率得到胡萝卜、马铃薯或铁锭。拿到第一份蔬菜后就可以种植。",
+    "en": "Player kills on zombies may yield carrots, potatoes or iron ingots. This can start a farm but is unreliable.",
+    "url": "https://minecraft.wiki/w/Carrot"
+  },
+  {
+    "items": [
+      "mushroom_stew"
+    ],
+    "type": "process",
+    "zh": "用碗向成年红色哞菇取汤。附近没有哞菇时，用红蘑菇、棕蘑菇和碗合成。",
+    "en": "Use a bowl on an adult red mooshroom, or craft with one red mushroom, one brown mushroom and a bowl.",
+    "url": "https://minecraft.wiki/w/Mushroom_Stew"
+  }
+]
